@@ -1,10 +1,10 @@
-# Hand-written zones
+# Owner-reviewed zones
 
-Code in these paths is written by hand, not generated, because learning it is part of the goal (decision D3 in the portfolio plan). AI tools may review it and suggest tests, but not write it. Everything outside these paths may be AI-assisted, provided tests arrive first.
+Code in these paths is the learning core of the project. Under decision D38 (which replaces the hand-written rule of D3) it may be AI-written, but it ships with tests first and with a design note in `docs/notes/` that covers the problem, the approach, complexity, trade-offs and rejected alternatives. It counts as done only after the owner has reviewed it and can explain it.
 
-| Path                            | Why it is hand-written                                 |
+| Path                            | Why it matters                                         |
 | ------------------------------- | ------------------------------------------------------ |
 | `packages/viz-core/src/trace/`  | Trace recorder: deltas, checkpoints, `getStep(i)` (W2) |
 | `packages/viz-core/src/player/` | Player state machine and reversible tween engine (W2)  |
 
-Review rule: a PR that touches a path above states in its description that the change was written by hand.
+Review rule: a PR touching a path above links its design note and is reviewed by the owner before merge.
