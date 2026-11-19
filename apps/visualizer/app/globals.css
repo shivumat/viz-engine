@@ -1,0 +1,273 @@
+/* Visualizer layout on @shivumat/tokens. The step sentence leads; the array is the stage. */
+body {
+  margin: 0;
+  background: var(--tk-bg);
+  color: var(--tk-fg);
+}
+
+.vz-skip {
+  position: absolute;
+  left: var(--tk-space-4);
+  top: -100px;
+  padding: var(--tk-space-2) var(--tk-space-3);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-raised);
+  color: var(--tk-fg);
+}
+
+.vz-skip:focus {
+  top: var(--tk-space-2);
+}
+
+.vz-site {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-3);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--tk-space-4);
+}
+
+.vz-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--tk-fg);
+  text-decoration: none;
+}
+
+.vz-badge {
+  padding: 0 var(--tk-space-2);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-sm);
+  font-family: var(--tk-font-mono);
+  font-size: var(--tk-text-caption);
+  color: var(--tk-muted);
+}
+
+.vz-main {
+  display: grid;
+  gap: var(--tk-space-6);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--tk-space-4) var(--tk-space-4) var(--tk-space-16);
+}
+
+.vz-title {
+  margin: 0;
+  font-size: var(--tk-text-display-sm);
+  line-height: var(--tk-text-display-sm-leading);
+  font-weight: var(--tk-text-display-sm-weight);
+  letter-spacing: var(--tk-text-display-sm-tracking);
+}
+
+.vz-intro {
+  display: grid;
+  gap: var(--tk-space-3);
+  padding-block: var(--tk-space-6) var(--tk-space-2);
+}
+
+.vz-lede {
+  margin: 0;
+  max-width: var(--tk-measure-ui);
+  font-size: var(--tk-text-title-sm);
+  line-height: var(--tk-text-title-sm-leading);
+  font-weight: 400;
+  color: var(--tk-muted);
+}
+
+.vz-lede a,
+.vz-crumbs a {
+  color: var(--tk-accent);
+}
+
+.vz-topic {
+  display: grid;
+  gap: var(--tk-space-3);
+}
+
+.vz-topic-title {
+  margin: 0;
+  font-size: var(--tk-text-title);
+  line-height: var(--tk-text-title-leading);
+  font-weight: var(--tk-text-title-weight);
+}
+
+.vz-topic-summary {
+  margin: 0;
+  color: var(--tk-muted);
+}
+
+.vz-cards {
+  display: grid;
+  gap: var(--tk-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vz-card {
+  display: grid;
+  gap: var(--tk-space-1);
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--tk-space-4);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-lg);
+  background: var(--tk-raised);
+  color: var(--tk-fg);
+  text-decoration: none;
+  transition: border-color var(--tk-duration-fast) var(--tk-ease-out);
+}
+
+.vz-card:hover {
+  border-color: var(--tk-accent);
+}
+
+.vz-card-title {
+  font-weight: 600;
+}
+
+.vz-card-summary {
+  font-size: var(--tk-text-body-sm);
+  line-height: var(--tk-text-body-sm-leading);
+  color: var(--tk-muted);
+}
+
+.vz-card-meta,
+.vz-meta {
+  margin: 0;
+  font-family: var(--tk-font-mono);
+  font-size: var(--tk-text-caption);
+  color: var(--tk-faint);
+}
+
+.vz-crumbs {
+  display: flex;
+  gap: var(--tk-space-2);
+  font-size: var(--tk-text-body-sm);
+  color: var(--tk-muted);
+}
+
+.vz-algo-header {
+  display: grid;
+  gap: var(--tk-space-2);
+}
+
+/* The focal area. */
+.vz-stage {
+  display: grid;
+  gap: var(--tk-space-5);
+  min-width: 0;
+  padding: var(--tk-space-6) var(--tk-space-4);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-lg);
+  background: var(--tk-raised);
+  box-shadow: var(--tk-shadow-sm);
+}
+
+.vz-stage .vr-narration {
+  min-height: calc(2 * var(--tk-text-title-sm-leading) * 1em);
+  font-size: var(--tk-text-title-sm);
+  line-height: var(--tk-text-title-sm-leading);
+}
+
+/* Phones: the position on its own row, four equal buttons below. Wider: one row. */
+.vz-controls {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  gap: var(--tk-space-2);
+}
+
+.vz-controls .vz-position {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin: 0;
+}
+
+@media (min-width: 40rem) {
+  .vz-controls {
+    display: flex;
+  }
+
+  .vz-controls .vz-position {
+    margin: 0 var(--tk-space-2);
+  }
+}
+
+.vz-controls button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--tk-space-3);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-raised);
+  color: var(--tk-fg);
+  font: inherit;
+  font-size: var(--tk-text-body-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.vz-controls button:hover:not(:disabled) {
+  background: var(--tk-surface);
+}
+
+.vz-controls button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.vz-position {
+  font-size: var(--tk-text-body-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--tk-muted);
+}
+
+.vz-hint {
+  margin: 0;
+  font-size: var(--tk-text-caption);
+  color: var(--tk-faint);
+}
+
+.vz-hint kbd {
+  padding: 0 var(--tk-space-1);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-sm);
+  font-size: var(--tk-text-caption);
+}
+
+.vz-panels {
+  display: grid;
+  gap: var(--tk-space-4);
+}
+
+@media (min-width: 48rem) {
+  .vz-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 64rem) {
+  .vz-site,
+  .vz-main {
+    padding-inline: var(--tk-space-8);
+  }
+
+  .vz-stage {
+    padding: var(--tk-space-8);
+  }
+
+  .vz-panels {
+    grid-template-columns: 2fr 1fr 1fr;
+    align-items: start;
+  }
+}
+
+@media (max-width: 30rem) {
+  .vz-hint {
+    display: none;
+  }
+}

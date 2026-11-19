@@ -8,6 +8,8 @@ const GAP = 8;
 const MARK_PAD = 10;
 const INDEX_ROW = 18;
 const POINTER_ROW = 24;
+/** Smallest scale before the array scrolls instead (48px cells → 36px). */
+const MIN_SCALE = 0.75;
 
 export interface ArrayViewProps {
   /** The values to draw, usually `step.state.array`. */
@@ -86,11 +88,11 @@ export function ArrayView({ values, highlights, label = "Array" }: ArrayViewProp
         aria-label={`${label}, scrolls sideways`}
       >
         <svg
-          width={width}
-          height={height}
           viewBox={`0 0 ${width} ${height}`}
           aria-hidden="true"
           focusable="false"
+          // Scales down to fit narrow screens, never below MIN_SCALE; past that the row scrolls.
+          style={{ width: "100%", maxWidth: width, minWidth: width * MIN_SCALE, height: "auto" }}
         >
           {cells.map((cell) => {
             const x = cell.index * (CELL + GAP);

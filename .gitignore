@@ -15,3 +15,9 @@ yalc.lock
 packages/viz-react/demo-dist/
 packages/viz-react/test-results/
 packages/viz-react/playwright-report/
+
+# visualizer
+apps/visualizer/.next/
+apps/visualizer/next-env.d.ts
+apps/visualizer/test-results/
+apps/visualizer/playwright-report/
