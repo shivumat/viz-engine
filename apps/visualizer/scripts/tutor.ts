@@ -6,6 +6,7 @@
  *   pnpm tutor plan     [--only topic/id]   count steps and estimate cost (no API call)
  *   pnpm tutor submit   [--only topic/id] [--max-usd 10]   send a batch (needs ANTHROPIC_API_KEY)
  *   pnpm tutor collect  [--batch <id>]       fetch results, check them, write public/tutor/
+ *   pnpm tutor fill                         ask directly for steps still missing (retries up to 3)
  *   pnpm tutor sample                        write the fixed 100-step eval sample
  *   pnpm tutor score                         score the labelled sample (evals/step-tutor/labels.jsonl)
  *
@@ -26,6 +27,8 @@ import {
 } from "@shivumat/viz-tutor";
 import {
   collectBatch,
+  DIRECT_PRICE,
+  explainOne,
   createClient,
   estimateCost,
   submitBatch,
@@ -289,7 +292,64 @@ async function score() {
   for (const [k, n] of kinds) console.log(`  ${k}: ${n}`);
 }
 
-const commands: Record<string, () => Promise<void>> = { plan, submit, collect, sample, score };
+async function fill() {
+  if (!process.env["ANTHROPIC_API_KEY"]) {
+    throw new Error("Set ANTHROPIC_API_KEY in your shell first (it is never read from a file).");
+  }
+  const client = createClient();
+  let filled = 0;
+  let still = 0;
+  let inputTokens = 0;
+  let outputTokens = 0;
+  for (const def of selected()) {
+    const file = join(PUBLIC, `${key(def)}.json`);
+    if (!existsSync(file)) continue;
+    const tutor = JSON.parse(readFileSync(file, "utf8")) as TutorFile;
+    const trace = traceOf(def);
+    if (tutor.fingerprint !== traceFingerprint(trace)) {
+      console.log(`Skipping ${key(def)}: out of date, run a new batch for it.`);
+      continue;
+    }
+    const missing = tutor.explanations.flatMap((e, i) => (e ? [] : [i]));
+    for (const index of missing) {
+      const user = userPrompt(trace, index);
+      let done = false;
+      for (let attempt = 1; attempt <= 3 && !done; attempt++) {
+        const r = await explainOne(client, user);
+        inputTokens += r.inputTokens;
+        outputTokens += r.outputTokens;
+        const issues = r.text ? checkExplanation(r.text, user) : [{ kind: "empty", detail: "" }];
+        if (r.text && issues.length === 0) {
+          tutor.explanations[index] = r.text;
+          done = true;
+          console.log(`${key(def)} step ${index + 1}: filled (attempt ${attempt}).`);
+        } else {
+          console.log(
+            `${key(def)} step ${index + 1}: attempt ${attempt} rejected (${issues.map((i) => i.kind).join(", ")}).`,
+          );
+        }
+      }
+      if (done) filled++;
+      else still++;
+    }
+    if (missing.length) {
+      tutor.generatedAt = new Date().toISOString();
+      writeFileSync(file, `${JSON.stringify(tutor, null, 1)}\n`);
+    }
+  }
+  const cost =
+    (inputTokens * DIRECT_PRICE.inputPerMTok + outputTokens * DIRECT_PRICE.outputPerMTok) / 1e6;
+  console.log(`Filled ${filled}, still missing ${still}. About ${usd(cost)}.`);
+}
+
+const commands: Record<string, () => Promise<void>> = {
+  plan,
+  submit,
+  collect,
+  fill,
+  sample,
+  score,
+};
 const run = commands[command];
 if (!run) {
   console.error(`Unknown command "${command}". Use plan, submit, collect, sample or score.`);

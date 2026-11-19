@@ -93,3 +93,24 @@ export async function collectBatch(
   }
   return { status: "ended", counts, outcomes };
 }
+
+/** One explanation, asked directly (full price, seconds): for filling the few steps a batch missed. */
+export async function explainOne(
+  client: Anthropic,
+  user: string,
+): Promise<{ text: string | null; inputTokens: number; outputTokens: number }> {
+  const { params } = batchParams({ custom_id: "single", user });
+  const m = await client.messages.create(params);
+  const text = m.content
+    .flatMap((b) => (b.type === "text" ? [b.text] : []))
+    .join(" ")
+    .trim();
+  return {
+    text: m.stop_reason === "refusal" ? null : text || null,
+    inputTokens: m.usage.input_tokens,
+    outputTokens: m.usage.output_tokens,
+  };
+}
+
+/** Normal (non-batch) prices per million tokens for TUTOR_MODEL. */
+export const DIRECT_PRICE = { inputPerMTok: 2, outputPerMTok: 10 } as const;
