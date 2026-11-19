@@ -8,9 +8,8 @@
 import type { Trace } from "@shivumat/viz-core";
 import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import {
+  fieldSpec,
   findDef,
-  LIMITS,
-  opWords,
   parseInput,
   randomInput,
   TARGET_KINDS,
@@ -20,8 +19,11 @@ import {
 import { Visualizer } from "./Visualizer";
 
 const items = (input: UserInput) => input.ops ?? input.values.map(String);
-const show = (input: UserInput) => items(input).join(", ");
-const keyOf = (input: UserInput) => `${items(input).join(",")}|${input.target ?? ""}`;
+const show = (input: UserInput) => items(input).join(", ").replace(", |, ", " | ");
+/** The second field as text: one number, or "p, q" for a pair of keys. */
+const targetOf = (input: UserInput) =>
+  input.target2 !== undefined ? `${input.target}, ${input.target2}` : String(input.target ?? "");
+const keyOf = (input: UserInput) => `${items(input).join(",")}|${targetOf(input)}`;
 const sameInput = (a: UserInput, b: UserInput) => keyOf(a) === keyOf(b);
 
 export function AlgorithmBench({
@@ -38,7 +40,7 @@ export function AlgorithmBench({
   const [input, setInput] = useState<UserInput>(defaults);
   const [open, setOpen] = useState(false);
   const [valuesText, setValuesText] = useState(show(defaults));
-  const [targetText, setTargetText] = useState(String(defaults.target ?? ""));
+  const [targetText, setTargetText] = useState(targetOf(defaults));
   const [error, setError] = useState<{ field: "values" | "target"; message: string } | undefined>();
   const [note, setNote] = useState<string | undefined>();
   const panelId = useId();
@@ -54,7 +56,7 @@ export function AlgorithmBench({
     if (parsed.ok) {
       setInput(parsed.input);
       setValuesText(show(parsed.input));
-      setTargetText(String(parsed.input.target ?? ""));
+      setTargetText(targetOf(parsed.input));
     }
   }, [def]);
 
@@ -66,29 +68,24 @@ export function AlgorithmBench({
   const bounds = useMemo(() => def?.bounds(input) ?? {}, [def, input]);
   if (!def) return null;
 
-  const words = opWords(def.kind);
+  const spec = fieldSpec(def.kind);
   const needsTarget = TARGET_KINDS.includes(def.kind);
-  const valuesLabel = words ? "Operations" : def.kind === "number" ? "x" : "Values";
-  const targetLabel =
-    def.kind === "pair" ? "Target sum" : def.kind === "window" ? "Window size k" : "Target";
-  const valuesHint =
-    def.kind === "number"
-      ? "One whole number from 0 to 2000."
-      : words
-        ? `Numbers ${def.kind === "stack" ? "push" : "enqueue"}; ${words.join(" and ")} do what they say. Up to 24, separated by commas.`
-        : `Whole numbers from ${LIMITS.min} to ${LIMITS.max}, separated by commas${def.kind === "search" || def.kind === "pair" ? "; sorted for you if needed" : ""}.`;
+  const valuesLabel = spec.values;
+  const targetLabel = spec.target ?? "Target";
+  const valuesHint = spec.hint;
 
   function apply(next: UserInput, message?: string) {
     setInput(next);
     setValuesText(show(next));
-    setTargetText(String(next.target ?? ""));
+    setTargetText(targetOf(next));
     setError(undefined);
     setNote(message);
     const url = new URL(window.location.href);
     for (const k of ["step", "values", "ops", "target"]) url.searchParams.delete(k);
     if (def && !sameInput(next, def.defaults)) {
       url.searchParams.set(next.ops ? "ops" : "values", items(next).join(","));
-      if (next.target !== undefined) url.searchParams.set("target", String(next.target));
+      if (next.target !== undefined)
+        url.searchParams.set("target", targetOf(next).replace(/\s/g, ""));
     }
     window.history.replaceState(null, "", url);
   }
@@ -110,11 +107,11 @@ export function AlgorithmBench({
       <section className="vz-input" aria-label="Input">
         <div className="vz-input-summary">
           <p className="vz-input-current">
-            <span className="vz-input-label">{words ? "Operations" : "Input"}</span>
+            <span className="vz-input-label">{spec.values}</span>
             <span className="vz-input-values">{show(input)}</span>
             {needsTarget ? (
               <span className="vz-input-target">
-                {def.kind === "window" ? "k" : "target"} {input.target}
+                {spec.short ?? targetLabel.toLowerCase()} {targetOf(input)}
               </span>
             ) : null}
             {custom ? <span className="vz-input-badge">yours</span> : null}

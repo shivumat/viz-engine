@@ -1,0 +1,222 @@
+import type { Algorithm, SceneEdge, SceneNode, SceneState, StepYield } from "@shivumat/viz-core";
+import { caption, heapSlot, hl } from "./common.js";
+import type { OpsInput } from "./linear.js";
+
+type Yield = StepYield<SceneState>;
+
+const code = [
+  "class MinHeap {",
+  "  a: number[] = [];",
+  "  push(x: number) { this.a.push(x); this.up(this.a.length - 1); }",
+  "  pop() { const top = this.a[0]; this.a[0] = this.a.pop()!; this.down(0); return top; }",
+  "  up(i: number) { while (i > 0 && this.a[p(i)] > this.a[i]) { swap(i, p(i)); i = p(i); } }",
+  "  down(i: number) { /* swap with the smaller child while it is smaller */ }",
+  "}",
+  "// parent p(i) = (i - 1) >> 1; children 2i + 1 and 2i + 2",
+];
+
+/**
+ * A min-heap shown twice: as the tree it means and as the array it is stored in. Every
+ * value keeps its identity, so a swap moves the same value in both views at once, and one
+ * highlight lights it up in both.
+ */
+export const minHeap: Algorithm<OpsInput, SceneState> = {
+  meta: {
+    id: "min-heap",
+    topic: "heaps",
+    title: "Min-heap: push and pop",
+    complexity: { time: "O(log n) per push or pop", space: "O(n)" },
+    code: { language: "ts", lines: code },
+  },
+  *run({ ops }): Generator<Yield, void, undefined> {
+    const heap: { id: string; value: number }[] = [];
+    let made = 0;
+    let comparisons = 0;
+    let swaps = 0;
+    const levels = () => Math.max(1, Math.ceil(Math.log2(heap.length + 1)));
+    const scene = (): SceneState => {
+      const L = levels();
+      const arrayY = L * 1.2 + 0.8;
+      const nodes: SceneNode[] = [
+        caption("tree", "tree", -1.2, 0),
+        caption("array", "array", -1.2, arrayY),
+      ];
+      const edges: SceneEdge[] = [];
+      heap.forEach((item, i) => {
+        const { x, y } = heapSlot(i, L);
+        nodes.push({ id: item.id, label: String(item.value), x, y, shape: "circle" });
+        nodes.push({ id: `arr-${item.id}`, label: String(item.value), x: i, y: arrayY });
+        if (i > 0)
+          edges.push({ id: `edge.${item.id}`, from: heap[(i - 1) >> 1]?.id ?? "", to: item.id });
+      });
+      return {
+        nodes,
+        edges,
+        alt: heap.length
+          ? `Min-heap as an array: ${heap.map((h) => h.value).join(", ")}.`
+          : "Empty heap.",
+      };
+    };
+    const both = (id: string, state: Parameters<typeof hl>[1], label?: string) => [
+      hl(id, state, label),
+      hl(`arr-${id}`, state),
+    ];
+    const c = () => ({ comparisons, swaps });
+
+    yield {
+      line: 2,
+      narration: "Start with an empty min-heap: every parent is at most its children.",
+      state: scene(),
+      vars: { size: 0 },
+      highlights: [],
+      counters: c(),
+    };
+    for (const op of ops) {
+      if (/^-?\d+$/.test(op)) {
+        const item = { id: `h${made++}`, value: Number(op) };
+        heap.push(item);
+        let i = heap.length - 1;
+        yield {
+          line: 3,
+          narration: `Push ${op}: it goes in the next free slot, index ${i}.`,
+          state: scene(),
+          vars: { size: heap.length, i },
+          highlights: both(item.id, "change", "new"),
+          counters: c(),
+        };
+        while (i > 0) {
+          const p = (i - 1) >> 1;
+          const parent = heap[p];
+          const child = heap[i];
+          if (!parent || !child) break;
+          comparisons++;
+          if (parent.value <= child.value) {
+            yield {
+              line: 5,
+              narration: `${parent.value} ≤ ${child.value}: the parent is not bigger, so ${child.value} stays.`,
+              state: scene(),
+              vars: { size: heap.length, i, parent: p },
+              highlights: [...both(parent.id, "compare"), ...both(child.id, "active")],
+              counters: c(),
+            };
+            break;
+          }
+          yield {
+            line: 5,
+            narration: `${parent.value} > ${child.value}: swap ${child.value} up.`,
+            state: scene(),
+            vars: { size: heap.length, i, parent: p },
+            highlights: [...both(parent.id, "compare"), ...both(child.id, "active")],
+            counters: c(),
+          };
+          heap[p] = child;
+          heap[i] = parent;
+          swaps++;
+          i = p;
+          yield {
+            line: 5,
+            narration: `${child.value} moved up to index ${i}.`,
+            state: scene(),
+            vars: { size: heap.length, i },
+            highlights: both(child.id, "change"),
+            counters: c(),
+          };
+        }
+      } else if (op === "pop") {
+        const top = heap[0];
+        if (!top) {
+          yield {
+            line: 4,
+            narration: "Pop on an empty heap: nothing to remove.",
+            state: scene(),
+            vars: { size: 0 },
+            highlights: [],
+            counters: c(),
+          };
+          continue;
+        }
+        yield {
+          line: 4,
+          narration: `Pop returns the minimum, ${top.value}, at the root.`,
+          state: scene(),
+          vars: { size: heap.length },
+          highlights: both(top.id, "fail", "min"),
+          counters: c(),
+        };
+        const last = heap.pop();
+        if (last && last !== top) {
+          heap[0] = last;
+          yield {
+            line: 4,
+            narration: `Move the last value, ${last.value}, to the root.`,
+            state: scene(),
+            vars: { size: heap.length },
+            highlights: both(last.id, "change"),
+            counters: c(),
+          };
+          let i = 0;
+          for (;;) {
+            const l = 2 * i + 1;
+            const r = l + 1;
+            let small = i;
+            if (l < heap.length) {
+              comparisons++;
+              if ((heap[l]?.value ?? 0) < (heap[small]?.value ?? 0)) small = l;
+            }
+            if (r < heap.length) {
+              comparisons++;
+              if ((heap[r]?.value ?? 0) < (heap[small]?.value ?? 0)) small = r;
+            }
+            const cur = heap[i];
+            const kid = heap[small];
+            if (small === i || !cur || !kid) {
+              if (cur)
+                yield {
+                  line: 6,
+                  narration: `${cur.value} is no bigger than its children: the heap is fixed.`,
+                  state: scene(),
+                  vars: { size: heap.length, i },
+                  highlights: both(cur.id, "done"),
+                  counters: c(),
+                };
+              break;
+            }
+            yield {
+              line: 6,
+              narration: `${kid.value} is the smaller child and smaller than ${cur.value}: swap them.`,
+              state: scene(),
+              vars: { size: heap.length, i, child: small },
+              highlights: [...both(cur.id, "active"), ...both(kid.id, "compare")],
+              counters: c(),
+            };
+            heap[i] = kid;
+            heap[small] = cur;
+            swaps++;
+            i = small;
+          }
+        } else {
+          yield {
+            line: 4,
+            narration: "The heap is now empty.",
+            state: scene(),
+            vars: { size: 0 },
+            highlights: [],
+            counters: c(),
+          };
+        }
+      } else {
+        const top = heap[0];
+        yield {
+          line: 4,
+          narration: top
+            ? `Peek: the minimum is ${top.value}, at the root.`
+            : "Peek on an empty heap.",
+          state: scene(),
+          vars: { size: heap.length },
+          highlights: top ? both(top.id, "compare", "min") : [],
+          counters: c(),
+        };
+      }
+    }
+  },
+};

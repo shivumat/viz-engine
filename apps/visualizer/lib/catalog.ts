@@ -5,7 +5,19 @@
  */
 import {
   binarySearch,
+  bstDelete,
   bstInsert,
+  bstLca,
+  hashChaining,
+  hashProbing,
+  listCycle,
+  listDelete,
+  listInsertSorted,
+  listMerge,
+  minHeap,
+  ringBuffer,
+  traversal,
+  trie,
   bubbleSort,
   heapSort,
   insertionSort,
@@ -37,6 +49,8 @@ export interface Bound {
 export interface UserInput {
   values: number[];
   target?: number | undefined;
+  /** A second number (the q of an LCA pair). */
+  target2?: number | undefined;
   /** Stack and queue runs: numbers are pushed or enqueued; words pop, dequeue or peek. */
   ops?: string[] | undefined;
 }
@@ -51,10 +65,125 @@ export type Kind =
   | "stack"
   | "queue"
   | "list"
-  | "tree";
+  | "tree"
+  | "heap"
+  | "treeTarget"
+  | "treePair"
+  | "words"
+  | "listTarget"
+  | "cycle"
+  | "twoLists"
+  | "hash";
 
 /** Kinds whose input has a second field (target, target sum, window size). */
-export const TARGET_KINDS: readonly Kind[] = ["search", "pair", "window", "rotated"];
+export const TARGET_KINDS: readonly Kind[] = [
+  "search",
+  "pair",
+  "window",
+  "rotated",
+  "treeTarget",
+  "treePair",
+  "listTarget",
+  "cycle",
+  "hash",
+];
+
+/** Labels and hints for a kind's input fields. */
+export function fieldSpec(kind: Kind): {
+  values: string;
+  hint: string;
+  target?: string;
+  /** Short label for the summary line. */
+  short?: string;
+} {
+  switch (kind) {
+    case "stack":
+      return {
+        values: "Operations",
+        hint: "Numbers push; pop and peek do what they say. Up to 24, separated by commas.",
+      };
+    case "queue":
+      return {
+        values: "Operations",
+        hint: "Numbers enqueue; dequeue and peek do what they say. Up to 24, separated by commas.",
+      };
+    case "heap":
+      return {
+        values: "Operations",
+        hint: "Numbers push; pop takes the minimum; peek reads it. Up to 24, separated by commas.",
+      };
+    case "words":
+      return {
+        values: "Words",
+        hint: "Lowercase words to insert; start one with ? to search for it, e.g. cat, car, ?ca, ?car.",
+      };
+    case "twoLists":
+      return {
+        values: "Two lists",
+        hint: "Two lists of numbers separated by |, e.g. 1, 4, 7 | 2, 3, 9 (each sorted for you).",
+      };
+    case "number":
+      return { values: "x", hint: "One whole number from 0 to 2000." };
+    case "pair":
+      return {
+        values: "Values",
+        hint: "Whole numbers, separated by commas; sorted for you if needed.",
+        target: "Target sum",
+        short: "sum",
+      };
+    case "search":
+      return {
+        values: "Values",
+        hint: "Whole numbers, separated by commas; sorted for you if needed.",
+        target: "Target",
+      };
+    case "window":
+      return {
+        values: "Values",
+        hint: "Whole numbers, separated by commas.",
+        target: "Window size k",
+        short: "k",
+      };
+    case "rotated":
+      return {
+        values: "Values",
+        hint: "Distinct values, sorted and then rotated.",
+        target: "Target",
+      };
+    case "treeTarget":
+      return {
+        values: "Values",
+        hint: "Up to 15 numbers, inserted in this order.",
+        target: "Delete",
+        short: "delete",
+      };
+    case "treePair":
+      return {
+        values: "Values",
+        hint: "Up to 15 distinct numbers, inserted in this order.",
+        target: "Two values p, q",
+        short: "p, q",
+      };
+    case "listTarget":
+      return { values: "List", hint: "Up to 10 numbers.", target: "Value", short: "value" };
+    case "cycle":
+      return {
+        values: "List",
+        hint: "Up to 10 numbers.",
+        target: "Last node points to index (-1 for none)",
+        short: "loops to",
+      };
+    case "hash":
+      return {
+        values: "Keys",
+        hint: "Up to 16 whole-number keys.",
+        target: "Table size",
+        short: "size",
+      };
+    default:
+      return { values: "Values", hint: "Whole numbers from -999 to 999, separated by commas." };
+  }
+}
 
 export interface AlgorithmDef {
   meta: AlgorithmMeta;
@@ -88,6 +217,20 @@ export const TOPICS: Record<string, { title: string; summary: string }> = {
   "sliding-window": {
     title: "Sliding window",
     summary: "Keep a running answer for a range, adding what enters and removing what leaves.",
+  },
+  heaps: {
+    title: "Heaps",
+    summary:
+      "A tree kept in an array, where every parent beats its children: the minimum is always on top.",
+  },
+  tries: {
+    title: "Tries",
+    summary: "Words stored letter by letter, so words with the same prefix share a path.",
+  },
+  hashing: {
+    title: "Hashing",
+    summary:
+      "Turn a key into a slot number; the interesting part is what happens when two keys collide.",
   },
   "stacks-and-queues": {
     title: "Stacks and queues",
@@ -273,6 +416,62 @@ export const CATALOG: AlgorithmDef[] = [
     }),
   },
   {
+    meta: ringBuffer.meta,
+    kind: "queue",
+    summary:
+      "A queue in a fixed ring of slots: head and tail chase each other round, and nothing ever moves.",
+    defaults: { values: [], ops: ["1", "2", "3", "4", "dequeue", "dequeue", "5", "6", "7", "8"] },
+    record: ({ ops = [] }) => recordTrace(ringBuffer, { ops }).toTrace(),
+    bounds: ({ ops = [] }) => ({
+      operations: { max: ops.length, formula: "one step per operation, O(1) each" },
+    }),
+  },
+  {
+    meta: listInsertSorted.meta,
+    kind: "listTarget",
+    summary: "Walk to the last smaller node, then relink two pointers. No values move.",
+    defaults: { values: [3, 8, 12, 20], target: 10 },
+    record: ({ values, target = 0 }) => recordTrace(listInsertSorted, { values, target }).toTrace(),
+    bounds: ({ values: { length: n } }) => ({ comparisons: { max: n, formula: "n" } }),
+  },
+  {
+    meta: listDelete.meta,
+    kind: "listTarget",
+    summary: "Point the previous node past the one you remove.",
+    defaults: { values: [7, 4, 9, 1, 6], target: 9 },
+    record: ({ values, target = 0 }) => recordTrace(listDelete, { values, target }).toTrace(),
+    bounds: ({ values: { length: n } }) => ({ comparisons: { max: n, formula: "n" } }),
+  },
+  {
+    meta: listCycle.meta,
+    kind: "cycle",
+    summary:
+      "Two pointers, one twice as fast: if the list loops, the fast one catches the slow one.",
+    defaults: { values: [3, 1, 4, 1, 5, 9, 2], target: 2 },
+    record: ({ values, target = -1 }) => recordTrace(listCycle, { values, target }).toTrace(),
+    bounds: ({ values: { length: n } }) => ({
+      moves: { max: 6 * n, formula: "O(n): fast laps slow within one loop" },
+    }),
+  },
+  {
+    meta: listMerge.meta,
+    kind: "twoLists",
+    summary: "Repeatedly take the smaller of the two heads; attach whatever is left at the end.",
+    defaults: { values: [], ops: ["1", "4", "7", "10", "|", "2", "3", "8", "12"] },
+    record: ({ ops = [] }) => {
+      const cut = ops.indexOf("|");
+      const a = (cut < 0 ? ops : ops.slice(0, cut)).map(Number);
+      const b = cut < 0 ? [] : ops.slice(cut + 1).map(Number);
+      return recordTrace(listMerge, { a, b }).toTrace();
+    },
+    bounds: ({ ops = [] }) => ({
+      comparisons: {
+        max: Math.max(0, ops.filter((o) => o !== "|").length - 1),
+        formula: "n + m − 1",
+      },
+    }),
+  },
+  {
     meta: reverseList.meta,
     kind: "list",
     summary: "Turn every arrow around with three pointers and no extra memory.",
@@ -292,6 +491,107 @@ export const CATALOG: AlgorithmDef[] = [
       comparisons: { max: pairs(n), formula: "n(n−1)/2, worst case (sorted input)" },
     }),
   },
+  {
+    meta: traversal("in-order").meta,
+    kind: "tree",
+    summary:
+      "Left subtree, the node, right subtree: on a search tree this reads the values in sorted order.",
+    defaults: { values: [50, 30, 70, 20, 40, 60, 80] },
+    record: ({ values }) => recordTrace(traversal("in-order"), values).toTrace(),
+    bounds: ({ values: { length: n } }) => ({ visits: { max: n, formula: "n" } }),
+  },
+  {
+    meta: traversal("pre-order").meta,
+    kind: "tree",
+    summary: "The node first, then its subtrees: the order you would copy a tree in.",
+    defaults: { values: [50, 30, 70, 20, 40, 60, 80] },
+    record: ({ values }) => recordTrace(traversal("pre-order"), values).toTrace(),
+    bounds: ({ values: { length: n } }) => ({ visits: { max: n, formula: "n" } }),
+  },
+  {
+    meta: traversal("post-order").meta,
+    kind: "tree",
+    summary: "Both subtrees first, then the node: the order you would delete a tree in.",
+    defaults: { values: [50, 30, 70, 20, 40, 60, 80] },
+    record: ({ values }) => recordTrace(traversal("post-order"), values).toTrace(),
+    bounds: ({ values: { length: n } }) => ({ visits: { max: n, formula: "n" } }),
+  },
+  {
+    meta: traversal("level-order").meta,
+    kind: "tree",
+    summary: "Level by level with a queue: breadth-first search on a tree.",
+    defaults: { values: [50, 30, 70, 20, 40, 60, 80] },
+    record: ({ values }) => recordTrace(traversal("level-order"), values).toTrace(),
+    bounds: ({ values: { length: n } }) => ({ visits: { max: n, formula: "n" } }),
+  },
+  {
+    meta: bstDelete.meta,
+    kind: "treeTarget",
+    summary:
+      "Three cases: a leaf goes, a single child moves up, two children borrow the successor's value.",
+    defaults: { values: [50, 30, 70, 20, 40, 60, 80, 65], target: 70 },
+    record: ({ values, target = 0 }) => recordTrace(bstDelete, { values, target }).toTrace(),
+    bounds: ({ values: { length: n } }) => ({
+      comparisons: { max: 2 * n, formula: "O(h), at most about 2h" },
+    }),
+  },
+  {
+    meta: bstLca.meta,
+    kind: "treePair",
+    summary: "Walk down from the root until the two values stop being on the same side.",
+    defaults: { values: [50, 30, 70, 20, 40, 60, 80, 35, 45], target: 35, target2: 45 },
+    record: ({ values, target = 0, target2 = 0 }) =>
+      recordTrace(bstLca, { values, p: target, q: target2 }).toTrace(),
+    bounds: ({ values: { length: n } }) => ({
+      comparisons: { max: 2 * n, formula: "O(h): two per level" },
+    }),
+  },
+  {
+    meta: minHeap.meta,
+    kind: "heap",
+    summary: "Push sifts up, pop sifts down; watch the tree and its array move together.",
+    defaults: { values: [], ops: ["50", "20", "70", "10", "40", "5", "pop", "pop", "30"] },
+    record: ({ ops = [] }) => recordTrace(minHeap, { ops }).toTrace(),
+    bounds: ({ ops = [] }) => ({
+      comparisons: {
+        max: 2 * ops.length * Math.max(1, Math.ceil(Math.log2(ops.length + 1))),
+        formula: "O(log n) per operation",
+      },
+    }),
+  },
+  {
+    meta: trie.meta,
+    kind: "words",
+    summary:
+      "Each letter is a step down; shared prefixes are stored once. ✓ marks where a word ends.",
+    defaults: { values: [], ops: ["car", "cart", "cat", "dog", "do", "?ca", "?cat", "?dot"] },
+    record: ({ ops = [] }) => recordTrace(trie, { words: ops }).toTrace(),
+    bounds: ({ ops = [] }) => ({
+      "letters walked": { max: ops.join("").replace(/\?/g, "").length, formula: "total letters" },
+    }),
+  },
+  {
+    meta: hashChaining.meta,
+    kind: "hash",
+    summary: "Keys that collide share a bucket and line up in a chain.",
+    defaults: { values: [15, 11, 27, 8, 12, 22, 4, 19], target: 7 },
+    record: ({ values, target = 7 }) =>
+      recordTrace(hashChaining, { keys: values, size: target }).toTrace(),
+    bounds: ({ values: { length: n } }) => ({
+      probes: { max: pairs(n), formula: "O(1) average, n(n−1)/2 if all collide" },
+    }),
+  },
+  {
+    meta: hashProbing.meta,
+    kind: "hash",
+    summary: "Keys that collide take the next free slot, so clusters form and grow.",
+    defaults: { values: [15, 11, 27, 8, 12, 22, 4], target: 10 },
+    record: ({ values, target = 10 }) =>
+      recordTrace(hashProbing, { keys: values, size: target }).toTrace(),
+    bounds: ({ values: { length: n } }) => ({
+      probes: { max: pairs(n + 1), formula: "O(1) average, O(n) when clustered" },
+    }),
+  },
 ];
 
 export function findDef(topic: string, id: string): AlgorithmDef | undefined {
@@ -308,10 +608,76 @@ export type ParseResult =
 const OP_WORDS: Partial<Record<Kind, readonly string[]>> = {
   stack: ["pop", "peek"],
   queue: ["dequeue", "peek"],
+  heap: ["pop", "peek"],
 };
 
-const MAX_VALUES: Partial<Record<Kind, number>> = { list: 10, tree: 15 };
-const MIN_VALUES: Partial<Record<Kind, number>> = { list: 1, tree: 1 };
+const MAX_VALUES: Partial<Record<Kind, number>> = {
+  list: 10,
+  tree: 15,
+  treeTarget: 15,
+  treePair: 15,
+  listTarget: 10,
+  cycle: 10,
+  hash: 16,
+};
+const MIN_VALUES: Partial<Record<Kind, number>> = {
+  list: 1,
+  tree: 1,
+  treeTarget: 1,
+  treePair: 2,
+  listTarget: 1,
+  cycle: 1,
+  hash: 1,
+};
+
+function parseWords(text: string): ParseResult {
+  const words = text
+    .split(/[\s,;]+/)
+    .map((w) => w.trim().toLowerCase())
+    .filter(Boolean);
+  if (words.length === 0)
+    return { ok: false, field: "values", error: "Enter some words, like: cat, car, ?ca." };
+  if (words.length > 10)
+    return {
+      ok: false,
+      field: "values",
+      error: `Use at most 10 words (you entered ${words.length}).`,
+    };
+  const bad = words.find((w) => !/^\??[a-z]{1,8}$/.test(w));
+  if (bad)
+    return {
+      ok: false,
+      field: "values",
+      error: `"${bad}" is not a word of 1 to 8 letters a–z (a leading ? searches).`,
+    };
+  return { ok: true, input: { values: [], ops: words } };
+}
+
+function parseTwoLists(text: string): ParseResult {
+  const halves = text.split("|");
+  if (halves.length !== 2)
+    return {
+      ok: false,
+      field: "values",
+      error: "Separate the two lists with one |, e.g. 1, 4, 7 | 2, 3, 9.",
+    };
+  const lists: number[][] = [];
+  for (const half of halves) {
+    const parts = half.split(/[\s,;]+/).filter(Boolean);
+    if (parts.length > 7)
+      return { ok: false, field: "values", error: "Use at most 7 numbers per list." };
+    const bad = parts.find((x) => !/^-?\d+$/.test(x) || Math.abs(Number(x)) > 999);
+    if (bad)
+      return {
+        ok: false,
+        field: "values",
+        error: `"${bad}" is not a whole number from -999 to 999.`,
+      };
+    lists.push(parts.map(Number).sort((x, y) => x - y));
+  }
+  const [a = [], b = []] = lists;
+  return { ok: true, input: { values: [], ops: [...a.map(String), "|", ...b.map(String)] } };
+}
 
 /** Words an operations input accepts (stack: pop, peek; queue: dequeue, peek). */
 export function opWords(kind: Kind): readonly string[] | undefined {
@@ -329,6 +695,8 @@ function parseNumber(text: string): ParseResult {
 
 export function parseInput(kind: Kind, valuesText: string, targetText: string): ParseResult {
   if (kind === "number") return parseNumber(valuesText);
+  if (kind === "words") return parseWords(valuesText);
+  if (kind === "twoLists") return parseTwoLists(valuesText);
   const words = OP_WORDS[kind];
   if (words) {
     const ops = valuesText
@@ -411,6 +779,49 @@ export function parseInput(kind: Kind, valuesText: string, targetText: string): 
   }
   if (kind === "sort" || kind === "list" || kind === "tree") return { ok: true, input: { values } };
 
+  const int = (t: string) => (/^-?\d+$/.test(t.trim()) ? Number(t.trim()) : undefined);
+  if (kind === "treeTarget" || kind === "listTarget") {
+    const target = int(targetText);
+    if (target === undefined || Math.abs(target) > 999) {
+      return { ok: false, field: "target", error: "Enter a whole number from -999 to 999." };
+    }
+    return { ok: true, input: { values, target } };
+  }
+  if (kind === "treePair") {
+    const [p, q] = targetText
+      .split(/[\s,;]+/)
+      .filter(Boolean)
+      .map((t) => int(t));
+    if (new Set(values).size !== values.length) {
+      return { ok: false, field: "values", error: "Use distinct values so each node is unique." };
+    }
+    if (p === undefined || q === undefined || !values.includes(p) || !values.includes(q)) {
+      return {
+        ok: false,
+        field: "target",
+        error: "Enter two values from the tree, separated by a comma, e.g. 35, 45.",
+      };
+    }
+    return { ok: true, input: { values, target: p, target2: q } };
+  }
+  if (kind === "cycle") {
+    const target = int(targetText);
+    if (target === undefined || target < -1 || target >= values.length) {
+      return {
+        ok: false,
+        field: "target",
+        error: `Enter an index from 0 to ${values.length - 1}, or -1 for no cycle.`,
+      };
+    }
+    return { ok: true, input: { values, target } };
+  }
+  if (kind === "hash") {
+    const size = int(targetText);
+    if (size === undefined || size < 1 || size > 12) {
+      return { ok: false, field: "target", error: "Enter a table size from 1 to 12." };
+    }
+    return { ok: true, input: { values, target: size } };
+  }
   if (kind === "window") {
     const k = Number(targetText.trim());
     if (!Number.isInteger(k) || k < 1 || k > values.length) {
@@ -468,6 +879,45 @@ export function randomInput(kind: Kind, rand: () => number = Math.random): UserI
     return { values: [], ops };
   }
   if (kind === "number") return { values: [5 + Math.floor(rand() * 400)] };
+  const distinct = (count: number) => [
+    ...new Set(Array.from({ length: count }, () => 1 + Math.floor(rand() * 99))),
+  ];
+  if (kind === "words") {
+    const bank = ["cat", "car", "cart", "care", "dog", "do", "dot", "tea", "ten", "to"];
+    const picked = bank.filter(() => rand() < 0.5).slice(0, 6);
+    const words = picked.length ? picked : ["cat", "car"];
+    return { values: [], ops: [...words, `?${words[0] ?? "ca"}`, "?ca"] };
+  }
+  if (kind === "twoLists") {
+    const a = distinct(4)
+      .sort((x, y) => x - y)
+      .map(String);
+    const b = distinct(4)
+      .sort((x, y) => x - y)
+      .map(String);
+    return { values: [], ops: [...a, "|", ...b] };
+  }
+  if (kind === "treeTarget" || kind === "treePair") {
+    const values = distinct(9);
+    const p = values[Math.floor(rand() * values.length)] ?? 0;
+    const q = values[Math.floor(rand() * values.length)] ?? 0;
+    return kind === "treePair" ? { values, target: p, target2: q } : { values, target: p };
+  }
+  if (kind === "listTarget") {
+    const values = distinct(6);
+    return {
+      values,
+      target:
+        rand() < 0.7
+          ? (values[Math.floor(rand() * values.length)] ?? 0)
+          : 1 + Math.floor(rand() * 99),
+    };
+  }
+  if (kind === "cycle") {
+    const values = distinct(7);
+    return { values, target: rand() < 0.7 ? Math.floor(rand() * values.length) : -1 };
+  }
+  if (kind === "hash") return { values: distinct(8), target: 5 + Math.floor(rand() * 6) };
   if (kind === "window") {
     const values = Array.from(
       { length: 7 + Math.floor(rand() * 4) },

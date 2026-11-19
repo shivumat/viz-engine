@@ -13,3 +13,22 @@ export { heapSort, quickSort, selectionSort } from "./sorting/more-sorts.js";
 export { maxArea, maxWindowSum, type WindowInput } from "./two-pointers/windows.js";
 export { integerSqrt, rotatedSearch } from "./searching/more-search.js";
 export { nextGreater } from "./structures/monotonic.js";
+export { minHeap } from "./structures/heap.js";
+export {
+  bstDelete,
+  bstLca,
+  traversal,
+  trie,
+  type TraversalOrder,
+  type TreePairInput,
+  type TreeTargetInput,
+} from "./structures/trees.js";
+export {
+  listCycle,
+  listDelete,
+  listInsertSorted,
+  listMerge,
+  type ListTargetInput,
+  type TwoListsInput,
+} from "./structures/lists.js";
+export { hashChaining, hashProbing, ringBuffer, type HashInput } from "./structures/hashing.js";
