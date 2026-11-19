@@ -789,3 +789,52 @@ body {
 .vz-topic {
   scroll-margin-top: var(--tk-space-5);
 }
+
+/* Step Tutor ------------------------------------------------------------- */
+
+.vz-tutor-head {
+  display: flex;
+  gap: var(--tk-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vz-tutor-head .vr-panel-title {
+  margin: 0;
+}
+
+.vz-tutor-toggle,
+.vz-tutor-retry {
+  min-height: 44px;
+  padding: 0 var(--tk-space-3);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  background: transparent;
+  color: var(--tk-fg);
+  font: inherit;
+  font-size: var(--tk-text-body-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vz-tutor-answer {
+  margin: var(--tk-space-3) 0 0;
+  max-width: var(--tk-measure-ui);
+  text-wrap: pretty;
+}
+
+.vz-tutor-step {
+  font-family: var(--tk-font-mono);
+  font-size: var(--tk-text-body-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.vz-tutor-note,
+.vz-tutor-provenance {
+  margin: var(--tk-space-3) 0 0;
+  color: var(--tk-muted);
+  font-size: var(--tk-text-body-sm);
+  line-height: var(--tk-text-body-sm-leading);
+  text-wrap: pretty;
+}

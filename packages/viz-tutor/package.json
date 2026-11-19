@@ -1,0 +1,40 @@
+{
+  "name": "@shivumat/viz-tutor",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Step Tutor for the Visualizer: grounded prompts per step, a deterministic grounding check, and Message Batch helpers for precomputing explanations.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@shivumat/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./batch": {
+      "@shivumat/source": "./src/batch.ts",
+      "types": "./dist/batch.d.ts",
+      "import": "./dist/batch.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.10.0",
+    "@shivumat/viz-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@shivumat/viz-algorithms": "workspace:*",
+    "@types/node": "24.19.2",
+    "fast-check": "4.10.2"
+  }
+}

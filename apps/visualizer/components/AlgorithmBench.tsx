@@ -190,7 +190,7 @@ export function AlgorithmBench({
           </form>
         ) : null}
       </section>
-      <Visualizer key={keyOf(input)} trace={trace} bounds={bounds} />
+      <Visualizer key={keyOf(input)} trace={trace} bounds={bounds} tutor={{ topic, id, custom }} />
     </>
   );
 }

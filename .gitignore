@@ -21,3 +21,6 @@ apps/visualizer/.next/
 apps/visualizer/next-env.d.ts
 apps/visualizer/test-results/
 apps/visualizer/playwright-report/
+
+# Step Tutor working files (batch ids, request dumps); the published JSON lives in apps/visualizer/public/tutor/
+apps/visualizer/.tutor/

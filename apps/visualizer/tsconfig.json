@@ -9,6 +9,7 @@
     "types": ["node"],
     "customConditions": ["@shivumat/source"],
     "allowJs": false,
+    "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "plugins": [
       {
@@ -20,6 +21,7 @@
     "app",
     "components",
     "lib",
+    "scripts",
     "next.config.ts",
     "next-env.d.ts",
     "tests",

@@ -25,6 +25,7 @@ import {
 } from "@shivumat/viz-react";
 import { useEffect, useState } from "react";
 import type { StageState } from "../lib/catalog";
+import { TutorPanel, type TutorTarget } from "./TutorPanel";
 
 const isScene = (s: StageState): s is SceneState => "nodes" in s;
 const isChart = (s: StageState): s is ChartState => "chart" in s;
@@ -32,9 +33,11 @@ const isChart = (s: StageState): s is ChartState => "chart" in s;
 export function Visualizer({
   trace,
   bounds,
+  tutor,
 }: {
   trace: Trace<StageState>;
   bounds: Record<string, CostBound>;
+  tutor?: TutorTarget | undefined;
 }) {
   const [state, player] = usePlayer(trace.steps.length, { stepMs: 650 });
   usePlayerKeys(player);
@@ -111,6 +114,7 @@ export function Visualizer({
 
       <aside className="vz-bench-side" aria-label="Code and state">
         <CodePanel code={trace.algorithm.code} line={step.line} />
+        {tutor ? <TutorPanel target={tutor} trace={trace} index={state.index} /> : null}
         <div className="vz-readouts">
           <VariablesPanel step={step} previous={previous} />
           <section className="vr-panel" aria-labelledby="cost-title">

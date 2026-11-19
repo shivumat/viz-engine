@@ -293,3 +293,68 @@ test("home: the hero bench pauses on request and stays still under reduced motio
   await toggle.click();
   await expect(page.getByRole("button", { name: "Play" })).toHaveAttribute("aria-pressed", "true");
 });
+
+test.describe("Step Tutor panel", () => {
+  const fixture = async (fingerprint?: string) => {
+    const { findDef } = await import("../lib/catalog");
+    const { traceFingerprint } = await import("@shivumat/viz-tutor");
+    const def = findDef("sorting", "bubble-sort");
+    if (!def) throw new Error("missing def");
+    const trace = def.record(def.defaults);
+    return {
+      version: 1,
+      topic: "sorting",
+      algorithm: "bubble-sort",
+      fingerprint: fingerprint ?? traceFingerprint(trace as never),
+      model: "fixture",
+      generatedAt: "2026-11-19T00:00:00Z",
+      explanations: trace.steps.map((_, i) => (i === 0 ? null : `Fixture explanation ${i + 1}.`)),
+    };
+  };
+
+  test("follows the step, says when a step has no answer, and stays axe-clean", async ({
+    page,
+  }) => {
+    const body = await fixture();
+    await page.route("**/tutor/sorting/bubble-sort.json", (r) => r.fulfill({ json: body }));
+    await page.goto("/sorting/bubble-sort");
+    await page.waitForSelector("[data-ready]");
+    await page.getByRole("button", { name: "Explain this step" }).click();
+    const panel = page.locator(".vz-tutor");
+    await expect(panel).toContainText("Step 1");
+    await expect(panel).toContainText("didn’t pass the check");
+    await page.keyboard.press("ArrowRight");
+    await expect(panel).toContainText("Step 2 Fixture explanation 2.");
+    const results = await new AxeBuilder({ page }).include(".vz-tutor").analyze();
+    expect(
+      results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"),
+    ).toEqual([]);
+  });
+
+  test("explains when nothing is written yet, or the answers are stale", async ({ page }) => {
+    await page.route("**/tutor/sorting/bubble-sort.json", (r) =>
+      r.fulfill({ status: 404, body: "" }),
+    );
+    await page.goto("/sorting/bubble-sort");
+    await page.waitForSelector("[data-ready]");
+    await page.getByRole("button", { name: "Explain this step" }).click();
+    await expect(page.locator(".vz-tutor")).toContainText("haven’t been written yet");
+
+    const stale = await fixture("0-00000000");
+    await page.unroute("**/tutor/sorting/bubble-sort.json");
+    await page.route("**/tutor/sorting/insertion-sort.json", (r) =>
+      r.fulfill({ json: { ...stale, algorithm: "insertion-sort" } }),
+    );
+    await page.goto("/sorting/insertion-sort");
+    await page.waitForSelector("[data-ready]");
+    await page.getByRole("button", { name: "Explain this step" }).click();
+    await expect(page.locator(".vz-tutor")).toContainText("earlier version");
+  });
+
+  test("points custom input back to the preset", async ({ page }) => {
+    await page.goto("/sorting/bubble-sort?values=3,1,2");
+    await page.waitForSelector("[data-ready]");
+    await page.getByRole("button", { name: "Explain this step" }).click();
+    await expect(page.locator(".vz-tutor")).toContainText("preset input only");
+  });
+});
