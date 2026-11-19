@@ -2,7 +2,8 @@
 # - only these packages may run install scripts
 # - a new dependency version must be at least 1 day old before it can be installed
 packages:
-  - "."
+  - "packages/*"
+  - "apps/*"
 onlyBuiltDependencies:
   - esbuild
 minimumReleaseAge: 1440

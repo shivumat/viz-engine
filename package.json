@@ -1,30 +1,21 @@
 {
-  "name": "@shivumat/template",
+  "name": "viz-engine-workspace",
   "version": "0.0.0",
   "private": true,
-  "description": "<one-line description>",
+  "description": "A TypeScript engine that turns any algorithm, written as a generator, into a scrubbable step-by-step animation, and the DSA Visualizer built on it.",
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/shivumat/<repo>.git"
+    "url": "git+https://github.com/shivumat/viz-engine.git"
   },
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
-  },
-  "files": [
-    "dist"
-  ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit",
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run",
+    "test": "pnpm -r run test",
     "changeset": "changeset"
   },
   "devDependencies": {
@@ -38,8 +29,5 @@
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@10.34.9",
-  "publishConfig": {
-    "access": "public"
-  }
+  "packageManager": "pnpm@10.34.9"
 }

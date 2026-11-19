@@ -1,22 +1,20 @@
-<!-- TEMPLATE: replace every <angle-bracket> placeholder, then delete this comment. -->
+# viz-engine
 
-# <project-name>
+A TypeScript engine that turns any algorithm, written as a generator, into a scrubbable step-by-step animation, and the DSA Visualizer built on it.
 
-<One-line pitch: what it does, for whom, with one number.>
-
-![<project-name> demo](docs/demo.gif)
+![viz-engine demo](docs/demo.gif)
 
 <!-- Max 3 badges: CI, npm version, maintenance status. -->
 
-[![ci](https://github.com/shivumat/<repo>/actions/workflows/ci.yml/badge.svg)](https://github.com/shivumat/<repo>/actions/workflows/ci.yml)
+[![ci](https://github.com/shivumat/viz-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/shivumat/viz-engine/actions/workflows/ci.yml)
 ![status: experimental](https://img.shields.io/badge/status-experimental-orange)
 
-**Try it:** <live demo or docs link on shivumat.me>
+**Try it:** coming soon
 
 ## Install
 
 ```sh
-pnpm add @shivumat/<package>
+pnpm add @shivumat/viz-core
 ```
 
 ## Example
