@@ -44,3 +44,29 @@ export {
   type GridInput,
   type UnionInput,
 } from "./graphs/graphs.js";
+export {
+  callScene,
+  layoutCalls,
+  nQueens,
+  permutations,
+  subsets,
+  type CallNode,
+} from "./backtracking/backtracking.js";
+export {
+  coinChange,
+  fibMemo,
+  fibRecursion,
+  fibTable,
+  knapsack,
+  lcs,
+  type CoinInput,
+  type KnapsackInput,
+  type LcsInput,
+} from "./dp/dp.js";
+export {
+  intervalScheduling,
+  jumpGame,
+  meetingRooms,
+  mergeIntervals,
+  type IntervalInput,
+} from "./greedy/greedy.js";

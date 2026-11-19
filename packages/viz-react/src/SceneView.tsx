@@ -5,6 +5,14 @@ const NODE_W = 52;
 const NODE_H = 40;
 const R = 22;
 const PAD = 40;
+/** Approximate advance of a 1rem monospace glyph, for fitting labels inside their box. */
+const CHAR_W = 9.6;
+
+/** textLength props that squeeze a label into `room` px, only when it would overflow. */
+const fit = (text: string, room: number) =>
+  text.length * CHAR_W > room
+    ? { textLength: room, lengthAdjust: "spacingAndGlyphs" as const }
+    : {};
 
 export interface SceneTransition {
   scene: SceneState;
@@ -78,8 +86,8 @@ export function SceneView({
   const all = [...scene.nodes, ...(next?.scene.nodes ?? [])];
   const xs = all.map((n) => n.x);
   const ys = all.map((n) => n.y);
-  const minX = Math.min(0, ...xs);
-  const maxX = Math.max(0, ...xs);
+  const minX = Math.min(0, ...all.map((n) => n.x - (n.w ?? 0) / 2));
+  const maxX = Math.max(0, ...all.map((n) => n.x + (n.w ?? 0) / 2));
   const minY = Math.min(0, ...ys);
   const maxY = Math.max(0, ...ys);
   const vertical = all.length > 1 && xs.every((x) => x === xs[0]);
@@ -171,6 +179,7 @@ export function SceneView({
 
           {frame.nodes.map((n) => {
             const mark = marks.get(n.id);
+            const room = (n.shape === "circle" ? R * 2 : Math.max(NODE_W, n.w * unit)) - 8;
             const cx = px(n.x);
             const cy = py(n.y);
             if (n.shape === "label") {
@@ -179,6 +188,7 @@ export function SceneView({
                 <text
                   key={n.id}
                   className="vr-node-caption"
+                  data-mark={mark?.state}
                   x={cx}
                   y={cy}
                   textAnchor="middle"
@@ -202,9 +212,9 @@ export function SceneView({
                 ) : (
                   <rect
                     className="vr-node-shape"
-                    x={-NODE_W / 2}
+                    x={-Math.max(NODE_W, n.w * unit) / 2}
                     y={-NODE_H / 2}
-                    width={NODE_W}
+                    width={Math.max(NODE_W, n.w * unit)}
                     height={NODE_H}
                     rx={6}
                   />
@@ -215,6 +225,7 @@ export function SceneView({
                     textAnchor="middle"
                     dominantBaseline="central"
                     opacity={1 - n.labelMix}
+                    {...fit(n.previousLabel, room)}
                   >
                     {n.previousLabel}
                   </text>
@@ -224,6 +235,7 @@ export function SceneView({
                   textAnchor="middle"
                   dominantBaseline="central"
                   opacity={n.labelMix === 1 ? undefined : n.labelMix}
+                  {...fit(n.label, room)}
                 >
                   {n.label}
                 </text>

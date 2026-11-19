@@ -25,6 +25,8 @@ export type SceneNode = {
   x: number;
   y: number;
   shape?: "box" | "circle" | "label";
+  /** Width in layout units for a stretched box (an interval, a bar); omitted = standard size. */
+  w?: number;
 };
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 export type SceneEdge = {
@@ -49,6 +51,8 @@ export interface FrameNode {
   opacity: number;
   scale: number;
   shape: "box" | "circle" | "label";
+  /** Width in layout units; 0 = standard node size. */
+  w: number;
 }
 
 export interface FrameEdge {
@@ -102,6 +106,7 @@ export function sceneFrame(
         opacity: 1,
         scale: 1,
         shape: n.shape ?? "box",
+        w: lerp(before.w ?? 0, n.w ?? 0, e),
       });
     } else {
       nodes.push({
@@ -114,6 +119,7 @@ export function sceneFrame(
         opacity: e,
         scale: 0.6 + 0.4 * e,
         shape: n.shape ?? "box",
+        w: n.w ?? 0,
       });
     }
   }
@@ -129,6 +135,7 @@ export function sceneFrame(
       opacity: 1 - e,
       scale: 1 - 0.4 * e,
       shape: n.shape ?? "box",
+      w: n.w ?? 0,
     });
   }
 

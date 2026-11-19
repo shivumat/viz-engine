@@ -814,6 +814,14 @@
   font-weight: 500;
 }
 
+/* A highlighted caption (the row and column a table cell is built from): weight and underline. */
+.vr-node-caption[data-mark] {
+  fill: var(--tk-fg);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .vr-node-label {
   fill: var(--tk-fg);
   font-family: var(--tk-font-mono);

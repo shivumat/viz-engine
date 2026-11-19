@@ -42,3 +42,10 @@ The tidy layout puts each node at its in-order rank. Inserting a value shifts th
   - Linked-list reversal points every node left, with exactly n pointer updates.
   - BST in-order matches the sorted input, with n − 1 edges and at most n(n−1)/2 comparisons.
 - Every step is schema-valid, and every highlight and edge refers to a node that exists.
+
+## Stretched boxes, captions and recursion trees (batch D)
+
+- `SceneNode.w` is a width in layout units. Interval bars use it (centre x, width = end − start), and it tweens like x and y, so a merged block visibly stretches. Recursion-tree nodes use a fixed `w` just under one column so labels like `f(3)=2` have room.
+- A label that would still overflow its box is squeezed with `textLength` (only then), so a narrow phone layout never lets labels collide.
+- Captions (`shape: "label"`) can now be highlighted: they turn bold and underlined (`data-mark`, not `data-viz`, so the shared viz.css state styles never stroke text). DP tables use this for the row and column a cell is built from.
+- Recursion trees (`layoutCalls`) are built in full before the first step and revealed node by node, so nothing jumps when a branch appears: leaves take consecutive columns and parents sit over their children.

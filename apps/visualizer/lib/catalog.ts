@@ -5,6 +5,19 @@
  */
 import {
   bfs,
+  coinChange,
+  fibMemo,
+  fibRecursion,
+  fibTable,
+  intervalScheduling,
+  jumpGame,
+  knapsack,
+  lcs,
+  meetingRooms,
+  mergeIntervals,
+  nQueens,
+  permutations,
+  subsets,
   binarySearch,
   bstDelete,
   bstInsert,
@@ -86,7 +99,15 @@ export type Kind =
   | "digraph"
   | "wgraph"
   | "unions"
-  | "grid";
+  | "grid"
+  | "set"
+  | "boardSize"
+  | "fibN"
+  | "coins"
+  | "twoWords"
+  | "items"
+  | "jumps"
+  | "intervals";
 
 /** Kinds whose input has a second field (target, target sum, window size). */
 export const TARGET_KINDS: readonly Kind[] = [
@@ -101,6 +122,8 @@ export const TARGET_KINDS: readonly Kind[] = [
   "hash",
   "graph",
   "wgraph",
+  "coins",
+  "items",
 ];
 
 /** Labels and hints for a kind's input fields. */
@@ -195,6 +218,47 @@ export function fieldSpec(kind: Kind): {
         target: "Table size",
         short: "size",
       };
+    case "set":
+      return {
+        values: "Values",
+        hint: "1 to 4 different whole numbers from -99 to 99 (the tree doubles with each one).",
+      };
+    case "boardSize":
+      return {
+        values: "Board size",
+        hint: "A number from 1 to 8. Sizes 2 and 3 have no answer: try them.",
+      };
+    case "fibN":
+      return {
+        values: "n",
+        hint: "A number from 1 to 7; the plain-recursion tree almost doubles with each step.",
+      };
+    case "coins":
+      return {
+        values: "Coins",
+        hint: "1 to 4 different coin values from 1 to 10.",
+        target: "Amount",
+        short: "make",
+      };
+    case "twoWords":
+      return {
+        values: "Two words",
+        hint: "Two words of 1 to 7 letters, separated by a comma, like ABCBDAB, BDCABA.",
+      };
+    case "items":
+      return {
+        values: "Items (weight:value)",
+        hint: "1 to 5 items like 3:4 (weight 1–10, value 1–99), separated by commas.",
+        target: "Capacity",
+        short: "capacity",
+      };
+    case "jumps":
+      return { values: "Jump lengths", hint: "2 to 12 numbers from 0 to 9." };
+    case "intervals":
+      return {
+        values: "Intervals",
+        hint: "1 to 8 intervals like 1-4, 3-5, with times from 0 to 16.",
+      };
     case "graph":
       return {
         values: "Edges",
@@ -240,6 +304,16 @@ export interface AlgorithmDef {
 }
 
 const pairs = (n: number) => (n * (n - 1)) / 2;
+const factorial = (n: number): number => (n <= 1 ? 1 : n * factorial(n - 1));
+/** Nodes of the choice tree for n items: 1 + n + n(n−1) + … + n!. */
+const arrangements = (n: number) => {
+  let total = 0;
+  for (let k = 0; k <= n; k++) total += factorial(n) / factorial(n - k);
+  return total;
+};
+const fib = (n: number): number => (n < 2 ? n : fib(n - 1) + fib(n - 2));
+const toIntervals = (ops: readonly string[]) =>
+  ops.map((o) => o.split("-").map(Number) as [number, number]);
 const nLogN = (n: number) => (n <= 1 ? 0 : n * Math.ceil(Math.log2(n)));
 
 export const TOPICS: Record<string, { title: string; summary: string }> = {
@@ -267,6 +341,25 @@ export const TOPICS: Record<string, { title: string; summary: string }> = {
   tries: {
     title: "Tries",
     summary: "Words stored letter by letter, so words with the same prefix share a path.",
+  },
+  backtracking: {
+    title: "Backtracking",
+    summary:
+      "Try a choice, explore everything it leads to, then undo it and try the next: a tree of recursive calls.",
+  },
+  "dynamic-programming": {
+    title: "Dynamic programming",
+    summary:
+      "Solve each smaller problem once, keep the answer, and build bigger answers out of it.",
+  },
+  greedy: {
+    title: "Greedy",
+    summary:
+      "Make the choice that looks best right now and never revisit it; it works when you can prove it does.",
+  },
+  intervals: {
+    title: "Intervals",
+    summary: "Ranges on a timeline: sort them by start or end, then sweep once.",
   },
   graphs: {
     title: "Graphs",
@@ -706,6 +799,152 @@ export const CATALOG: AlgorithmDef[] = [
     record: ({ ops = [] }) => recordTrace(gridBfs, { rows: ops }).toTrace(),
     bounds: ({ ops = [] }) => ({ visits: { max: ops.join("").length, formula: "rows × cols" } }),
   },
+  {
+    meta: subsets.meta,
+    kind: "set",
+    summary:
+      "For each value, branch twice: take it or skip it. Every leaf of the tree is one subset.",
+    defaults: { values: [1, 2, 3] },
+    record: ({ values }) => recordTrace(subsets, values).toTrace(),
+    bounds: ({ values }) => ({
+      calls: { max: 2 ** (values.length + 1) - 1, formula: "2ⁿ⁺¹ − 1 calls" },
+    }),
+  },
+  {
+    meta: permutations.meta,
+    kind: "set",
+    summary: "Choose any unused value, recurse, then undo the choice and try the next one.",
+    defaults: { values: [1, 2, 3] },
+    record: ({ values }) => recordTrace(permutations, values).toTrace(),
+    bounds: ({ values }) => ({
+      calls: { max: arrangements(values.length), formula: "1 + n + n(n−1) + … + n!" },
+    }),
+  },
+  {
+    meta: nQueens.meta,
+    kind: "boardSize",
+    summary:
+      "Place one queen per row; when a row has no safe square, take back the queen above and move it on.",
+    defaults: { values: [4] },
+    record: ({ values }) => recordTrace(nQueens, values[0] ?? 5).toTrace(),
+    bounds: ({ values }) => {
+      const n = values[0] ?? 5;
+      return {
+        tries: {
+          max: n * (arrangements(n) - factorial(n)),
+          formula: "n squares per partial board",
+        },
+      };
+    },
+  },
+  {
+    meta: fibRecursion.meta,
+    kind: "fibN",
+    summary: "The textbook definition, run as written: the same calls happen again and again.",
+    defaults: { values: [5] },
+    record: ({ values }) => recordTrace(fibRecursion, values[0] ?? 5).toTrace(),
+    bounds: ({ values }) => ({
+      calls: { max: 2 * fib((values[0] ?? 5) + 1) - 1, formula: "2·fib(n+1) − 1" },
+    }),
+  },
+  {
+    meta: fibMemo.meta,
+    kind: "fibN",
+    summary:
+      "Same recursion, but each answer is saved; a repeat call is a lookup instead of a subtree.",
+    defaults: { values: [5] },
+    record: ({ values }) => recordTrace(fibMemo, values[0] ?? 5).toTrace(),
+    bounds: ({ values }) => ({
+      calls: { max: Math.max(1, 2 * (values[0] ?? 5) - 1), formula: "2n − 1" },
+    }),
+  },
+  {
+    meta: fibTable.meta,
+    kind: "fibN",
+    summary: "Turn it around: fill the answers from the bottom up, each from the two before it.",
+    defaults: { values: [5] },
+    record: ({ values }) => recordTrace(fibTable, values[0] ?? 5).toTrace(),
+    bounds: ({ values }) => ({
+      additions: { max: Math.max(0, (values[0] ?? 5) - 1), formula: "n − 1" },
+    }),
+  },
+  {
+    meta: coinChange.meta,
+    kind: "coins",
+    summary:
+      "Fewest coins for every amount from 0 up: each amount is one coin more than some smaller amount.",
+    defaults: { values: [1, 3, 4], target: 6 },
+    record: ({ values, target = 6 }) =>
+      recordTrace(coinChange, { coins: values, amount: target }).toTrace(),
+    bounds: ({ values, target = 6 }) => ({
+      checks: { max: values.length * target, formula: "amount × coins" },
+    }),
+  },
+  {
+    meta: lcs.meta,
+    kind: "twoWords",
+    summary:
+      "A table over every pair of prefixes: a shared letter extends the diagonal, otherwise keep the better neighbour.",
+    defaults: { values: [], ops: ["ABCBDAB", "BDCABA"] },
+    record: ({ ops = [] }) => recordTrace(lcs, { a: ops[0] ?? "", b: ops[1] ?? "" }).toTrace(),
+    bounds: ({ ops = [] }) => ({
+      cells: { max: (ops[0]?.length ?? 0) * (ops[1]?.length ?? 0), formula: "m × n" },
+    }),
+  },
+  {
+    meta: knapsack.meta,
+    kind: "items",
+    summary:
+      "Add the items one row at a time; each cell chooses between leaving the item and taking it with less room.",
+    defaults: { values: [], ops: ["1:1", "3:4", "4:5", "5:7"], target: 7 },
+    record: ({ ops = [], target = 7 }) => {
+      const pairs = ops.map((o) => o.split(":").map(Number));
+      return recordTrace(knapsack, {
+        weights: pairs.map((x) => x[0] ?? 1),
+        values: pairs.map((x) => x[1] ?? 1),
+        capacity: target,
+      }).toTrace();
+    },
+    bounds: ({ ops = [], target = 7 }) => ({
+      cells: { max: ops.length * (target + 1), formula: "items × (capacity + 1)" },
+    }),
+  },
+  {
+    meta: jumpGame.meta,
+    kind: "jumps",
+    summary:
+      "Walk forward, keeping only the farthest square you could reach; if you ever pass it, you are stuck.",
+    defaults: { values: [2, 3, 1, 1, 0, 4] },
+    record: ({ values }) => recordTrace(jumpGame, values).toTrace(),
+    bounds: ({ values }) => ({ checks: { max: values.length, formula: "n, one pass" } }),
+  },
+  {
+    meta: intervalScheduling.meta,
+    kind: "intervals",
+    summary: "Always take the interval that finishes first among those that still fit.",
+    defaults: { values: [], ops: ["1-4", "3-5", "0-6", "5-7", "3-9", "6-10", "8-11", "12-16"] },
+    record: ({ ops = [] }) =>
+      recordTrace(intervalScheduling, { intervals: toIntervals(ops) }).toTrace(),
+    bounds: ({ ops = [] }) => ({ checks: { max: ops.length, formula: "n after sorting" } }),
+  },
+  {
+    meta: mergeIntervals.meta,
+    kind: "intervals",
+    summary: "Sort by start; each interval either stretches the current block or starts a new one.",
+    defaults: { values: [], ops: ["8-10", "1-3", "2-6", "15-16", "9-12", "5-7"] },
+    record: ({ ops = [] }) =>
+      recordTrace(mergeIntervals, { intervals: toIntervals(ops) }).toTrace(),
+    bounds: ({ ops = [] }) => ({ checks: { max: ops.length, formula: "n after sorting" } }),
+  },
+  {
+    meta: meetingRooms.meta,
+    kind: "intervals",
+    summary:
+      "Seat meetings in start order, reusing the room that frees up first; the rooms opened is the answer.",
+    defaults: { values: [], ops: ["0-6", "1-3", "2-5", "4-8", "5-9", "7-10", "9-12"] },
+    record: ({ ops = [] }) => recordTrace(meetingRooms, { intervals: toIntervals(ops) }).toTrace(),
+    bounds: ({ ops = [] }) => ({ checks: { max: ops.length, formula: "n after sorting" } }),
+  },
 ];
 
 export function findDef(topic: string, id: string): AlgorithmDef | undefined {
@@ -840,6 +1079,83 @@ function parseGrid(text: string): ParseResult {
   return { ok: true, input: { values: [], ops: rows } };
 }
 
+const tokensOf = (text: string) =>
+  text
+    .split(/[\s,;]+/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+
+function parseOne(text: string, min: number, max: number): ParseResult {
+  const t = text.trim();
+  const n = Number(t);
+  if (!/^\d+$/.test(t) || n < min || n > max)
+    return { ok: false, field: "values", error: `Enter one whole number from ${min} to ${max}.` };
+  return { ok: true, input: { values: [n] } };
+}
+
+function parseInts(
+  text: string,
+  {
+    min,
+    max,
+    minCount,
+    maxCount,
+    distinct = false,
+  }: { min: number; max: number; minCount: number; maxCount: number; distinct?: boolean },
+): number[] | string {
+  const parts = tokensOf(text);
+  if (parts.length < minCount || parts.length > maxCount)
+    return `Enter ${minCount === maxCount ? minCount : `${minCount} to ${maxCount}`} numbers, separated by commas.`;
+  const out: number[] = [];
+  for (const p of parts) {
+    if (!/^-?\d+$/.test(p)) return `"${p}" is not a whole number.`;
+    const n = Number(p);
+    if (n < min || n > max) return `${n} is out of range. Use numbers from ${min} to ${max}.`;
+    out.push(n);
+  }
+  if (distinct && new Set(out).size !== out.length) return "Use different values (no repeats).";
+  return out;
+}
+
+function parseIntervals(text: string): ParseResult {
+  const parts = tokensOf(text);
+  if (parts.length < 1 || parts.length > 8)
+    return { ok: false, field: "values", error: "Enter 1 to 8 intervals like 1-4, 3-5." };
+  for (const p of parts) {
+    const m = /^(\d+)-(\d+)$/.exec(p);
+    const s = Number(m?.[1]);
+    const e = Number(m?.[2]);
+    if (!m || s >= e || e > 16)
+      return {
+        ok: false,
+        field: "values",
+        error: `"${p}" is not an interval like 3-5 (start before end, times from 0 to 16).`,
+      };
+  }
+  return { ok: true, input: { values: [], ops: parts } };
+}
+
+function parseItems(text: string, targetText: string): ParseResult {
+  const parts = tokensOf(text);
+  if (parts.length < 1 || parts.length > 5)
+    return { ok: false, field: "values", error: "Enter 1 to 5 items like 3:4 (weight:value)." };
+  for (const p of parts) {
+    const m = /^(\d+):(\d+)$/.exec(p);
+    const w = Number(m?.[1]);
+    const v = Number(m?.[2]);
+    if (!m || w < 1 || w > 10 || v < 1 || v > 99)
+      return {
+        ok: false,
+        field: "values",
+        error: `"${p}" is not an item like 3:4 (weight 1–10, value 1–99).`,
+      };
+  }
+  const cap = Number(targetText.trim());
+  if (!/^\d+$/.test(targetText.trim()) || cap < 1 || cap > 10)
+    return { ok: false, field: "target", error: "Enter a capacity from 1 to 10." };
+  return { ok: true, input: { values: [], ops: parts, target: cap } };
+}
+
 function parseWords(text: string): ParseResult {
   const words = text
     .split(/[\s,;]+/)
@@ -909,6 +1225,35 @@ export function parseInput(kind: Kind, valuesText: string, targetText: string): 
   if (kind === "graph" || kind === "wgraph" || kind === "digraph")
     return parseGraph(kind, valuesText, targetText);
   if (kind === "unions") return parseUnions(valuesText);
+  if (kind === "boardSize") return parseOne(valuesText, 1, 8);
+  if (kind === "fibN") return parseOne(valuesText, 1, 7);
+  if (kind === "intervals") return parseIntervals(valuesText);
+  if (kind === "items") return parseItems(valuesText, targetText);
+  if (kind === "twoWords") {
+    const words = tokensOf(valuesText).map((w) => w.toUpperCase());
+    if (words.length !== 2 || words.some((w) => !/^[A-Z]{1,7}$/.test(w)))
+      return {
+        ok: false,
+        field: "values",
+        error: "Enter two words of 1 to 7 letters, like ABCBDAB, BDCABA.",
+      };
+    return { ok: true, input: { values: [], ops: words } };
+  }
+  if (kind === "set" || kind === "jumps" || kind === "coins") {
+    const spec =
+      kind === "set"
+        ? { min: -99, max: 99, minCount: 1, maxCount: 4, distinct: true }
+        : kind === "jumps"
+          ? { min: 0, max: 9, minCount: 2, maxCount: 12 }
+          : { min: 1, max: 10, minCount: 1, maxCount: 4, distinct: true };
+    const values = parseInts(valuesText, spec);
+    if (typeof values === "string") return { ok: false, field: "values", error: values };
+    if (kind !== "coins") return { ok: true, input: { values } };
+    const amount = Number(targetText.trim());
+    if (!/^\d+$/.test(targetText.trim()) || amount < 1 || amount > 20)
+      return { ok: false, field: "target", error: "Enter an amount from 1 to 20." };
+    return { ok: true, input: { values: [...values].sort((a, b) => a - b), target: amount } };
+  }
   if (kind === "grid") return parseGrid(valuesText);
   if (kind === "twoLists") return parseTwoLists(valuesText);
   const words = OP_WORDS[kind];
@@ -1108,6 +1453,35 @@ export function randomInput(kind: Kind, rand: () => number = Math.random): UserI
       kind === "wgraph" ? `${e}:${1 + Math.floor(rand() * 9)}` : e,
     );
     return kind === "digraph" ? { values: [], ops } : { values: [], ops, start: "A" };
+  }
+  const pick = (lo: number, hi: number) => lo + Math.floor(rand() * (hi - lo + 1));
+  if (kind === "set") return { values: [...new Set(Array.from({ length: 3 }, () => pick(1, 9)))] };
+  if (kind === "boardSize") return { values: [pick(4, 7)] };
+  if (kind === "fibN") return { values: [pick(3, 6)] };
+  if (kind === "coins") {
+    const coins = [...new Set([1, pick(2, 5), pick(3, 9)])].sort((a, b) => a - b);
+    return { values: coins, target: pick(6, 18) };
+  }
+  if (kind === "twoWords") {
+    const word = () => Array.from({ length: pick(4, 7) }, () => "ABCD"[pick(0, 3)]).join("");
+    return { values: [], ops: [word(), word()] };
+  }
+  if (kind === "items") {
+    return {
+      values: [],
+      ops: Array.from({ length: 4 }, () => `${pick(1, 6)}:${pick(1, 20)}`),
+      target: pick(5, 10),
+    };
+  }
+  if (kind === "jumps") return { values: Array.from({ length: pick(5, 9) }, () => pick(0, 3)) };
+  if (kind === "intervals") {
+    return {
+      values: [],
+      ops: Array.from({ length: pick(4, 7) }, () => {
+        const s = pick(0, 13);
+        return `${s}-${Math.min(16, s + pick(1, 5))}`;
+      }),
+    };
   }
   if (kind === "unions") {
     return {
