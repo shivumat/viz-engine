@@ -6,3 +6,7 @@ Thumbs.db
 .env
 .env.*
 *.log
+
+# Local cross-repo dev loop (yalc)
+.yalc/
+yalc.lock
