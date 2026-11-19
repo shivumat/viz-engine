@@ -8,4 +8,11 @@ export {
   userPrompt,
   type TutorFile,
 } from "./prompt.js";
-export { checkExplanation, factNumbers, sentences, type Issue, type IssueKind } from "./check.js";
+export {
+  checkExplanation,
+  factNumbers,
+  MAX_WORDS,
+  sentences,
+  type Issue,
+  type IssueKind,
+} from "./check.js";

@@ -5,6 +5,9 @@
  * The labelled 100-step eval (docs/evals/step-tutor.md) measures the rest.
  */
 
+/** Hard limit on an answer's length; the prompt asks for 45. */
+export const MAX_WORDS = 60;
+
 export type IssueKind = "ungrounded-number" | "sentence-count" | "too-long" | "markdown" | "empty";
 
 export interface Issue {
@@ -41,7 +44,9 @@ export function checkExplanation(text: string, facts: string): Issue[] {
   const n = sentences(t).length;
   if (n !== 2) issues.push({ kind: "sentence-count", detail: `${n} sentences` });
   const words = t.split(/\s+/).length;
-  if (words > 50) issues.push({ kind: "too-long", detail: `${words} words` });
+  // The prompt asks for 45 words; the model lands at 40-55 (median 46 on the first batch).
+  // The cap rejects rambling, not answers a few words over the ask.
+  if (words > MAX_WORDS) issues.push({ kind: "too-long", detail: `${words} words` });
   if (/[*_`#]|^\s*[-•]\s/m.test(t))
     issues.push({ kind: "markdown", detail: "formatting characters" });
   const known = factNumbers(facts);

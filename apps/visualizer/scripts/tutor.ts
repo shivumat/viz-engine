@@ -131,6 +131,7 @@ async function collect() {
     const k = `${topic}/${algorithm}`;
     byAlgo.set(k, [...(byAlgo.get(k) ?? []), o]);
   }
+  const rejects: { id: string; text: string | null; issues: unknown[] }[] = [];
   let accepted = 0;
   let rejected = 0;
   let inputTokens = 0;
@@ -165,6 +166,7 @@ async function collect() {
         accepted++;
       } else {
         rejected++;
+        rejects.push({ id: o.custom_id, text: o.text, issues });
         for (const i of issues) reasons.set(i.kind, (reasons.get(i.kind) ?? 0) + 1);
       }
     }
@@ -180,6 +182,7 @@ async function collect() {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);
   }
+  writeFileSync(join(WORK, "rejected.jsonl"), rejects.map((r) => JSON.stringify(r)).join("\n"));
   const cost = (inputTokens * 1 + outputTokens * 5) / 1e6;
   console.log(`Accepted ${accepted}, rejected ${rejected} by the grounding check.`);
   for (const [r, n] of reasons) console.log(`  ${r}: ${n}`);

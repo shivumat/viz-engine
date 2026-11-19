@@ -75,7 +75,7 @@ describe("grounding check", () => {
     expect(checkExplanation("One sentence only.", facts).map((i) => i.kind)).toContain(
       "sentence-count",
     );
-    expect(checkExplanation(`${"word ".repeat(60)}. Two.`, facts).map((i) => i.kind)).toContain(
+    expect(checkExplanation(`${"word ".repeat(70)}. Two.`, facts).map((i) => i.kind)).toContain(
       "too-long",
     );
     expect(checkExplanation("It is **bold**. Really.", facts).map((i) => i.kind)).toContain(
