@@ -14,13 +14,17 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { benchCss } from "../lib/bench-theme";
+import { LAUNCHED, SITE_NAME, SITE_URL } from "../lib/site";
 
 export const metadata: Metadata = {
   title: { default: "DSA Visualizer", template: "%s · DSA Visualizer" },
   description:
     "Step through algorithms one action at a time, with the code line, variables and cost of every step.",
+  metadataBase: new URL(SITE_URL),
+  openGraph: { siteName: SITE_NAME, type: "website" },
+  twitter: { card: "summary_large_image" },
   // Quiet until the week-10 launch (D37): reachable by link, not listed by search engines.
-  robots: { index: false, follow: false },
+  robots: LAUNCHED ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

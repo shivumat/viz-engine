@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlgorithmBench } from "../../../components/AlgorithmBench";
 import { CATALOG, findDef, TOPICS } from "../../../lib/catalog";
+import { SITE_URL } from "../../../lib/site";
 
 interface Params {
   topic: string;
@@ -18,7 +19,14 @@ export function generateStaticParams(): Params[] {
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { topic, algo } = await params;
   const def = findDef(topic, algo);
-  return def ? { title: def.meta.title, description: def.summary } : {};
+  if (!def) return {};
+  const path = `/${topic}/${algo}`;
+  return {
+    title: def.meta.title,
+    description: def.summary,
+    alternates: { canonical: path },
+    openGraph: { title: def.meta.title, description: def.summary, url: path },
+  };
 }
 
 export default async function AlgorithmPage({ params }: { params: Promise<Params> }) {
@@ -42,6 +50,24 @@ export default async function AlgorithmPage({ params }: { params: Promise<Params
         </p>
       </header>
       <AlgorithmBench topic={topic} id={algo} initialTrace={def.record(def.defaults)} />
+      <script
+        type="application/ld+json"
+        // Structured data for search: the page teaches one algorithm, interactively.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "LearningResource",
+            name: meta.title,
+            description: def.summary,
+            url: `${SITE_URL}/${topic}/${algo}`,
+            learningResourceType: "interactive visualization",
+            teaches: TOPICS[topic]?.title ?? topic,
+            educationalLevel: "intermediate",
+            isAccessibleForFree: true,
+            inLanguage: "en",
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
     </>
   );
 }

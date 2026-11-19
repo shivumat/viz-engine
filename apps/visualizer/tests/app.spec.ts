@@ -380,3 +380,28 @@ test("mobile watch mode: sticky controls, one panel at a time, focus never hidde
   const bar = await controls.boundingBox();
   expect((tab?.y ?? 0) + (tab?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
 });
+
+test("SEO: sitemap lists every page, pages carry OG images, canonical and JSON-LD", async ({
+  page,
+  request,
+}) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap.match(/<url>/g)?.length).toBe(CATALOG.length + 2);
+  await page.goto("/graphs/dijkstra");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    /\/graphs\/dijkstra\/opengraph-image/,
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/graphs\/dijkstra$/,
+  );
+  const ld = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}",
+  );
+  expect(ld["@type"]).toBe("LearningResource");
+  const img = await request.get("/graphs/dijkstra/opengraph-image");
+  expect(img.headers()["content-type"]).toBe("image/png");
+  // Not indexable until launch.
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+});
