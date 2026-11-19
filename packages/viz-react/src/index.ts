@@ -2,7 +2,15 @@
  * Public API of @shivumat/viz-react. Import "@shivumat/viz-react/styles.css" after the
  * @shivumat/tokens CSS (tokens.css and viz.css). The player is hand-written in viz-core.
  */
-export { ArrayView, type ArrayViewProps } from "./ArrayView.js";
+export { ArrayView, type ArrayTransition, type ArrayViewProps } from "./ArrayView.js";
+export {
+  PlayerControls,
+  usePlayer,
+  usePlayerKeys,
+  usePrefersReducedMotion,
+  type Marker,
+  type PlayerControlsProps,
+} from "./player.js";
 export {
   CodePanel,
   CostPanel,

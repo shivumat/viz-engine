@@ -250,3 +250,112 @@
   color: var(--tk-fg);
   text-wrap: pretty;
 }
+
+/* Player controls ------------------------------------------------------- */
+
+.vr-controls {
+  display: grid;
+  gap: var(--tk-space-3);
+}
+
+.vr-transport {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--tk-space-2);
+  align-items: end;
+}
+
+.vr-transport button,
+.vr-speed select {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--tk-space-2);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-raised);
+  color: var(--tk-fg);
+  font: inherit;
+  font-size: var(--tk-text-body-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.vr-transport button:hover:not(:disabled) {
+  background: var(--tk-surface);
+}
+
+.vr-transport button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Play is the one primary action. */
+.vr-transport .vr-play {
+  border-color: var(--tk-accent);
+  background: var(--tk-accent);
+  color: var(--tk-accent-fg);
+}
+
+.vr-transport .vr-play:hover:not(:disabled) {
+  background: var(--tk-accent-strong);
+}
+
+.vr-speed {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: var(--tk-space-2);
+  font-size: var(--tk-text-label);
+  font-weight: var(--tk-text-label-weight);
+  color: var(--tk-muted);
+}
+
+.vr-scrubber {
+  position: relative;
+  display: grid;
+  gap: var(--tk-space-2);
+}
+
+.vr-scrubber input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--tk-accent);
+  cursor: pointer;
+}
+
+.vr-markers {
+  position: relative;
+  height: 10px;
+  margin: calc(-1 * var(--tk-space-2)) 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vr-markers li {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 10px;
+  transform: translateX(-50%);
+  background: var(--tk-viz-done);
+}
+
+.vr-position {
+  margin: 0;
+  font-size: var(--tk-text-body-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--tk-muted);
+}
+
+@media (min-width: 40rem) {
+  .vr-transport {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .vr-speed {
+    margin-left: auto;
+  }
+}

@@ -1,4 +1,4 @@
-import type { Highlight, VizState } from "@shivumat/viz-core";
+import { arrayFrame, type Highlight, type VizState } from "@shivumat/viz-core";
 import { viz } from "@shivumat/tokens";
 import { useId, type ReactNode } from "react";
 import { cellHighlights, describeArray } from "./describe.js";
@@ -8,20 +8,36 @@ const GAP = 8;
 const MARK_PAD = 10;
 const INDEX_ROW = 18;
 const POINTER_ROW = 24;
+/** How far a moving value arcs above or below the row, in px. */
+const LIFT = 30;
+/** Headroom so a tile arcing upward is not clipped by the scroll container. */
+const TOP = LIFT;
 /** Smallest scale before the array scrolls instead (48px cells → 36px). */
 const MIN_SCALE = 0.75;
 
+export interface ArrayTransition {
+  /** The next step's values and highlights. */
+  values: readonly number[];
+  highlights: readonly Highlight[];
+  /** Progress toward the next step, 0 to 1 (from the player). */
+  t: number;
+}
+
 export interface ArrayViewProps {
-  /** The values to draw, usually `step.state.array`. */
+  /** The current step's values, usually `step.state.array`. */
   values: readonly number[] | undefined;
   highlights: readonly Highlight[];
+  /** While playing: the step being moved toward, and how far along. */
+  next?: ArrayTransition | undefined;
+  /** No in-between frames (prefers-reduced-motion). */
+  reducedMotion?: boolean;
   /** Accessible name of the figure. Default "Array". */
   label?: string;
 }
 
 /** The glyph that backs up each state's colour (WCAG 1.4.1), drawn in the cell's top-right. */
-function Mark({ state, x }: { state: VizState; x: number }): ReactNode {
-  const cx = x + CELL - 11;
+function Mark({ state }: { state: VizState }): ReactNode {
+  const cx = CELL - 11;
   const cy = MARK_PAD + 11;
   switch (viz[state].mark) {
     case "dot":
@@ -60,12 +76,21 @@ function Mark({ state, x }: { state: VizState; x: number }): ReactNode {
 }
 
 /**
- * An array drawn as a row of cells, with indices underneath and pointer labels (lo, mid,
- * j...) below their cells like margin annotations. Each highlighted cell takes its state's
- * stroke, dash and mark from viz.css, so state never depends on colour alone. A sentence
- * built from the same data is the text alternative.
+ * An array drawn as a row of value tiles over fixed slots. Slots carry the index and the
+ * pointer labels (lo, mid, j...) like margin annotations; tiles carry the value and the
+ * state outline, dash and mark from viz.css, so state never depends on colour alone.
+ *
+ * Given `next`, tiles move toward the next step along the tween engine's frame (arcs for
+ * swaps, cross-fades for overwrites). The text alternative always describes the current
+ * step, so screen readers hear whole steps, never in-between frames.
  */
-export function ArrayView({ values, highlights, label = "Array" }: ArrayViewProps) {
+export function ArrayView({
+  values,
+  highlights,
+  next,
+  reducedMotion = false,
+  label = "Array",
+}: ArrayViewProps) {
   const descriptionId = useId();
   if (!values) {
     return (
@@ -74,10 +99,16 @@ export function ArrayView({ values, highlights, label = "Array" }: ArrayViewProp
       </p>
     );
   }
-  const cells = cellHighlights(highlights, values.length);
+  const frame = arrayFrame(values, next?.values ?? values, next?.t ?? 0, { reducedMotion });
+  const showingNext = next !== undefined && frame.showing === "to";
+  const shownValues = showingNext ? next.values : values;
+  const shownHighlights = showingNext ? next.highlights : highlights;
+  const slots = Math.max(values.length, next?.values.length ?? 0);
+  const cells = cellHighlights(shownHighlights, Math.max(slots, shownValues.length));
   const pointerRows = Math.max(0, ...cells.map((c) => c.labels.length));
-  const width = Math.max(1, values.length) * (CELL + GAP) - GAP;
-  const height = MARK_PAD + CELL + INDEX_ROW + pointerRows * POINTER_ROW + 4;
+  const width = Math.max(1, slots) * (CELL + GAP) - GAP;
+  const height = TOP + MARK_PAD + CELL + INDEX_ROW + pointerRows * POINTER_ROW + 4;
+  const slotX = (i: number) => i * (CELL + GAP);
 
   return (
     <figure className="vr-array" aria-label={label} aria-describedby={descriptionId}>
@@ -92,31 +123,18 @@ export function ArrayView({ values, highlights, label = "Array" }: ArrayViewProp
           aria-hidden="true"
           focusable="false"
           // Scales down to fit narrow screens, never below MIN_SCALE; past that the row scrolls.
-          style={{ width: "100%", maxWidth: width, minWidth: width * MIN_SCALE, height: "auto" }}
+          style={{
+            width: "100%",
+            maxWidth: width,
+            minWidth: width * MIN_SCALE,
+            height: "auto",
+            overflow: "visible",
+          }}
         >
-          {cells.map((cell) => {
-            const x = cell.index * (CELL + GAP);
-            const value = values[cell.index];
+          {cells.slice(0, slots).map((cell) => {
+            const x = slotX(cell.index);
             return (
-              <g key={cell.index} className="vr-cell" data-viz={cell.state}>
-                <rect
-                  className="vr-cell-box"
-                  x={x + 1}
-                  y={MARK_PAD + 1}
-                  width={CELL - 2}
-                  height={CELL - 2}
-                  rx={4}
-                />
-                {cell.state ? <Mark state={cell.state} x={x} /> : null}
-                <text
-                  className="vr-cell-value"
-                  x={x + CELL / 2}
-                  y={MARK_PAD + CELL / 2}
-                  dominantBaseline="central"
-                  textAnchor="middle"
-                >
-                  {value}
-                </text>
+              <g key={`slot:${cell.index}`} className="vr-slot" data-viz={cell.state}>
                 <text
                   className="vr-cell-index"
                   x={x + CELL / 2}
@@ -126,7 +144,7 @@ export function ArrayView({ values, highlights, label = "Array" }: ArrayViewProp
                   {cell.index}
                 </text>
                 {cell.labels.map((pointer, row) => {
-                  const y = MARK_PAD + CELL + INDEX_ROW + row * POINTER_ROW;
+                  const y = TOP + MARK_PAD + CELL + INDEX_ROW + row * POINTER_ROW;
                   return (
                     <g key={pointer} className="vr-pointer">
                       <path
@@ -144,6 +162,42 @@ export function ArrayView({ values, highlights, label = "Array" }: ArrayViewProp
                     </g>
                   );
                 })}
+              </g>
+            );
+          })}
+          {frame.items.map((item) => {
+            const slot = showingNext
+              ? (item.toIndex ?? item.fromIndex)
+              : (item.fromIndex ?? item.toIndex);
+            const state = slot === null ? undefined : cells[slot]?.state;
+            const tx = item.x * (CELL + GAP);
+            const ty = TOP + item.lift * LIFT;
+            return (
+              <g
+                key={item.key}
+                className="vr-cell"
+                data-viz={state}
+                transform={`translate(${tx} ${ty})`}
+                opacity={item.opacity === 1 ? undefined : item.opacity}
+              >
+                <rect
+                  className="vr-cell-box"
+                  x={1}
+                  y={MARK_PAD + 1}
+                  width={CELL - 2}
+                  height={CELL - 2}
+                  rx={4}
+                />
+                {state ? <Mark state={state} /> : null}
+                <text
+                  className="vr-cell-value"
+                  x={CELL / 2}
+                  y={MARK_PAD + CELL / 2}
+                  dominantBaseline="central"
+                  textAnchor="middle"
+                >
+                  {item.value}
+                </text>
               </g>
             );
           })}

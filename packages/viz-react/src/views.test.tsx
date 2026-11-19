@@ -65,10 +65,39 @@ describe("ArrayView", () => {
     const s = step(bubble, 1);
     const html = renderToStaticMarkup(<ArrayView values={arrayOf(s)} highlights={s.highlights} />);
     expect(html.match(/class="vr-cell"/g)).toHaveLength(3);
-    expect(html.match(/data-viz="compare"/g)).toHaveLength(2);
+    expect(html.match(/class="vr-cell" data-viz="compare"/g)).toHaveLength(2);
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain("Comparing index 0 (3) and index 1 (1).");
     expect(html).toMatch(/aria-describedby="[^"]+"/);
+  });
+
+  it("draws tiles mid-flight toward the next step, but describes only the current step", () => {
+    const now = step(bubble, 1);
+    const after = step(bubble, 2);
+    const html = renderToStaticMarkup(
+      <ArrayView
+        values={arrayOf(now)}
+        highlights={now.highlights}
+        next={{ values: arrayOf(after), highlights: after.highlights, t: 0.5 }}
+      />,
+    );
+    // 3 and 1 swap: both tiles are half-way (28px) and arcing.
+    expect(html.match(/translate\(28 -?\d+(\.\d+)?\)/g)).toHaveLength(2);
+    expect(html).toContain("Comparing index 0 (3) and index 1 (1).");
+  });
+
+  it("with reduced motion, draws no in-between positions", () => {
+    const now = step(bubble, 1);
+    const after = step(bubble, 2);
+    const html = renderToStaticMarkup(
+      <ArrayView
+        values={arrayOf(now)}
+        highlights={now.highlights}
+        next={{ values: arrayOf(after), highlights: after.highlights, t: 0.4 }}
+        reducedMotion
+      />,
+    );
+    expect(html.match(/translate\((\d+) 30\)/g)).toHaveLength(3);
   });
 
   it("shows an explicit empty state when the step has no array", () => {

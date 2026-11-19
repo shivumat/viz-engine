@@ -65,3 +65,79 @@ test("home links to every algorithm and unknown pages 404", async ({ page }) => 
   const res = await page.goto("/sorting/not-real");
   expect(res?.status()).toBe(404);
 });
+
+test("Play animates between steps and stops at the end", async ({ page }) => {
+  await page.goto("/sorting/bubble-sort");
+  await page.locator(".vz-stage[data-ready]").waitFor();
+  await page.getByRole("button", { name: "Play" }).click();
+  // Sample every animation frame for 2 s: some tile must sit between slots (mid-swap).
+  const sawMidFlight = await page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const end = performance.now() + 2_000;
+        const check = () => {
+          const moving = [...document.querySelectorAll("g.vr-cell")].some((el) => {
+            const x = Number(/translate\(([-\d.]+)/.exec(el.getAttribute("transform") ?? "")?.[1]);
+            return Math.abs(x / 56 - Math.round(x / 56)) > 0.05;
+          });
+          if (moving) resolve(true);
+          else if (performance.now() > end) resolve(false);
+          else requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+      }),
+  );
+  expect(sawMidFlight).toBe(true);
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+  await page.getByLabel("Speed").selectOption("4");
+  await page.getByRole("button", { name: "Play" }).click();
+  await expect(page.locator(".vr-narration")).toHaveText(/The array is sorted/, {
+    timeout: 30_000,
+  });
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+});
+
+test("every control works by keyboard alone", async ({ page }) => {
+  await page.goto("/sorting/merge-sort");
+  await page.locator(".vz-stage[data-ready]").waitFor();
+  const scrubber = page.getByRole("slider", { name: "Step" });
+  await scrubber.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(scrubber).toHaveAttribute("aria-valuetext", /^Step 3 of/);
+  await page.keyboard.press("End");
+  await expect(page.locator(".vr-narration")).toHaveText(/The array is sorted/);
+  await page.keyboard.press("Home");
+  await expect(scrubber).toHaveAttribute("aria-valuetext", /^Step 1 of/);
+  await page.keyboard.press("PageUp");
+  await expect(scrubber).toHaveAttribute("aria-valuetext", /^Step 11 of/);
+  // Buttons: Tab to Next and press Enter.
+  await page.getByRole("button", { name: "Next" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(scrubber).toHaveAttribute("aria-valuetext", /^Step 12 of/);
+  // Space on the page (nothing focused) toggles playback.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press("Home");
+  await page.keyboard.press(" ");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await page.keyboard.press(" ");
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+});
+
+test("reduced motion: playback steps without in-between frames", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/sorting/bubble-sort");
+  await page.locator(".vz-stage[data-ready]").waitFor();
+  await page.getByRole("button", { name: "Play" }).click();
+  for (let k = 0; k < 15; k++) {
+    const offGrid = await page.locator("g.vr-cell").evaluateAll((els) =>
+      els.some((el) => {
+        const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(el.getAttribute("transform") ?? "");
+        return Number(m?.[1]) % 56 !== 0 || Number(m?.[2]) !== 30;
+      }),
+    );
+    expect(offGrid).toBe(false);
+    await page.waitForTimeout(80);
+  }
+});

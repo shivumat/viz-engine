@@ -173,59 +173,6 @@ body {
   line-height: var(--tk-text-title-sm-leading);
 }
 
-/* Phones: the position on its own row, four equal buttons below. Wider: one row. */
-.vz-controls {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  align-items: center;
-  gap: var(--tk-space-2);
-}
-
-.vz-controls .vz-position {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  margin: 0;
-}
-
-@media (min-width: 40rem) {
-  .vz-controls {
-    display: flex;
-  }
-
-  .vz-controls .vz-position {
-    margin: 0 var(--tk-space-2);
-  }
-}
-
-.vz-controls button {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 var(--tk-space-3);
-  border: 1px solid var(--tk-line-strong);
-  border-radius: var(--tk-radius-md);
-  background: var(--tk-raised);
-  color: var(--tk-fg);
-  font: inherit;
-  font-size: var(--tk-text-body-sm);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.vz-controls button:hover:not(:disabled) {
-  background: var(--tk-surface);
-}
-
-.vz-controls button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.vz-position {
-  font-size: var(--tk-text-body-sm);
-  font-variant-numeric: tabular-nums;
-  color: var(--tk-muted);
-}
-
 .vz-hint {
   margin: 0;
   font-size: var(--tk-text-caption);

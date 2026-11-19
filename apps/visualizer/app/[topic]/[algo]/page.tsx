@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Stepper } from "../../../components/Stepper";
+import { Visualizer } from "../../../components/Visualizer";
 import { ALGORITHMS, findEntry, TOPICS, traceOf } from "../../../lib/registry";
 
 interface Params {
@@ -45,7 +45,7 @@ export default async function AlgorithmPage({ params }: { params: Promise<Params
           {entry.input.join(", ")}
         </p>
       </header>
-      <Stepper trace={trace} />
+      <Visualizer trace={trace} />
     </>
   );
 }

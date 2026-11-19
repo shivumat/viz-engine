@@ -3,7 +3,7 @@
  * from this list at build time; a trace is recorded once per page, not per visit.
  */
 import { bubbleSort, insertionSort, mergeSort, type ArrayState } from "@shivumat/viz-algorithms";
-import type { Algorithm, Trace } from "@shivumat/viz-core";
+import { recordTrace, type Algorithm, type Trace } from "@shivumat/viz-core";
 
 interface Entry {
   algorithm: Algorithm<number[], ArrayState>;
@@ -40,8 +40,7 @@ export function findEntry(topic: string, id: string): Entry | undefined {
   return ALGORITHMS.find((e) => e.algorithm.meta.topic === topic && e.algorithm.meta.id === id);
 }
 
-/** Runs the generator and numbers its steps (the hand-written recorder replaces this). */
+/** Records the trace at build time (viz-core recorder) and exports it for the page. */
 export function traceOf(entry: Entry): Trace<ArrayState> {
-  const steps = [...entry.algorithm.run(entry.input)].map((s, index) => ({ index, ...s }));
-  return { version: 1, algorithm: entry.algorithm.meta, input: entry.input, steps };
+  return recordTrace(entry.algorithm, entry.input).toTrace();
 }
