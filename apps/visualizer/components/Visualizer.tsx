@@ -1,53 +1,45 @@
 "use client";
 
 /**
- * The Visualizer screen: the viz-core player drives position and time, the tween engine
- * draws in-between frames, and the panels show the current step. A ?step= link opens on
- * that step and stays in sync while you navigate (not on every animation frame).
+ * The bench (D39): stage, trace strip and transport on the left; code, variables and cost
+ * pinned on the right, so the moving picture and the line it runs are always seen together.
+ * The viz-core player drives time; the tween engine draws in-between frames.
  */
 import type { ArrayState } from "@shivumat/viz-algorithms";
 import type { Trace } from "@shivumat/viz-core";
 import {
-  ArrayView,
+  BarsView,
   CodePanel,
-  CostPanel,
+  CostMeter,
   Narration,
-  PlayerControls,
+  TraceStrip,
+  Transport,
   usePlayer,
   usePlayerKeys,
   usePrefersReducedMotion,
   VariablesPanel,
-  type Marker,
+  type CostBound,
 } from "@shivumat/viz-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
-/** Steps where a value reached its final place: worth a tick on the scrubber. */
-function milestones(trace: Trace<ArrayState>): Marker[] {
-  const out: Marker[] = [];
-  let doneBefore = 0;
-  for (const step of trace.steps) {
-    const done = step.highlights.filter((h) => h.state === "done").length;
-    if (done > doneBefore && step.index > 0) out.push({ index: step.index, label: step.narration });
-    doneBefore = done;
-  }
-  return out;
-}
-
-export function Visualizer({ trace }: { trace: Trace<ArrayState> }) {
+export function Visualizer({
+  trace,
+  bounds,
+}: {
+  trace: Trace<ArrayState>;
+  bounds: Record<string, CostBound>;
+}) {
   const [state, player] = usePlayer(trace.steps.length, { stepMs: 650 });
   usePlayerKeys(player);
   const reducedMotion = usePrefersReducedMotion();
-  const markers = useMemo(() => milestones(trace), [trace]);
   const [ready, setReady] = useState(false);
 
-  // Open on ?step= (1-based), once.
   useEffect(() => {
     const fromUrl = Number(new URLSearchParams(window.location.search).get("step"));
     if (Number.isInteger(fromUrl) && fromUrl >= 1) player.seek(fromUrl - 1);
     setReady(true);
   }, [player]);
 
-  // Keep the link shareable when the step settles (not during playback or a scrub).
   useEffect(() => {
     if (!ready || state.mode === "playing" || state.mode === "scrubbing") return;
     const url = new URL(window.location.href);
@@ -62,35 +54,45 @@ export function Visualizer({ trace }: { trace: Trace<ArrayState> }) {
   const previous = trace.steps[state.index - 1];
 
   return (
-    <>
-      <section className="vz-stage" aria-label="Current step" data-ready={ready || undefined}>
+    <div className="vz-bench" data-ready={ready || undefined}>
+      <section className="vz-bench-main" aria-label="Current step">
         <Narration step={step} />
-        <ArrayView
-          values={step.state.array}
-          highlights={step.highlights}
-          next={
-            following
-              ? {
-                  values: following.state.array,
-                  highlights: following.highlights,
-                  t: state.progress,
-                }
-              : undefined
-          }
-          reducedMotion={reducedMotion}
-        />
-        <PlayerControls state={state} player={player} markers={markers} />
+        <div className="vz-stage">
+          <BarsView
+            values={step.state.array}
+            highlights={step.highlights}
+            next={
+              following
+                ? {
+                    values: following.state.array,
+                    highlights: following.highlights,
+                    t: state.progress,
+                  }
+                : undefined
+            }
+            reducedMotion={reducedMotion}
+          />
+        </div>
+        <TraceStrip steps={trace.steps} state={state} player={player} />
+        <Transport state={state} player={player} />
         <p className="vz-hint">
-          Keys: <kbd>Space</kbd> play or pause, <kbd>←</kbd> <kbd>→</kbd> step, <kbd>Home</kbd>{" "}
-          <kbd>End</kbd> jump.
+          <kbd>Space</kbd> play · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>Home</kbd> <kbd>End</kbd>{" "}
+          jump · drag the strip to scrub
         </p>
       </section>
 
-      <div className="vz-panels">
+      <aside className="vz-bench-side" aria-label="Code and state">
         <CodePanel code={trace.algorithm.code} line={step.line} />
-        <VariablesPanel step={step} previous={previous} />
-        <CostPanel step={step} previous={previous} />
-      </div>
-    </>
+        <div className="vz-readouts">
+          <VariablesPanel step={step} previous={previous} />
+          <section className="vr-panel" aria-labelledby="cost-title">
+            <h2 id="cost-title" className="vr-panel-title">
+              Cost against the bound
+            </h2>
+            <CostMeter counters={step.counters} previous={previous?.counters} bounds={bounds} />
+          </section>
+        </div>
+      </aside>
+    </div>
   );
 }

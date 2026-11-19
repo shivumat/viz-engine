@@ -64,8 +64,15 @@ export function usePrefersReducedMotion(): boolean {
 export function usePlayerKeys(player: Player): void {
   useEffect(() => {
     function onKey(e: globalThis.KeyboardEvent) {
+      // A control (the strip, a slider) already handled it: don't act twice.
+      if (e.defaultPrevented) return;
       const target = e.target as HTMLElement | null;
-      if (target?.closest("input, select, textarea, button, [contenteditable='true']")) return;
+      if (
+        target?.closest(
+          "input, select, textarea, button, [role='slider'], [contenteditable='true']",
+        )
+      )
+        return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const actions: Record<string, () => void> = {
         " ": () => player.toggle(),

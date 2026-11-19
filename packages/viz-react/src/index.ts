@@ -3,6 +3,18 @@
  * @shivumat/tokens CSS (tokens.css and viz.css). The player is hand-written in viz-core.
  */
 export { ArrayView, type ArrayTransition, type ArrayViewProps } from "./ArrayView.js";
+export { BarsView, type BarsViewProps } from "./BarsView.js";
+export {
+  CostMeter,
+  stepKind,
+  TraceStrip,
+  Transport,
+  type CostBound,
+  type CostMeterProps,
+  type StepKind,
+  type TraceStripProps,
+  type TransportProps,
+} from "./instruments.js";
 export {
   PlayerControls,
   usePlayer,

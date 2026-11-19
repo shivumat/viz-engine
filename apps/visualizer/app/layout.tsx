@@ -13,6 +13,7 @@ import { colors, toHex } from "@shivumat/tokens";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { benchCss } from "../lib/bench-theme";
 
 export const metadata: Metadata = {
   title: { default: "DSA Visualizer", template: "%s · DSA Visualizer" },
@@ -32,6 +33,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        {/* Bench theme: token values, generated at build time (lib/bench-theme.ts). */}
+        <style dangerouslySetInnerHTML={{ __html: benchCss }} />
+      </head>
       <body>
         <a className="vz-skip" href="#main">
           Skip to content

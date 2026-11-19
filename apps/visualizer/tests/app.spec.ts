@@ -41,11 +41,17 @@ test("keyboard steps, the URL is shareable, and a shared link opens on its step"
   page,
 }) => {
   await page.goto("/sorting/bubble-sort");
-  await page.locator(".vz-stage[data-ready]").waitFor();
-  await expect(page.getByText(/^Step 1 of \d+$/)).toBeVisible();
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await expect(page.getByRole("slider", { name: "Step" })).toHaveAttribute(
+    "aria-valuetext",
+    /^Step 1 of/,
+  );
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByText(/^Step 3 of/)).toBeVisible();
+  await expect(page.getByRole("slider", { name: "Step" })).toHaveAttribute(
+    "aria-valuetext",
+    /^Step 3 of/,
+  );
   await expect(page).toHaveURL(/\?step=3$/);
   await page.keyboard.press("End");
   await expect(page.locator(".vr-narration")).toHaveText(/The array is sorted: 1, 2, 3, 4, 5, 8\./);
@@ -53,9 +59,12 @@ test("keyboard steps, the URL is shareable, and a shared link opens on its step"
   await expect(page).not.toHaveURL(/step=/);
 
   await page.goto("/sorting/merge-sort?step=5");
-  await page.locator(".vz-stage[data-ready]").waitFor();
-  await expect(page.getByText(/^Step 5 of/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Previous" })).toBeEnabled();
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await expect(page.getByRole("slider", { name: "Step" })).toHaveAttribute(
+    "aria-valuetext",
+    /^Step 5 of/,
+  );
+  await expect(page.getByRole("button", { name: "Previous step" })).toBeEnabled();
 });
 
 test("home links to every algorithm and unknown pages 404", async ({ page }) => {
@@ -68,7 +77,7 @@ test("home links to every algorithm and unknown pages 404", async ({ page }) => 
 
 test("Play animates between steps and stops at the end", async ({ page }) => {
   await page.goto("/sorting/bubble-sort");
-  await page.locator(".vz-stage[data-ready]").waitFor();
+  await page.locator(".vz-bench[data-ready]").waitFor();
   await page.getByRole("button", { name: "Play" }).click();
   // Sample every animation frame for 2 s: some tile must sit between slots (mid-swap).
   const sawMidFlight = await page.evaluate(
@@ -76,9 +85,10 @@ test("Play animates between steps and stops at the end", async ({ page }) => {
       new Promise<boolean>((resolve) => {
         const end = performance.now() + 2_000;
         const check = () => {
-          const moving = [...document.querySelectorAll("g.vr-cell")].some((el) => {
+          const slot = Number(document.querySelector("svg[data-slot]")?.getAttribute("data-slot"));
+          const moving = [...document.querySelectorAll("g.vr-bar")].some((el) => {
             const x = Number(/translate\(([-\d.]+)/.exec(el.getAttribute("transform") ?? "")?.[1]);
-            return Math.abs(x / 56 - Math.round(x / 56)) > 0.05;
+            return Math.abs(x / slot - Math.round(x / slot)) > 0.05;
           });
           if (moving) resolve(true);
           else if (performance.now() > end) resolve(false);
@@ -90,7 +100,7 @@ test("Play animates between steps and stops at the end", async ({ page }) => {
   expect(sawMidFlight).toBe(true);
   await page.getByRole("button", { name: "Pause" }).click();
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
-  await page.getByLabel("Speed").selectOption("4");
+  await page.getByRole("radio", { name: "4×" }).check();
   await page.getByRole("button", { name: "Play" }).click();
   await expect(page.locator(".vr-narration")).toHaveText(/The array is sorted/, {
     timeout: 30_000,
@@ -100,7 +110,7 @@ test("Play animates between steps and stops at the end", async ({ page }) => {
 
 test("every control works by keyboard alone", async ({ page }) => {
   await page.goto("/sorting/merge-sort");
-  await page.locator(".vz-stage[data-ready]").waitFor();
+  await page.locator(".vz-bench[data-ready]").waitFor();
   const scrubber = page.getByRole("slider", { name: "Step" });
   await scrubber.focus();
   await page.keyboard.press("ArrowRight");
@@ -113,7 +123,7 @@ test("every control works by keyboard alone", async ({ page }) => {
   await page.keyboard.press("PageUp");
   await expect(scrubber).toHaveAttribute("aria-valuetext", /^Step 11 of/);
   // Buttons: Tab to Next and press Enter.
-  await page.getByRole("button", { name: "Next" }).focus();
+  await page.getByRole("button", { name: "Next step" }).focus();
   await page.keyboard.press("Enter");
   await expect(scrubber).toHaveAttribute("aria-valuetext", /^Step 12 of/);
   // Space on the page (nothing focused) toggles playback.
@@ -128,15 +138,18 @@ test("every control works by keyboard alone", async ({ page }) => {
 test("reduced motion: playback steps without in-between frames", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/sorting/bubble-sort");
-  await page.locator(".vz-stage[data-ready]").waitFor();
+  await page.locator(".vz-bench[data-ready]").waitFor();
   await page.getByRole("button", { name: "Play" }).click();
   for (let k = 0; k < 15; k++) {
-    const offGrid = await page.locator("g.vr-cell").evaluateAll((els) =>
-      els.some((el) => {
+    const offGrid = await page.locator("g.vr-bar").evaluateAll((els) => {
+      const svg = document.querySelector("svg[data-slot]");
+      const slot = Number(svg?.getAttribute("data-slot"));
+      const base = Number(svg?.getAttribute("data-baseline"));
+      return els.some((el) => {
         const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(el.getAttribute("transform") ?? "");
-        return Number(m?.[1]) % 56 !== 0 || Number(m?.[2]) !== 30;
-      }),
-    );
+        return Number(m?.[1]) % slot !== 0 || Number(m?.[2]) !== base;
+      });
+    });
     expect(offGrid).toBe(false);
     await page.waitForTimeout(80);
   }

@@ -39,13 +39,14 @@ export default async function AlgorithmPage({ params }: { params: Promise<Params
         <span>{TOPICS[topic]?.title ?? topic}</span>
       </nav>
       <header className="vz-algo-header">
-        <h1 className="vz-title">{meta.title}</h1>
+        <h1 className="vz-title vz-algo-title">{meta.title}</h1>
+        <p className="vz-algo-summary">{entry.summary}</p>
         <p className="vz-meta">
           {meta.complexity.time} time · {meta.complexity.space} space · input{" "}
           {entry.input.join(", ")}
         </p>
       </header>
-      <Visualizer trace={trace} />
+      <Visualizer trace={trace} bounds={entry.bounds(entry.input.length)} />
     </>
   );
 }

@@ -359,3 +359,341 @@
     margin-left: auto;
   }
 }
+
+/* Bars ------------------------------------------------------------------ */
+
+.vr-baseline {
+  stroke: var(--tk-line-strong);
+  stroke-width: 1px;
+}
+
+.vr-bar-fill {
+  fill: var(--tk-line-strong);
+  stroke: none;
+}
+
+.vr-bar[data-viz] .vr-bar-fill {
+  fill: var(--tk-viz-color);
+  stroke: var(--tk-viz-color);
+  stroke-dasharray: none;
+}
+
+/* The settled state reads as solid ink, not another colour. */
+.vr-bar[data-viz="done"] .vr-bar-fill {
+  fill: var(--tk-fg);
+  stroke: var(--tk-fg);
+}
+
+.vr-bar-value {
+  fill: var(--tk-fg);
+  font-family: var(--tk-font-mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.vr-trail {
+  fill: none;
+  stroke: var(--tk-fg);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 4;
+}
+
+.vr-bracket {
+  fill: none;
+  stroke: var(--tk-viz-compare);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Trace strip ----------------------------------------------------------- */
+
+.vr-strip-wrap {
+  display: grid;
+  gap: var(--tk-space-2);
+}
+
+.vr-strip {
+  position: relative;
+  height: 44px;
+  padding-top: 4px;
+  border-radius: var(--tk-radius-sm);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.vr-strip svg {
+  display: block;
+  width: 100%;
+  height: 40px;
+}
+
+.vr-strip-mark {
+  shape-rendering: crispEdges;
+}
+
+.vr-strip-other {
+  fill: var(--tk-line-strong);
+}
+
+.vr-strip-compare {
+  fill: var(--tk-viz-compare);
+}
+
+.vr-strip-write {
+  fill: var(--tk-viz-change);
+}
+
+.vr-strip-settle {
+  fill: var(--tk-fg);
+}
+
+.vr-strip-future {
+  fill: var(--tk-bg);
+  opacity: 0.55;
+}
+
+.vr-strip-head {
+  position: absolute;
+  top: 0;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--tk-accent);
+  pointer-events: none;
+}
+
+.vr-strip-head::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--tk-accent);
+}
+
+.vr-strip-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-space-1) var(--tk-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--tk-text-caption);
+  color: var(--tk-muted);
+}
+
+.vr-strip-legend li {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: var(--tk-space-1);
+}
+
+.vr-strip-key {
+  display: inline-block;
+  width: 6px;
+  background: currentColor;
+}
+
+.vr-strip-key.vr-strip-compare {
+  height: 6px;
+  background: var(--tk-viz-compare);
+}
+
+.vr-strip-key.vr-strip-write {
+  height: 10px;
+  background: var(--tk-viz-change);
+}
+
+.vr-strip-key.vr-strip-settle {
+  height: 14px;
+  background: var(--tk-fg);
+}
+
+/* Transport ------------------------------------------------------------- */
+
+.vr-transport-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-space-3) var(--tk-space-5);
+}
+
+.vr-transport-buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-1);
+}
+
+.vr-icon-button,
+.vr-play-button {
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  color: var(--tk-fg);
+  cursor: pointer;
+  transition:
+    background var(--tk-duration-fast) var(--tk-ease-out),
+    transform var(--tk-duration-fast) var(--tk-ease-out);
+}
+
+.vr-icon-button {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--tk-radius-md);
+  background: transparent;
+}
+
+.vr-icon-button svg,
+.vr-play-button svg {
+  fill: currentColor;
+}
+
+.vr-icon-button:hover:not(:disabled) {
+  background: var(--tk-raised);
+}
+
+.vr-icon-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.vr-play-button {
+  width: 56px;
+  height: 56px;
+  margin-inline: var(--tk-space-1);
+  border-radius: 50%;
+  background: var(--tk-accent);
+  color: var(--tk-accent-fg);
+}
+
+.vr-play-button:hover {
+  background: var(--tk-accent-strong);
+}
+
+.vr-icon-button:active:not(:disabled),
+.vr-play-button:active {
+  transform: scale(0.95);
+}
+
+.vr-step-count {
+  margin: 0;
+  font-family: var(--tk-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.vr-step-now {
+  font-size: var(--tk-text-title);
+  font-weight: 600;
+  color: var(--tk-fg);
+}
+
+.vr-step-of {
+  color: var(--tk-muted);
+}
+
+.vr-segmented {
+  display: inline-flex;
+  margin: 0 0 0 auto;
+  padding: 2px;
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  min-width: 0;
+}
+
+.vr-segmented label {
+  position: relative;
+}
+
+.vr-segmented input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.vr-segmented span {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 var(--tk-space-2);
+  border-radius: calc(var(--tk-radius-md) - 2px);
+  font-family: var(--tk-font-mono);
+  font-size: var(--tk-text-body-sm);
+  color: var(--tk-muted);
+}
+
+.vr-segmented input:checked + span {
+  background: var(--tk-fg);
+  color: var(--tk-bg);
+  font-weight: 600;
+}
+
+.vr-segmented input:focus-visible + span {
+  outline: 2px solid var(--tk-focus);
+  outline-offset: 1px;
+}
+
+/* Cost meters ----------------------------------------------------------- */
+
+.vr-meters {
+  display: grid;
+  gap: var(--tk-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vr-meter-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--tk-space-2);
+  font-size: var(--tk-text-body-sm);
+}
+
+.vr-meter-name {
+  font-family: var(--tk-font-mono);
+  color: var(--tk-muted);
+}
+
+.vr-meter-value {
+  display: inline-flex;
+  gap: var(--tk-space-2);
+  align-items: baseline;
+  font-family: var(--tk-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--tk-fg);
+  font-weight: 600;
+}
+
+.vr-meter-of {
+  font-weight: 400;
+  color: var(--tk-muted);
+}
+
+.vr-meter-track {
+  height: 6px;
+  margin-top: var(--tk-space-1);
+  border-radius: var(--tk-radius-full);
+  background: var(--tk-line);
+  overflow: hidden;
+}
+
+.vr-meter-fill {
+  height: 100%;
+  background: var(--tk-accent);
+  transform-origin: left center;
+  transition: transform var(--tk-duration-fast) var(--tk-ease-out);
+}
+
+.vr-meter-formula {
+  margin: var(--tk-space-1) 0 0;
+  font-family: var(--tk-font-mono);
+  font-size: var(--tk-text-caption);
+  color: var(--tk-faint);
+}
