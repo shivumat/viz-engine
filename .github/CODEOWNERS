@@ -1,0 +1,4 @@
+# Exported contracts and release config need the owner's review.
+/src/index.ts @shivumat
+/.github/ @shivumat
+/package.json @shivumat

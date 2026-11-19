@@ -1,0 +1,10 @@
+# Supply-chain guards (decision D3 / security baseline):
+# - only these packages may run install scripts
+# - a new dependency version must be at least 1 day old before it can be installed
+packages:
+  - "."
+onlyBuiltDependencies:
+  - esbuild
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - "@shivumat/*"

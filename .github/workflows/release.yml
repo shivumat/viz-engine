@@ -1,0 +1,37 @@
+# Publishes to npm with provenance through npm trusted publishing (OIDC).
+# No NPM_TOKEN secret is needed or allowed. Trusted publishing adds provenance automatically. One-time setup per package on npmjs.com:
+#   Package settings -> Trusted publishing -> GitHub Actions ->
+#   owner: shivumat, repository: <repo>, workflow: release.yml
+# npm only offers that setting after the package exists, so the very first
+# version of each package is published by hand (`npm publish` with 2FA).
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+concurrency: release-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run --if-present build
+      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          publish-script: pnpm changeset publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
