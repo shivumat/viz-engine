@@ -1,20 +1,20 @@
 {
- "version": 1,
- "topic": "stacks-and-queues",
- "algorithm": "deque",
- "fingerprint": "10-e448a0b6",
- "model": "claude-sonnet-5-5",
- "generatedAt": "2026-11-19T19:57:52.760Z",
- "explanations": [
-  "The step sets up an empty ring of 8 slots, with head at 0 and size at 0, so every slot shows as empty. Starting from this blank buffer lets push and pop work at the back and unshift and shift at the front, each in O(1) time.",
-  "Pushing 4 writes it into slot 0, just after the back of the empty ring, and size becomes 1 while head stays 0. Because the slot is computed from head plus size, the new value lands at the back in constant time, and slot 0 is now both front and back.",
-  "Pushing 7 writes it into slot 1, right after 4 at slot 0, and size grows to 2 while head stays at 0. The slot is computed from head plus size modulo 8, so the new value always lands just past the back of the ring without moving any other item.",
-  "Unshift 2 moves head back one slot, wrapping from slot 0 to slot 7, and writes 2 there, so size becomes 3. Working modulo 8 lets the front grow backward without shifting any elements, keeping the operation O(1).",
-  "Unshift 9 moves the front pointer back from slot 7 to slot 6, wrapping around the ring, and writes 9 there, so the deque reads 9, 2, 4, 7 with size 4. Adding at the front this way takes constant time and never shifts existing items, since only head changes.",
-  "The pop takes 7 out of the back at slot 1 and shrinks size to 3, leaving the deque as 9, 2, 4 with slot 0 now the back. Since the back is found from head plus size, lowering size removes the last element in constant time without moving anything else.",
-  "Shift removes and returns 9 from slot 6, so head moves to slot 7 and size drops to 2, leaving 2 at the front and 4 at the back. Advancing head modulo 8 frees the front slot in constant time and lets the ring wrap around without moving any elements.",
-  "Push 5 is written into slot 1, just after the back at slot 0, so the ring now reads 2, 4, 5 from front (slot 7) to back, and size becomes 3. The index wraps around the ring of 8, so the new value lands in the next free slot without shifting any other element.",
-  "Unshift 1 moves the head back one slot, wrapping around to slot 6, and writes 1 there, so size becomes 4 and the deque reads 1, 2, 4, 5 from front to back. Wrapping the head this way lets the front grow in constant time without shifting any existing items.",
-  "The deque is finished: head sits at slot 6 and size is 4, so reading from the front at slot 6 and wrapping around to the back at slot 1 gives 1, 2, 4, 5. The circular buffer of 8 slots lets both ends grow without shifting any elements, so every operation stays O(1)."
- ]
+  "version": 1,
+  "topic": "stacks-and-queues",
+  "algorithm": "deque",
+  "fingerprint": "10-e448a0b6",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:57:52.760Z",
+  "explanations": [
+    "The step sets up an empty ring of 8 slots, with head at 0 and size at 0, so every slot shows as empty. Starting from this blank buffer lets push and pop work at the back and unshift and shift at the front, each in O(1) time.",
+    "Pushing 4 writes it into slot 0, just after the back of the empty ring, and size becomes 1 while head stays 0. Because the slot is computed from head plus size, the new value lands at the back in constant time, and slot 0 is now both front and back.",
+    "Pushing 7 writes it into slot 1, right after 4 at slot 0, and size grows to 2 while head stays at 0. The slot is computed from head plus size modulo 8, so the new value always lands just past the back of the ring without moving any other item.",
+    "Unshift 2 moves head back one slot, wrapping from slot 0 to slot 7, and writes 2 there, so size becomes 3. Working modulo 8 lets the front grow backward without shifting any elements, keeping the operation O(1).",
+    "Unshift 9 moves the front pointer back from slot 7 to slot 6, wrapping around the ring, and writes 9 there, so the deque reads 9, 2, 4, 7 with size 4. Adding at the front this way takes constant time and never shifts existing items, since only head changes.",
+    "The pop takes 7 out of the back at slot 1 and shrinks size to 3, leaving the deque as 9, 2, 4 with slot 0 now the back. Since the back is found from head plus size, lowering size removes the last element in constant time without moving anything else.",
+    "Shift removes and returns 9 from slot 6, so head moves to slot 7 and size drops to 2, leaving 2 at the front and 4 at the back. Advancing head modulo 8 frees the front slot in constant time and lets the ring wrap around without moving any elements.",
+    "Push 5 is written into slot 1, just after the back at slot 0, so the ring now reads 2, 4, 5 from front (slot 7) to back, and size becomes 3. The index wraps around the ring of 8, so the new value lands in the next free slot without shifting any other element.",
+    "Unshift 1 moves the head back one slot, wrapping around to slot 6, and writes 1 there, so size becomes 4 and the deque reads 1, 2, 4, 5 from front to back. Wrapping the head this way lets the front grow in constant time without shifting any existing items.",
+    "The deque is finished: head sits at slot 6 and size is 4, so reading from the front at slot 6 and wrapping around to the back at slot 1 gives 1, 2, 4, 5. The circular buffer of 8 slots lets both ends grow without shifting any elements, so every operation stays O(1)."
+  ]
 }

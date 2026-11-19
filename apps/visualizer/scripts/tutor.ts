@@ -8,6 +8,7 @@
  *   pnpm tutor collect  [--batch <id>]       fetch results, check them, write public/tutor/
  *   pnpm tutor fill                         ask directly for steps still missing (retries up to 3)
  *   pnpm tutor sample                        write the fixed 100-step eval sample
+ *   pnpm tutor label                        local page for labelling the sample (localhost:4180)
  *   pnpm tutor score                         score the labelled sample (evals/step-tutor/labels.jsonl)
  *
  * Run after building the workspace packages (it imports their dist output).
@@ -342,17 +343,25 @@ async function fill() {
   console.log(`Filled ${filled}, still missing ${still}. About ${usd(cost)}.`);
 }
 
+async function label() {
+  const { serveLabeller } = await import("./label.ts");
+  serveLabeller();
+}
+
 const commands: Record<string, () => Promise<void>> = {
   plan,
   submit,
   collect,
   fill,
   sample,
+  label,
   score,
 };
 const run = commands[command];
 if (!run) {
-  console.error(`Unknown command "${command}". Use plan, submit, collect, sample or score.`);
+  console.error(
+    `Unknown command "${command}". Use plan, submit, collect, fill, sample, label or score.`,
+  );
   process.exit(1);
 }
 await run();

@@ -11,6 +11,10 @@ Each row holds the step's id, a link to the step (`/topic/id?step=k`), the exact
 
 ## Labelling
 
+The quick way: `pnpm tutor label` (in `apps/visualizer`) opens a local page at http://localhost:4180 that shows one step at a time (the explanation, the facts the model saw, and a link to the live step) and saves every verdict to `labels.jsonl` as you go. Keys: Y correct, N contradiction (then pick a kind), arrows to move. The rules below are the same either way.
+
+By hand:
+
 Copy `sample.jsonl` to `labels.jsonl` and, for each row, open the link, read the explanation against the screen and the facts, and fill in `label`:
 
 ```json

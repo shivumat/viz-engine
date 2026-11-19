@@ -1,20 +1,20 @@
 {
- "version": 1,
- "topic": "linked-lists",
- "algorithm": "merge-sorted-lists",
- "fingerprint": "10-ded37ccf",
- "model": "claude-sonnet-5-5",
- "generatedAt": "2026-11-19T19:57:40.486Z",
- "explanations": [
-  "The merge begins by creating a placeholder node with value 0 and pointing tail at it, while the merged list is still empty and no comparisons have been made. This dummy start gives the result list an anchor, so each smaller head from list a (1, 4, 7, 10) or list b (2, 3, 8, 12) can be appended uniformly.",
-  "The algorithm compares the head of list a, 1, with the head of list b, 2, and since 1 ≤ 2 it takes 1 as the first node of the merged list. Always taking the smaller head keeps the merged output sorted, because neither list has anything smaller left.",
-  "Comparing a's 4 with b's 2, the algorithm finds 4 greater, so it takes 2 from list b and appends it after the merged 1. Since the merged list must stay sorted, the smaller of the two front values always goes next, and here that is 2.",
-  "Comparing a = 4 with b = 3, the algorithm finds 4 > 3, so it appends the node 3 from list b to the merged list and advances b. Taking the smaller head each time keeps the merged output sorted, which is now 1, 2, 3.",
-  "The algorithm compares a's value 4 with b's value 8, finds 4 ≤ 8, and takes 4 from list a to follow 1, 2, 3 in the merged list. Because both lists are sorted, the smaller front value is the next one that keeps the merged list in order.",
-  "The algorithm compares 7 from list a with 8 from list b, finds 7 ≤ 8, and appends 7 to the merged list after 1, 2, 3, 4. Always taking the smaller of the two front values keeps the merged list sorted, and this was the fifth comparison.",
-  "Since 10 is greater than 8, the algorithm links node 8 from list b onto the merged tail, which already holds 1, 2, 3, 4, 7. It always appends the smaller of the two front values, which keeps the merged list sorted.",
-  "The algorithm compares the front of list a, 10, with the front of list b, 12, and since 10 ≤ 12 it takes 10 to append after 8 in the merged list. Because both lists are sorted, the smaller front value is the smallest remaining, so merged order is preserved.",
-  "Since one list has run out, the remaining node 12 from list b is attached to the end of the merged list in a single move, giving 1, 2, 3, 4, 7, 8, 10, 12. Both lists are already sorted, so everything left is in order and needs no more comparisons.",
-  "The step returns the finished merged list, 1 → 2 → 3 → 4 → 7 → 8 → 10 → 12, with all eight nodes marked done after 7 comparisons. Returning dummy.next skips the placeholder head, so the caller receives only the real merged nodes, already in sorted order."
- ]
+  "version": 1,
+  "topic": "linked-lists",
+  "algorithm": "merge-sorted-lists",
+  "fingerprint": "10-ded37ccf",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:57:40.486Z",
+  "explanations": [
+    "The merge begins by creating a placeholder node with value 0 and pointing tail at it, while the merged list is still empty and no comparisons have been made. This dummy start gives the result list an anchor, so each smaller head from list a (1, 4, 7, 10) or list b (2, 3, 8, 12) can be appended uniformly.",
+    "The algorithm compares the head of list a, 1, with the head of list b, 2, and since 1 ≤ 2 it takes 1 as the first node of the merged list. Always taking the smaller head keeps the merged output sorted, because neither list has anything smaller left.",
+    "Comparing a's 4 with b's 2, the algorithm finds 4 greater, so it takes 2 from list b and appends it after the merged 1. Since the merged list must stay sorted, the smaller of the two front values always goes next, and here that is 2.",
+    "Comparing a = 4 with b = 3, the algorithm finds 4 > 3, so it appends the node 3 from list b to the merged list and advances b. Taking the smaller head each time keeps the merged output sorted, which is now 1, 2, 3.",
+    "The algorithm compares a's value 4 with b's value 8, finds 4 ≤ 8, and takes 4 from list a to follow 1, 2, 3 in the merged list. Because both lists are sorted, the smaller front value is the next one that keeps the merged list in order.",
+    "The algorithm compares 7 from list a with 8 from list b, finds 7 ≤ 8, and appends 7 to the merged list after 1, 2, 3, 4. Always taking the smaller of the two front values keeps the merged list sorted, and this was the fifth comparison.",
+    "Since 10 is greater than 8, the algorithm links node 8 from list b onto the merged tail, which already holds 1, 2, 3, 4, 7. It always appends the smaller of the two front values, which keeps the merged list sorted.",
+    "The algorithm compares the front of list a, 10, with the front of list b, 12, and since 10 ≤ 12 it takes 10 to append after 8 in the merged list. Because both lists are sorted, the smaller front value is the smallest remaining, so merged order is preserved.",
+    "Since one list has run out, the remaining node 12 from list b is attached to the end of the merged list in a single move, giving 1, 2, 3, 4, 7, 8, 10, 12. Both lists are already sorted, so everything left is in order and needs no more comparisons.",
+    "The step returns the finished merged list, 1 → 2 → 3 → 4 → 7 → 8 → 10 → 12, with all eight nodes marked done after 7 comparisons. Returning dummy.next skips the placeholder head, so the caller receives only the real merged nodes, already in sorted order."
+  ]
 }
