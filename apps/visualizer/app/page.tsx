@@ -1,49 +1,65 @@
-import Link from "next/link";
-import { CATALOG, TOPICS } from "../lib/catalog";
+import type { ArrayState } from "@shivumat/viz-algorithms";
+import type { Trace } from "@shivumat/viz-core";
+import { HeroBench } from "../components/HeroBench";
+import { TopicIndex, type IndexEntry, type IndexGroup } from "../components/TopicIndex";
+import { CATALOG, findDef, TOPICS } from "../lib/catalog";
+import { PATH } from "../lib/path";
+
+const HERO_VALUES = [38, 12, 71, 25, 90, 7, 56, 43, 19, 64, 30, 82];
 
 export default function Home() {
+  const quick = findDef("sorting", "quick-sort");
+  const heroTrace = quick?.record({ values: HERO_VALUES }) as Trace<ArrayState> | undefined;
+
+  const entries: IndexEntry[] = [
+    ...CATALOG.map(({ meta, summary }) => ({
+      href: `/${meta.topic}/${meta.id}`,
+      topic: meta.topic,
+      title: meta.title,
+      summary,
+      meta: `${meta.complexity.time} time · ${meta.complexity.space} space`,
+    })),
+    {
+      href: "/sorting/compare",
+      topic: "sorting",
+      title: "Compare two sorts",
+      summary: "Race any two of them on the same values and watch the counters.",
+      meta: "side by side · one clock",
+    },
+  ];
+  const groups: IndexGroup[] = PATH.map((g) => ({
+    title: g.title,
+    summary: g.summary,
+    topics: g.topics.map((key) => ({
+      key,
+      title: TOPICS[key]?.title ?? key,
+      summary: TOPICS[key]?.summary ?? "",
+    })),
+  }));
+
   return (
     <>
-      <header className="vz-intro">
-        <h1 className="vz-title">Watch an algorithm think</h1>
-        <p className="vz-lede">
-          Step forward and back one action at a time. Every step shows the line of code it runs, the
-          variables it changed and what it has cost so far.
-        </p>
+      <header className="vz-hero">
+        <div className="vz-hero-text">
+          <h1 className="vz-title vz-hero-title">Watch an algorithm think</h1>
+          <p className="vz-lede">
+            The algorithms and data structures a coding interview expects, one action at a time.
+            Each step shows the line of code it runs, the variables it changed and what it has cost
+            against its bound, and you can bring your own input.
+          </p>
+          <p className="vz-hero-actions">
+            <a className="vz-button vz-button-primary" href="#find">
+              Find an algorithm
+            </a>
+            <a className="vz-button" href="/complexity/big-o-growth">
+              Start with Big-O
+            </a>
+          </p>
+        </div>
+        {heroTrace ? <HeroBench trace={heroTrace} href="/sorting/quick-sort" /> : null}
       </header>
 
-      {Object.entries(TOPICS).map(([topic, info]) => (
-        <section key={topic} className="vz-topic" aria-labelledby={`topic-${topic}`}>
-          <h2 id={`topic-${topic}`} className="vz-topic-title">
-            {info.title}
-          </h2>
-          <p className="vz-topic-summary">{info.summary}</p>
-          <ul className="vz-cards">
-            {CATALOG.filter((e) => e.meta.topic === topic).map(({ meta, summary }) => (
-              <li key={meta.id}>
-                <Link className="vz-card" href={`/${topic}/${meta.id}`}>
-                  <span className="vz-card-title">{meta.title}</span>
-                  <span className="vz-card-summary">{summary}</span>
-                  <span className="vz-card-meta">
-                    {meta.complexity.time} time · {meta.complexity.space} space
-                  </span>
-                </Link>
-              </li>
-            ))}
-            {topic === "sorting" ? (
-              <li>
-                <Link className="vz-card vz-card-compare" href="/sorting/compare">
-                  <span className="vz-card-title">Compare two sorts</span>
-                  <span className="vz-card-summary">
-                    Race any two of them on the same values and watch the counters.
-                  </span>
-                  <span className="vz-card-meta">side by side · one clock</span>
-                </Link>
-              </li>
-            ) : null}
-          </ul>
-        </section>
-      ))}
+      <TopicIndex groups={groups} entries={entries} />
     </>
   );
 }

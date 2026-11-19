@@ -259,3 +259,37 @@ test("compare mode races two sorts and reports which finishes first", async ({ p
   await page.locator("select").first().selectOption("insertion-sort");
   await expect(page.locator(".vz-compare-side").first()).toHaveAttribute("aria-label", /Insertion/);
 });
+
+test("home: every topic is on the learning path once, and the filter narrows the cards", async ({
+  page,
+}) => {
+  const { PATH } = await import("../lib/path");
+  const { TOPICS } = await import("../lib/catalog");
+  const onPath = PATH.flatMap((g) => g.topics);
+  expect([...onPath].sort()).toEqual(Object.keys(TOPICS).sort());
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const cards = page.locator(".vz-card");
+  const all = await cards.count();
+  await page.getByLabel("Find an algorithm or structure").fill("shortest path");
+  await expect(page.locator(".vz-find-status")).toContainText("of");
+  expect(await cards.count()).toBeLessThan(all);
+  await expect(page.getByRole("link", { name: /Dijkstra/ })).toBeVisible();
+  await page.getByLabel("Find an algorithm or structure").fill("zzzz");
+  await expect(page.locator(".vz-find-status")).toContainText("Nothing matches");
+});
+
+test("home: the hero bench pauses on request and stays still under reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".vz-hero-bench")).toBeVisible();
+  await expect(page.locator(".vz-hero-bench-toggle")).toHaveCount(0);
+  await expect(page.locator(".vz-hero-bench-count")).toContainText("step 1 of");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.reload();
+  const toggle = page.getByRole("button", { name: "Pause" });
+  await toggle.click();
+  await expect(page.getByRole("button", { name: "Play" })).toHaveAttribute("aria-pressed", "true");
+});

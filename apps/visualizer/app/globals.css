@@ -562,3 +562,230 @@ body {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+/* Home ------------------------------------------------------------------- */
+
+.vz-hero {
+  display: grid;
+  gap: var(--tk-space-6);
+  align-items: center;
+  padding-block: var(--tk-space-6) var(--tk-space-10);
+}
+
+@media (min-width: 1024px) {
+  .vz-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--tk-space-8);
+  }
+}
+
+.vz-hero-text {
+  display: grid;
+  gap: var(--tk-space-4);
+  align-content: start;
+}
+
+.vz-hero-title {
+  text-wrap: balance;
+}
+
+.vz-hero .vz-lede {
+  text-wrap: pretty;
+}
+
+.vz-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-space-3);
+  margin: 0;
+}
+
+.vz-hero-actions .vz-button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* The bench keeps its dark instrument surface; on the home page it is a card, not full bleed. */
+.vz-bench.vz-hero-bench {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  gap: var(--tk-space-3);
+  padding: var(--tk-space-5);
+  border-radius: var(--tk-radius-lg);
+}
+
+.vz-hero-bench-head,
+.vz-hero-bench-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vz-hero-bench-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.vz-hero-bench-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--tk-space-3);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  background: transparent;
+  color: var(--tk-fg);
+  font: inherit;
+  font-size: var(--tk-text-body-sm);
+  cursor: pointer;
+}
+
+.vz-hero-bench-narration {
+  min-height: 2lh;
+  margin: 0;
+  color: var(--tk-fg);
+  font-size: var(--tk-text-title-sm);
+  line-height: var(--tk-text-title-sm-leading);
+  text-wrap: pretty;
+}
+
+.vz-hero-bench-count {
+  color: var(--tk-muted);
+  font-family: var(--tk-font-mono);
+  font-size: var(--tk-text-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.vz-hero-bench-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--tk-accent);
+  font-weight: 600;
+}
+
+/* Finder */
+
+.vz-index {
+  display: grid;
+  gap: var(--tk-space-10);
+}
+
+.vz-find {
+  display: grid;
+  gap: var(--tk-space-2);
+  scroll-margin-top: var(--tk-space-5);
+}
+
+.vz-find-label {
+  font-weight: 600;
+}
+
+.vz-find-row {
+  display: flex;
+  gap: var(--tk-space-2);
+}
+
+.vz-find-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 var(--tk-space-4);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-surface);
+  color: var(--tk-fg);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.vz-find-input::placeholder {
+  color: var(--tk-muted);
+}
+
+.vz-find-status {
+  margin: 0;
+  color: var(--tk-muted);
+  font-size: var(--tk-text-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Learning path */
+
+.vz-path-groups {
+  display: grid;
+  gap: var(--tk-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 720px) {
+  .vz-path-groups {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+}
+
+.vz-path-group {
+  display: grid;
+  gap: var(--tk-space-2);
+  align-content: start;
+  padding-block-start: var(--tk-space-3);
+  border-top: 2px solid var(--tk-fg);
+}
+
+.vz-path-title {
+  margin: 0;
+  font-size: var(--tk-text-title-sm);
+  line-height: var(--tk-text-title-sm-leading);
+  font-weight: 600;
+}
+
+.vz-path-summary {
+  margin: 0;
+  color: var(--tk-muted);
+  font-size: var(--tk-text-body-sm);
+  line-height: var(--tk-text-body-sm-leading);
+  text-wrap: pretty;
+}
+
+.vz-path-topics {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vz-path-link {
+  display: flex;
+  gap: var(--tk-space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  border-bottom: 1px solid var(--tk-line);
+  color: var(--tk-fg);
+  text-decoration: none;
+}
+
+.vz-path-link:hover span:first-child {
+  color: var(--tk-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vz-path-link[aria-disabled="true"] {
+  color: var(--tk-muted);
+}
+
+.vz-path-count {
+  color: var(--tk-muted);
+  font-family: var(--tk-font-mono);
+  font-size: var(--tk-text-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.vz-topic {
+  scroll-margin-top: var(--tk-space-5);
+}
