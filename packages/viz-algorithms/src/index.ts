@@ -6,3 +6,6 @@ export type { ArrayState } from "./sorting/shared.js";
 export { binarySearch, type SearchInput } from "./searching/binary-search.js";
 export { twoSum, type TwoSumInput } from "./two-pointers/two-sum.js";
 export type { Lanes } from "./sorting/shared.js";
+export { queue, stack, type OpsInput } from "./structures/linear.js";
+export { reverseList } from "./structures/linked.js";
+export { bstInsert } from "./structures/bst.js";

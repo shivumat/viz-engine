@@ -6,13 +6,14 @@
  * The viz-core player drives time; the tween engine draws in-between frames.
  */
 import type { ArrayState } from "@shivumat/viz-algorithms";
-import type { Trace } from "@shivumat/viz-core";
+import type { SceneState, Trace } from "@shivumat/viz-core";
 import {
   BarsView,
   CodePanel,
   CostMeter,
   LanesView,
   Narration,
+  SceneView,
   TraceStrip,
   Transport,
   usePlayer,
@@ -22,12 +23,15 @@ import {
   type CostBound,
 } from "@shivumat/viz-react";
 import { useEffect, useState } from "react";
+import type { StageState } from "../lib/catalog";
+
+const isScene = (s: StageState): s is SceneState => "nodes" in s;
 
 export function Visualizer({
   trace,
   bounds,
 }: {
-  trace: Trace<ArrayState>;
+  trace: Trace<StageState>;
   bounds: Record<string, CostBound>;
 }) {
   const [state, player] = usePlayer(trace.steps.length, { stepMs: 650 });
@@ -59,23 +63,30 @@ export function Visualizer({
       <section className="vz-bench-main" aria-label="Current step">
         <Narration step={step} />
         <div className="vz-stage">
-          <BarsView
-            values={step.state.array}
-            highlights={step.highlights}
-            next={
-              following
-                ? {
-                    values: following.state.array,
-                    highlights: following.highlights,
-                    t: state.progress,
-                    inPlay: following.state.window,
-                  }
-                : undefined
-            }
-            inPlay={step.state.window}
-            reducedMotion={reducedMotion}
-          />
-          <LanesView lanes={step.state.lanes} />
+          {isScene(step.state) ? (
+            <SceneView
+              scene={step.state}
+              highlights={step.highlights}
+              next={
+                following && isScene(following.state)
+                  ? { scene: following.state, highlights: following.highlights, t: state.progress }
+                  : undefined
+              }
+              reducedMotion={reducedMotion}
+            />
+          ) : (
+            <ArrayStage
+              state={step.state}
+              highlights={step.highlights}
+              following={
+                following && !isScene(following.state)
+                  ? { state: following.state, highlights: following.highlights }
+                  : undefined
+              }
+              t={state.progress}
+              reducedMotion={reducedMotion}
+            />
+          )}
         </div>
         <TraceStrip steps={trace.steps} state={state} player={player} />
         <Transport state={state} player={player} />
@@ -98,5 +109,42 @@ export function Visualizer({
         </div>
       </aside>
     </div>
+  );
+}
+
+function ArrayStage({
+  state,
+  highlights,
+  following,
+  t,
+  reducedMotion,
+}: {
+  state: ArrayState;
+  highlights: Trace<ArrayState>["steps"][number]["highlights"];
+  following:
+    { state: ArrayState; highlights: Trace<ArrayState>["steps"][number]["highlights"] } | undefined;
+  t: number;
+  reducedMotion: boolean;
+}) {
+  return (
+    <>
+      <BarsView
+        values={state.array}
+        highlights={highlights}
+        next={
+          following
+            ? {
+                values: following.state.array,
+                highlights: following.highlights,
+                t,
+                inPlay: following.state.window,
+              }
+            : undefined
+        }
+        inPlay={state.window}
+        reducedMotion={reducedMotion}
+      />
+      <LanesView lanes={state.lanes} />
+    </>
   );
 }

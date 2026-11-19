@@ -40,3 +40,12 @@ export {
   type FrameItem,
   type FrameOptions,
 } from "./player/tween.js";
+export {
+  sceneFrame,
+  type FrameEdge,
+  type FrameNode,
+  type SceneEdge,
+  type SceneFrame,
+  type SceneNode,
+  type SceneState,
+} from "./player/scene.js";

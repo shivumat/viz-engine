@@ -772,3 +772,49 @@
   color: var(--tk-faint);
   align-self: center;
 }
+
+/* Scenes (stacks, queues, lists, trees, graphs) ------------------------- */
+
+.vr-node-shape {
+  fill: var(--tk-raised);
+  stroke: var(--tk-line-strong);
+  stroke-width: 1.5px;
+}
+
+.vr-node[data-viz] .vr-node-shape {
+  stroke: var(--tk-viz-color);
+  stroke-dasharray: var(--tk-viz-dash);
+  stroke-width: var(--tk-viz-stroke-width);
+}
+
+.vr-node[data-viz="change"] .vr-node-shape,
+.vr-node[data-viz="active"] .vr-node-shape,
+.vr-node[data-viz="compare"] .vr-node-shape,
+.vr-node[data-viz="fail"] .vr-node-shape {
+  fill: color-mix(in oklch, var(--tk-viz-color) 22%, var(--tk-raised));
+}
+
+.vr-node[data-viz="done"] .vr-node-shape {
+  fill: color-mix(in oklch, var(--tk-fg) 14%, var(--tk-raised));
+}
+
+.vr-node-label {
+  fill: var(--tk-fg);
+  font-family: var(--tk-font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vr-node .vr-pointer-label {
+  font-size: var(--tk-text-caption);
+}
+
+.vr-edge {
+  stroke: var(--tk-muted);
+  stroke-width: 2px;
+}
+
+.vr-arrowhead {
+  fill: var(--tk-muted);
+}

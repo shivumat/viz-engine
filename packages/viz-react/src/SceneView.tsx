@@ -1,0 +1,233 @@
+import { sceneFrame, type Highlight, type SceneState, type VizState } from "@shivumat/viz-core";
+import { useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
+
+const NODE_W = 52;
+const NODE_H = 40;
+const R = 22;
+const PAD = 40;
+
+export interface SceneTransition {
+  scene: SceneState;
+  highlights: readonly Highlight[];
+  t: number;
+}
+
+export interface SceneViewProps {
+  scene: SceneState;
+  highlights: readonly Highlight[];
+  next?: SceneTransition | undefined;
+  reducedMotion?: boolean;
+  label?: string;
+}
+
+function useWidth<T extends HTMLElement>(): [RefObject<T | null>, number] {
+  const ref = useRef<T>(null);
+  const [width, setWidth] = useState(720);
+  const useIsoLayoutEffect = typeof window === "undefined" ? () => undefined : useLayoutEffect;
+  useIsoLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setWidth(Math.round(el.clientWidth));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, width];
+}
+
+const PRIORITY: readonly VizState[] = ["fail", "change", "compare", "active", "evidence", "done"];
+
+/** Winning state and labels per node id. */
+function nodeMarks(highlights: readonly Highlight[]) {
+  const out = new Map<string, { state: VizState | undefined; labels: string[] }>();
+  for (const h of highlights) {
+    const m = /^node\.(.+)$/.exec(h.target);
+    if (!m?.[1]) continue;
+    const cur = out.get(m[1]) ?? { state: undefined, labels: [] };
+    if (h.label) cur.labels.push(h.label);
+    if (cur.state === undefined || PRIORITY.indexOf(h.state) < PRIORITY.indexOf(cur.state))
+      cur.state = h.state;
+    out.set(m[1], cur);
+  }
+  return out;
+}
+
+/**
+ * Node-and-edge structures (stack, queue, linked list, tree, graph) drawn from the scene
+ * tween engine: nodes slide by identity, labels cross-fade, arrows draw in, retract or
+ * swing to a new target. Pointer labels (top, front, prev, curr...) sit beside a column or
+ * under a row. The structure's own description is the text alternative.
+ */
+export function SceneView({
+  scene,
+  highlights,
+  next,
+  reducedMotion = false,
+  label = "Structure",
+}: SceneViewProps) {
+  const descriptionId = useId();
+  const arrowId = useId().replace(/:/g, "");
+  const [ref, available] = useWidth<HTMLDivElement>();
+  const frame = sceneFrame(scene, next?.scene ?? scene, next?.t ?? 0, { reducedMotion });
+  const marks = nodeMarks(next && frame.showing === "to" ? next.highlights : highlights);
+
+  // Layout units → px: fit the union of both scenes to the stage width.
+  const all = [...scene.nodes, ...(next?.scene.nodes ?? [])];
+  const xs = all.map((n) => n.x);
+  const ys = all.map((n) => n.y);
+  const minX = Math.min(0, ...xs);
+  const maxX = Math.max(0, ...xs);
+  const minY = Math.min(0, ...ys);
+  const maxY = Math.max(0, ...ys);
+  const vertical = all.length > 1 && xs.every((x) => x === xs[0]);
+  const unit = Math.max(
+    60,
+    Math.min(110, (available - PAD * 2 - NODE_W) / Math.max(1, maxX - minX)),
+  );
+  const px = (x: number) => PAD + NODE_W / 2 + (x - minX) * unit;
+  const py = (y: number) => PAD + 24 + (y - minY) * (vertical ? 56 : unit * 0.8);
+  const width = Math.max(available, px(maxX) + NODE_W / 2 + PAD + (vertical ? 120 : 0));
+  const height = py(maxY) + NODE_H / 2 + PAD + (vertical ? 0 : 56);
+
+  const inset = (x1: number, y1: number, x2: number, y2: number, circle: boolean) => {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy) || 1;
+    const r = circle ? R + 4 : NODE_W / 2 + 4;
+    return { x: x2 - (dx / len) * r, y: y2 - (dy / len) * r, ux: dx / len, uy: dy / len };
+  };
+  const shapeOf = new Map(frame.nodes.map((n) => [n.id, n.shape]));
+
+  return (
+    <figure className="vr-array vr-scene" aria-label={label} aria-describedby={descriptionId}>
+      <div
+        ref={ref}
+        className="vr-array-scroll"
+        tabIndex={0}
+        role="group"
+        aria-label={`${label}, scrolls sideways`}
+      >
+        <svg
+          width={width}
+          height={height}
+          viewBox={`0 0 ${width} ${height}`}
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <marker
+              id={arrowId}
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="8"
+              markerHeight="8"
+              orient="auto-start-reverse"
+            >
+              <path className="vr-arrowhead" d="M0 0 L10 5 L0 10 z" />
+            </marker>
+          </defs>
+
+          {frame.edges.map((ed) => {
+            const x1 = px(ed.x1);
+            const y1 = py(ed.y1);
+            const end = inset(x1, y1, px(ed.x2), py(ed.y2), shapeOf.get(ed.to) === "circle");
+            const start = inset(px(ed.x2), py(ed.y2), x1, y1, shapeOf.get(ed.from) === "circle");
+            const hx = start.x + (end.x - start.x) * ed.drawn;
+            const hy = start.y + (end.y - start.y) * ed.drawn;
+            if (ed.drawn <= 0.01) return null;
+            return (
+              <line
+                key={ed.id}
+                className="vr-edge"
+                x1={start.x}
+                y1={start.y}
+                x2={hx}
+                y2={hy}
+                markerEnd={ed.drawn > 0.6 ? `url(#${arrowId})` : undefined}
+                opacity={ed.opacity === 1 ? undefined : ed.opacity}
+              />
+            );
+          })}
+
+          {frame.nodes.map((n) => {
+            const mark = marks.get(n.id);
+            const cx = px(n.x);
+            const cy = py(n.y);
+            return (
+              <g
+                key={n.id}
+                className="vr-node"
+                data-viz={mark?.state}
+                transform={`translate(${cx} ${cy}) scale(${n.scale})`}
+                opacity={n.opacity === 1 ? undefined : n.opacity}
+              >
+                {n.shape === "circle" ? (
+                  <circle className="vr-node-shape" r={R} />
+                ) : (
+                  <rect
+                    className="vr-node-shape"
+                    x={-NODE_W / 2}
+                    y={-NODE_H / 2}
+                    width={NODE_W}
+                    height={NODE_H}
+                    rx={6}
+                  />
+                )}
+                {n.previousLabel !== undefined ? (
+                  <text
+                    className="vr-node-label"
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    opacity={1 - n.labelMix}
+                  >
+                    {n.previousLabel}
+                  </text>
+                ) : null}
+                <text
+                  className="vr-node-label"
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  opacity={n.labelMix === 1 ? undefined : n.labelMix}
+                >
+                  {n.label}
+                </text>
+                {(mark?.labels ?? []).map((p, i) =>
+                  vertical ? (
+                    <text
+                      key={p}
+                      className="vr-pointer-label"
+                      x={NODE_W / 2 + 14 + i * 44}
+                      y={4}
+                      textAnchor="start"
+                    >
+                      ← {p}
+                    </text>
+                  ) : (
+                    <g key={p} className="vr-pointer">
+                      <path
+                        className="vr-pointer-caret"
+                        d={`M-5 ${NODE_H / 2 + 12} L0 ${NODE_H / 2 + 6} L5 ${NODE_H / 2 + 12} Z`}
+                      />
+                      <text
+                        className="vr-pointer-label"
+                        y={NODE_H / 2 + 26 + i * 16}
+                        textAnchor="middle"
+                      >
+                        {p}
+                      </text>
+                    </g>
+                  ),
+                )}
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+      <figcaption id={descriptionId} className="vr-sr-only">
+        {scene.alt ?? `${scene.nodes.length} nodes: ${scene.nodes.map((n) => n.label).join(", ")}.`}
+      </figcaption>
+    </figure>
+  );
+}

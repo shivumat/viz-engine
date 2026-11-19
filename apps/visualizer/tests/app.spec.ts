@@ -7,6 +7,10 @@ const pages = [
   "/sorting/merge-sort",
   "/searching/binary-search",
   "/two-pointers/two-sum-sorted",
+  "/stacks-and-queues/stack",
+  "/stacks-and-queues/queue",
+  "/linked-lists/reverse-linked-list",
+  "/trees/bst-insert",
 ];
 const viewports = [
   { name: "mobile", width: 390, height: 844 },
@@ -220,5 +224,34 @@ test.describe("custom input", () => {
     await expect(page.locator(".vz-input-values")).toHaveText("2, 7, 11, 15");
     await page.keyboard.press("End");
     await expect(page.locator(".vr-narration")).toHaveText(/9 is the target: indices 0 and 1/);
+  });
+});
+
+test.describe("data structures", () => {
+  test("stack runs your own operations and explains a bad one", async ({ page }) => {
+    await page.goto("/stacks-and-queues/stack");
+    await page.locator(".vz-bench[data-ready]").waitFor();
+    await page.getByRole("button", { name: "Try your own" }).click();
+    const ops = page.getByRole("textbox", { name: "Operations" });
+    await ops.fill("1, 2, shove");
+    await page.getByRole("button", { name: "Run it" }).click();
+    await expect(page.locator(".vz-input-error")).toHaveText(/"shove" is not an operation/);
+    await ops.fill("1, 2, pop, 9");
+    await page.getByRole("button", { name: "Run it" }).click();
+    await page.keyboard.press("End");
+    await expect(page.getByRole("figure", { name: "Structure" })).toHaveAccessibleDescription(
+      "Stack, top to bottom: 9, 1.",
+    );
+    await expect(page).toHaveURL(/ops=1%2C2%2Cpop%2C9|ops=1,2,pop,9/);
+  });
+
+  test("linked list reversal ends reversed, described for screen readers", async ({ page }) => {
+    await page.goto("/linked-lists/reverse-linked-list");
+    await page.locator(".vz-bench[data-ready]").waitFor();
+    await page.keyboard.press("End");
+    await expect(page.locator(".vr-narration")).toHaveText(/5 → 4 → 3 → 2 → 1/);
+    await expect(page.getByRole("figure", { name: "Structure" })).toHaveAccessibleDescription(
+      /2 points to 1/,
+    );
   });
 });

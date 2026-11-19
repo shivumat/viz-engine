@@ -2,20 +2,26 @@
 
 /**
  * Owns the input for one algorithm page. The page is prerendered with the default input;
- * a ?values=…&target=… link (or the Input panel) records a new trace in the browser with
- * the viz-core recorder and remounts the bench on it.
+ * a ?values=…&target=… (or ?ops=…) link, or the Input panel, records a new trace in the
+ * browser with the viz-core recorder and remounts the bench on it.
  */
-import type { ArrayState } from "@shivumat/viz-algorithms";
 import type { Trace } from "@shivumat/viz-core";
 import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
-import { findDef, LIMITS, parseInput, randomInput, type UserInput } from "../lib/catalog";
+import {
+  findDef,
+  LIMITS,
+  opWords,
+  parseInput,
+  randomInput,
+  type StageState,
+  type UserInput,
+} from "../lib/catalog";
 import { Visualizer } from "./Visualizer";
 
-const show = (input: UserInput) => input.values.join(", ");
-const sameInput = (a: UserInput, b: UserInput) =>
-  a.target === b.target &&
-  a.values.length === b.values.length &&
-  a.values.every((v, i) => v === b.values[i]);
+const items = (input: UserInput) => input.ops ?? input.values.map(String);
+const show = (input: UserInput) => items(input).join(", ");
+const keyOf = (input: UserInput) => `${items(input).join(",")}|${input.target ?? ""}`;
+const sameInput = (a: UserInput, b: UserInput) => keyOf(a) === keyOf(b);
 
 export function AlgorithmBench({
   topic,
@@ -24,7 +30,7 @@ export function AlgorithmBench({
 }: {
   topic: string;
   id: string;
-  initialTrace: Trace<ArrayState>;
+  initialTrace: Trace<StageState>;
 }) {
   const def = findDef(topic, id);
   const defaults = def?.defaults ?? { values: [] };
@@ -36,15 +42,14 @@ export function AlgorithmBench({
   const [note, setNote] = useState<string | undefined>();
   const panelId = useId();
   const errorId = useId();
-  const noteId = useId();
 
   // A shared link carries its input: apply it once on load.
   useEffect(() => {
     if (!def) return;
     const params = new URLSearchParams(window.location.search);
-    const values = params.get("values");
-    if (!values) return;
-    const parsed = parseInput(def.kind, values, params.get("target") ?? "");
+    const text = params.get("values") ?? params.get("ops");
+    if (!text) return;
+    const parsed = parseInput(def.kind, text, params.get("target") ?? "");
     if (parsed.ok) {
       setInput(parsed.input);
       setValuesText(show(parsed.input));
@@ -59,7 +64,13 @@ export function AlgorithmBench({
   );
   const bounds = useMemo(() => def?.bounds(input) ?? {}, [def, input]);
   if (!def) return null;
-  const needsTarget = def.kind !== "sort";
+
+  const words = opWords(def.kind);
+  const needsTarget = def.kind === "search" || def.kind === "pair";
+  const valuesLabel = words ? "Operations" : "Values";
+  const valuesHint = words
+    ? `Numbers ${def.kind === "stack" ? "push" : "enqueue"}; ${words.join(" and ")} do what they say. Up to 24, separated by commas.`
+    : `Whole numbers from ${LIMITS.min} to ${LIMITS.max}, separated by commas${needsTarget ? "; sorted for you if needed" : ""}.`;
 
   function apply(next: UserInput, message?: string) {
     setInput(next);
@@ -68,14 +79,10 @@ export function AlgorithmBench({
     setError(undefined);
     setNote(message);
     const url = new URL(window.location.href);
-    url.searchParams.delete("step");
-    if (def && sameInput(next, def.defaults)) {
-      url.searchParams.delete("values");
-      url.searchParams.delete("target");
-    } else {
-      url.searchParams.set("values", next.values.join(","));
+    for (const k of ["step", "values", "ops", "target"]) url.searchParams.delete(k);
+    if (def && !sameInput(next, def.defaults)) {
+      url.searchParams.set(next.ops ? "ops" : "values", items(next).join(","));
       if (next.target !== undefined) url.searchParams.set("target", String(next.target));
-      else url.searchParams.delete("target");
     }
     window.history.replaceState(null, "", url);
   }
@@ -97,7 +104,7 @@ export function AlgorithmBench({
       <section className="vz-input" aria-label="Input">
         <div className="vz-input-summary">
           <p className="vz-input-current">
-            <span className="vz-input-label">Input</span>
+            <span className="vz-input-label">{words ? "Operations" : "Input"}</span>
             <span className="vz-input-values">{show(input)}</span>
             {needsTarget ? <span className="vz-input-target">target {input.target}</span> : null}
             {custom ? <span className="vz-input-badge">yours</span> : null}
@@ -115,7 +122,7 @@ export function AlgorithmBench({
         {open ? (
           <form id={panelId} className="vz-input-form" onSubmit={onSubmit} noValidate>
             <label className="vz-field">
-              <span>Values</span>
+              <span>{valuesLabel}</span>
               <input
                 type="text"
                 inputMode="text"
@@ -126,10 +133,7 @@ export function AlgorithmBench({
                 aria-invalid={error?.field === "values" || undefined}
                 aria-describedby={error?.field === "values" ? errorId : undefined}
               />
-              <span className="vz-field-hint">
-                {LIMITS.minValues}–{LIMITS.maxValues} whole numbers from {LIMITS.min} to{" "}
-                {LIMITS.max}, separated by commas{needsTarget ? "; sorted for you if needed" : ""}.
-              </span>
+              <span className="vz-field-hint">{valuesHint}</span>
             </label>
             {needsTarget ? (
               <label className="vz-field vz-field-narrow">
@@ -171,18 +175,14 @@ export function AlgorithmBench({
               </p>
             ) : null}
             {note ? (
-              <p id={noteId} className="vz-input-note" role="status">
+              <p className="vz-input-note" role="status">
                 {note}
               </p>
             ) : null}
           </form>
         ) : null}
       </section>
-      <Visualizer
-        key={`${input.values.join(",")}|${input.target ?? ""}`}
-        trace={trace}
-        bounds={bounds}
-      />
+      <Visualizer key={keyOf(input)} trace={trace} bounds={bounds} />
     </>
   );
 }
