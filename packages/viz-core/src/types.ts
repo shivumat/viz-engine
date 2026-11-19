@@ -39,7 +39,7 @@ export interface Predict {
 export interface Step<S extends Json = Json> {
   /** Position in the trace, from 0 with no gaps. */
   index: number;
-  /** 1-based line in the algorithm's code that this step executes, or null for setup. */
+  /** 1-based line in the algorithm's code that this step executes, or null for a setup or summary step. */
   line: number | null;
   /** One plain sentence for screen readers; also what grounds the Step Tutor. */
   narration: string;

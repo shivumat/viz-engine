@@ -1,0 +1,10 @@
+{
+  "extends": "@shivumat/config/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2024"],
+    "types": ["node"],
+    "customConditions": ["@shivumat/source"]
+  },
+  "include": ["src", "vitest.config.ts"]
+}

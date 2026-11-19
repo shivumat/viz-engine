@@ -12,10 +12,12 @@
   },
   "exports": {
     ".": {
+      "@shivumat/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
     "./schema": {
+      "@shivumat/source": "./src/schema.ts",
       "types": "./dist/schema.d.ts",
       "import": "./dist/schema.js"
     },

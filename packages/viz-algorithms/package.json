@@ -1,0 +1,40 @@
+{
+  "name": "@shivumat/viz-algorithms",
+  "version": "0.0.0",
+  "private": true,
+  "description": "DSA algorithms as pure generators for @shivumat/viz-core: each yields one step per meaningful action.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shivumat/viz-engine.git",
+    "directory": "packages/viz-algorithms"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@shivumat/viz-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "fast-check": "4.10.2"
+  }
+}
