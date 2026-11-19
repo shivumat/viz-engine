@@ -316,3 +316,154 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Input panel: on paper, above the bench. */
+.vz-input {
+  display: grid;
+  gap: var(--tk-space-3);
+}
+
+.vz-input-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-space-3);
+}
+
+.vz-input-current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--tk-space-2);
+  margin: 0;
+  min-width: 0;
+}
+
+.vz-input-label {
+  font-size: var(--tk-text-label);
+  font-weight: var(--tk-text-label-weight);
+  color: var(--tk-muted);
+}
+
+.vz-input-values,
+.vz-input-target {
+  font-family: var(--tk-font-mono);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.vz-input-target {
+  color: var(--tk-muted);
+}
+
+.vz-input-badge {
+  padding: 0 var(--tk-space-2);
+  border-radius: var(--tk-radius-sm);
+  background: var(--tk-accent-tint);
+  font-size: var(--tk-text-caption);
+  font-weight: 600;
+}
+
+.vz-button {
+  min-height: 44px;
+  padding: 0 var(--tk-space-4);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-raised);
+  color: var(--tk-fg);
+  font: inherit;
+  font-size: var(--tk-text-body-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.vz-button:hover:not(:disabled) {
+  background: var(--tk-surface);
+}
+
+.vz-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.vz-button-primary {
+  border-color: var(--tk-accent);
+  background: var(--tk-accent);
+  color: var(--tk-accent-fg);
+}
+
+.vz-button-primary:hover:not(:disabled) {
+  background: var(--tk-accent-strong);
+}
+
+.vz-input-form {
+  display: grid;
+  gap: var(--tk-space-4);
+  padding: var(--tk-space-4);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-lg);
+  background: var(--tk-raised);
+}
+
+.vz-field {
+  display: grid;
+  gap: var(--tk-space-1);
+  min-width: 0;
+}
+
+.vz-field > span:first-child {
+  font-size: var(--tk-text-label);
+  font-weight: var(--tk-text-label-weight);
+}
+
+.vz-field input {
+  min-height: 44px;
+  padding: 0 var(--tk-space-3);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-bg);
+  color: var(--tk-fg);
+  font-family: var(--tk-font-mono);
+  font-size: 1rem;
+}
+
+.vz-field input[aria-invalid] {
+  border: 2px dashed var(--tk-critical);
+}
+
+.vz-field-hint {
+  font-size: var(--tk-text-caption);
+  color: var(--tk-muted);
+}
+
+.vz-input-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-space-2);
+}
+
+.vz-input-error {
+  margin: 0;
+  font-size: var(--tk-text-body-sm);
+  color: var(--tk-critical);
+}
+
+.vz-input-note {
+  margin: 0;
+  font-size: var(--tk-text-body-sm);
+  color: var(--tk-muted);
+}
+
+@media (min-width: 48rem) {
+  .vz-input-form {
+    grid-template-columns: 1fr 12rem;
+    align-items: start;
+  }
+
+  .vz-input-form .vz-input-actions,
+  .vz-input-form .vz-input-error,
+  .vz-input-form .vz-input-note {
+    grid-column: 1 / -1;
+  }
+}

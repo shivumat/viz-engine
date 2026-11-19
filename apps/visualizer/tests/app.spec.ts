@@ -174,3 +174,51 @@ test("merge lanes appear during a merge and binary search dims the ruled-out ran
   await page.keyboard.press("End");
   await expect(page.locator(".vr-narration")).toHaveText(/found at index 5/);
 });
+
+test.describe("custom input", () => {
+  test("runs your own values and puts them in the link", async ({ page }) => {
+    await page.goto("/sorting/bubble-sort");
+    await page.locator(".vz-bench[data-ready]").waitFor();
+    await page.getByRole("button", { name: "Try your own" }).click();
+    await page.getByRole("textbox", { name: "Values" }).fill("9, 4, 7");
+    await page.getByRole("button", { name: "Run it" }).click();
+    await expect(page.locator(".vr-narration")).toHaveText("Start with the array 9, 4, 7.");
+    await expect(page).toHaveURL(/values=9%2C4%2C7|values=9,4,7/);
+    await expect(page.getByText("yours")).toBeVisible();
+    await page.keyboard.press("End");
+    await expect(page.locator(".vr-narration")).toHaveText(/sorted: 4, 7, 9/);
+  });
+
+  test("explains bad input next to the field", async ({ page }) => {
+    await page.goto("/sorting/merge-sort");
+    await page.getByRole("button", { name: "Try your own" }).click();
+    const values = page.getByRole("textbox", { name: "Values" });
+    await values.fill("3, x, 5");
+    await page.getByRole("button", { name: "Run it" }).click();
+    await expect(page.locator(".vz-input-error")).toHaveText(/"x" is not a whole number/);
+    await expect(values).toHaveAttribute("aria-invalid", "true");
+    await values.fill("4");
+    await page.getByRole("button", { name: "Run it" }).click();
+    await expect(page.locator(".vz-input-error")).toHaveText(/at least 2 numbers/);
+  });
+
+  test("sorts search input for you and says so; Reset restores the default", async ({ page }) => {
+    await page.goto("/searching/binary-search");
+    await page.getByRole("button", { name: "Try your own" }).click();
+    await page.getByRole("textbox", { name: "Values" }).fill("30, 10, 20");
+    await page.getByRole("textbox", { name: "Target" }).fill("20");
+    await page.getByRole("button", { name: "Run it" }).click();
+    await expect(page.locator(".vz-input-note")).toHaveText(/Sorted for you/);
+    await expect(page.locator(".vz-input-values")).toHaveText("10, 20, 30");
+    await page.getByRole("button", { name: "Reset" }).click();
+    await expect(page).not.toHaveURL(/values=/);
+  });
+
+  test("a shared link opens with its input", async ({ page }) => {
+    await page.goto("/two-pointers/two-sum-sorted?values=2,7,11,15&target=9");
+    await page.locator(".vz-bench[data-ready]").waitFor();
+    await expect(page.locator(".vz-input-values")).toHaveText("2, 7, 11, 15");
+    await page.keyboard.press("End");
+    await expect(page.locator(".vr-narration")).toHaveText(/9 is the target: indices 0 and 1/);
+  });
+});

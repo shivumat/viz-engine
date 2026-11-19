@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ALGORITHMS, TOPICS } from "../lib/registry";
+import { CATALOG, TOPICS } from "../lib/catalog";
 
 export default function Home() {
   return (
@@ -19,7 +19,7 @@ export default function Home() {
           </h2>
           <p className="vz-topic-summary">{info.summary}</p>
           <ul className="vz-cards">
-            {ALGORITHMS.filter((e) => e.meta.topic === topic).map(({ meta, summary }) => (
+            {CATALOG.filter((e) => e.meta.topic === topic).map(({ meta, summary }) => (
               <li key={meta.id}>
                 <Link className="vz-card" href={`/${topic}/${meta.id}`}>
                   <span className="vz-card-title">{meta.title}</span>

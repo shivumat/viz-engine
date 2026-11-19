@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Visualizer } from "../../../components/Visualizer";
-import { ALGORITHMS, findEntry, TOPICS } from "../../../lib/registry";
+import { AlgorithmBench } from "../../../components/AlgorithmBench";
+import { CATALOG, findDef, TOPICS } from "../../../lib/catalog";
 
 interface Params {
   topic: string;
@@ -12,21 +12,20 @@ interface Params {
 export const dynamicParams = false;
 
 export function generateStaticParams(): Params[] {
-  return ALGORITHMS.map(({ meta }) => ({ topic: meta.topic, algo: meta.id }));
+  return CATALOG.map(({ meta }) => ({ topic: meta.topic, algo: meta.id }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { topic, algo } = await params;
-  const entry = findEntry(topic, algo);
-  return entry ? { title: entry.meta.title, description: entry.summary } : {};
+  const def = findDef(topic, algo);
+  return def ? { title: def.meta.title, description: def.summary } : {};
 }
 
 export default async function AlgorithmPage({ params }: { params: Promise<Params> }) {
   const { topic, algo } = await params;
-  const entry = findEntry(topic, algo);
-  if (!entry) notFound();
-  const { meta } = entry;
-  const trace = entry.trace();
+  const def = findDef(topic, algo);
+  if (!def) notFound();
+  const { meta } = def;
 
   return (
     <>
@@ -37,12 +36,12 @@ export default async function AlgorithmPage({ params }: { params: Promise<Params
       </nav>
       <header className="vz-algo-header">
         <h1 className="vz-title vz-algo-title">{meta.title}</h1>
-        <p className="vz-algo-summary">{entry.summary}</p>
+        <p className="vz-algo-summary">{def.summary}</p>
         <p className="vz-meta">
-          {meta.complexity.time} time · {meta.complexity.space} space · input {entry.inputLabel}
+          {meta.complexity.time} time · {meta.complexity.space} space
         </p>
       </header>
-      <Visualizer trace={trace} bounds={entry.bounds} />
+      <AlgorithmBench topic={topic} id={algo} initialTrace={def.record(def.defaults)} />
     </>
   );
 }
