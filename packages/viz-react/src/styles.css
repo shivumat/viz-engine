@@ -858,3 +858,59 @@
   stroke: var(--tk-bg);
   stroke-width: 4px;
 }
+
+/* Growth chart (Big-O) --------------------------------------------------- */
+
+.vr-chart-box {
+  min-width: 0;
+}
+
+.vr-chart-grid {
+  stroke: var(--tk-line);
+  stroke-width: 1px;
+}
+
+.vr-chart-tick,
+.vr-chart-axis {
+  fill: var(--tk-muted);
+  font-family: var(--tk-font-mono);
+  font-size: var(--tk-text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.vr-chart-axis {
+  font-family: var(--tk-font-sans);
+  font-weight: 500;
+}
+
+.vr-chart-now {
+  stroke: var(--tk-line-strong);
+  stroke-width: 1px;
+  stroke-dasharray: 2 4;
+}
+
+.vr-chart-line {
+  fill: none;
+  stroke: var(--tk-muted);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The curve the step is about: the accent, and thicker, so it stands out without colour too. */
+.vr-chart-line[data-mark] {
+  stroke: var(--tk-accent);
+  stroke-width: 3.5px;
+}
+
+.vr-chart-label {
+  fill: var(--tk-muted);
+  font-family: var(--tk-font-mono);
+  font-size: var(--tk-text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.vr-chart-label[data-mark] {
+  fill: var(--tk-fg);
+  font-weight: 700;
+}

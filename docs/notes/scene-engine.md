@@ -49,3 +49,7 @@ The tidy layout puts each node at its in-order rank. Inserting a value shifts th
 - A label that would still overflow its box is squeezed with `textLength` (only then), so a narrow phone layout never lets labels collide.
 - Captions (`shape: "label"`) can now be highlighted: they turn bold and underlined (`data-mark`, not `data-viz`, so the shared viz.css state styles never stroke text). DP tables use this for the row and column a cell is built from.
 - Recursion trees (`layoutCalls`) are built in full before the first step and revealed node by node, so nothing jumps when a branch appears: leaves take consecutive columns and parents sit over their children.
+
+## Growth chart (batch E)
+
+The Big-O page is a trace like any other: each step adds one to n, so the transport, strip and keyboard all scrub n. Its state is a `ChartState` (viz-core `player/chart.ts`) rather than a scene, and `ChartView` tweens n between steps so the curves draw forward smoothly (or jump, under reduced motion). Every curve has its own dash pattern and an end label with its value; the curve the step is about is thicker and in the accent. A curve that passes the top stops there with "off the chart". End labels are spread first upwards from the bottom, then downwards from the top, so they never overlap at any width.

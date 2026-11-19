@@ -5,6 +5,12 @@
  */
 import {
   bfs,
+  bigOGrowth,
+  deque,
+  dynamicArray,
+  graphRepresentations,
+  hashRehash,
+  lruCache,
   coinChange,
   fibMemo,
   fibRecursion,
@@ -54,10 +60,16 @@ import {
   twoSum,
   type ArrayState,
 } from "@shivumat/viz-algorithms";
-import { recordTrace, type AlgorithmMeta, type SceneState, type Trace } from "@shivumat/viz-core";
+import {
+  recordTrace,
+  type AlgorithmMeta,
+  type ChartState,
+  type SceneState,
+  type Trace,
+} from "@shivumat/viz-core";
 
 /** What the stage draws: an array (bars) or a scene of nodes and edges. */
-export type StageState = ArrayState | SceneState;
+export type StageState = ArrayState | SceneState | ChartState;
 
 export interface Bound {
   max: number;
@@ -107,7 +119,13 @@ export type Kind =
   | "twoWords"
   | "items"
   | "jumps"
-  | "intervals";
+  | "intervals"
+  | "growthN"
+  | "dynArray"
+  | "lru"
+  | "deque"
+  | "rehash"
+  | "ugraph";
 
 /** Kinds whose input has a second field (target, target sum, window size). */
 export const TARGET_KINDS: readonly Kind[] = [
@@ -124,6 +142,7 @@ export const TARGET_KINDS: readonly Kind[] = [
   "wgraph",
   "coins",
   "items",
+  "lru",
 ];
 
 /** Labels and hints for a kind's input fields. */
@@ -217,6 +236,35 @@ export function fieldSpec(kind: Kind): {
         hint: "Up to 16 whole-number keys.",
         target: "Table size",
         short: "size",
+      };
+    case "growthN":
+      return {
+        values: "Largest n",
+        hint: "A number from 5 to 30: how far along the x axis to draw.",
+      };
+    case "dynArray":
+      return {
+        values: "Operations",
+        hint: "Numbers push; pop removes the last. Up to 20, separated by commas.",
+      };
+    case "lru":
+      return {
+        values: "Accesses",
+        hint: "Keys from 0 to 99, each one a get (or add on a miss). Up to 16.",
+        target: "Capacity",
+        short: "capacity",
+      };
+    case "deque":
+      return {
+        values: "Operations",
+        hint: "push 3 and pop work at the back; unshift 3 and shift at the front. Up to 16, separated by commas.",
+      };
+    case "rehash":
+      return { values: "Keys", hint: "1 to 12 whole numbers from 0 to 99, inserted in order." };
+    case "ugraph":
+      return {
+        values: "Edges",
+        hint: "Undirected edges like A-B, B-C (at most 6 nodes, so the matrix fits).",
       };
     case "set":
       return {
@@ -317,6 +365,14 @@ const toIntervals = (ops: readonly string[]) =>
 const nLogN = (n: number) => (n <= 1 ? 0 : n * Math.ceil(Math.log2(n)));
 
 export const TOPICS: Record<string, { title: string; summary: string }> = {
+  complexity: {
+    title: "Complexity",
+    summary: "How the work grows as the input grows: the language every other page uses.",
+  },
+  arrays: {
+    title: "Arrays",
+    summary: "Contiguous slots: instant access by index, and a plan for when they fill up.",
+  },
   sorting: {
     title: "Sorting",
     summary: "Put values in order, and count what it costs: comparisons, swaps and writes.",
@@ -945,6 +1001,65 @@ export const CATALOG: AlgorithmDef[] = [
     record: ({ ops = [] }) => recordTrace(meetingRooms, { intervals: toIntervals(ops) }).toTrace(),
     bounds: ({ ops = [] }) => ({ checks: { max: ops.length, formula: "n after sorting" } }),
   },
+  {
+    meta: bigOGrowth.meta,
+    kind: "growthN",
+    summary: "Six common growth rates drawn side by side; scrub n and watch them pull apart.",
+    defaults: { values: [20] },
+    record: ({ values }) => recordTrace(bigOGrowth, values[0] ?? 20).toTrace(),
+    bounds: () => ({}),
+  },
+  {
+    meta: dynamicArray.meta,
+    kind: "dynArray",
+    summary:
+      "When the array is full, allocate twice the room and copy across; on average each push stays cheap.",
+    defaults: { values: [], ops: ["7", "3", "9", "4", "8", "pop", "1", "6", "2"] },
+    record: ({ ops = [] }) => recordTrace(dynamicArray, { ops }).toTrace(),
+    bounds: ({ ops = [] }) => ({
+      copies: { max: 2 * ops.filter((o) => o !== "pop").length, formula: "under 2n for n pushes" },
+    }),
+  },
+  {
+    meta: lruCache.meta,
+    kind: "lru",
+    summary: "A map finds any key's node at once; a doubly linked list keeps them in order of use.",
+    defaults: { values: [1, 2, 3, 1, 4, 1, 2, 5, 1, 3], target: 3 },
+    record: ({ values, target = 3 }) =>
+      recordTrace(lruCache, { keys: values, capacity: target }).toTrace(),
+    bounds: ({ values }) => ({ misses: { max: values.length, formula: "at most one per access" } }),
+  },
+  {
+    meta: deque.meta,
+    kind: "deque",
+    summary: "A ring buffer with two moving ends: add or remove at the front or the back in O(1).",
+    defaults: {
+      values: [],
+      ops: ["push 4", "push 7", "unshift 2", "unshift 9", "pop", "shift", "push 5", "unshift 1"],
+    },
+    record: ({ ops = [] }) => recordTrace(deque, { ops }).toTrace(),
+    bounds: ({ ops = [] }) => ({ operations: { max: ops.length, formula: "one step each" } }),
+  },
+  {
+    meta: hashRehash.meta,
+    kind: "rehash",
+    summary:
+      "Linear probing that doubles the table before it gets crowded, moving every key to its new home.",
+    defaults: { values: [12, 7, 33, 20, 5, 18, 41] },
+    record: ({ values }) => recordTrace(hashRehash, values).toTrace(),
+    bounds: ({ values }) => ({
+      moves: { max: 2 * values.length, formula: "under 2n across all rehashes" },
+    }),
+  },
+  {
+    meta: graphRepresentations.meta,
+    kind: "ugraph",
+    summary:
+      "The same graph as lists of neighbours and as a grid of 0s and 1s, built edge by edge.",
+    defaults: { values: [], ops: ["A-B", "A-C", "B-D", "C-D", "D-E"] },
+    record: ({ ops = [] }) => recordTrace(graphRepresentations, { edges: ops }).toTrace(),
+    bounds: ({ ops = [] }) => ({ "list entries": { max: 2 * ops.length, formula: "2E" } }),
+  },
 ];
 
 export function findDef(topic: string, id: string): AlgorithmDef | undefined {
@@ -959,6 +1074,7 @@ export type ParseResult =
 
 /** Parses what a reader typed. Errors say what is wrong and how to fix it. */
 const OP_WORDS: Partial<Record<Kind, readonly string[]>> = {
+  dynArray: ["pop"],
   stack: ["pop", "peek"],
   queue: ["dequeue", "peek"],
   heap: ["pop", "peek"],
@@ -1226,6 +1342,53 @@ export function parseInput(kind: Kind, valuesText: string, targetText: string): 
     return parseGraph(kind, valuesText, targetText);
   if (kind === "unions") return parseUnions(valuesText);
   if (kind === "boardSize") return parseOne(valuesText, 1, 8);
+  if (kind === "growthN") return parseOne(valuesText, 5, 30);
+  if (kind === "rehash") {
+    const values = parseInts(valuesText, { min: 0, max: 99, minCount: 1, maxCount: 12 });
+    return typeof values === "string"
+      ? { ok: false, field: "values", error: values }
+      : { ok: true, input: { values } };
+  }
+  if (kind === "lru") {
+    const values = parseInts(valuesText, { min: 0, max: 99, minCount: 1, maxCount: 16 });
+    if (typeof values === "string") return { ok: false, field: "values", error: values };
+    const cap = Number(targetText.trim());
+    if (!/^\d+$/.test(targetText.trim()) || cap < 1 || cap > 5)
+      return { ok: false, field: "target", error: "Enter a capacity from 1 to 5." };
+    return { ok: true, input: { values, target: cap } };
+  }
+  if (kind === "deque") {
+    const ops = valuesText
+      .split(",")
+      .map((t) => t.trim().toLowerCase().replace(/\s+/g, " "))
+      .filter(Boolean);
+    if (ops.length < 1 || ops.length > 16)
+      return {
+        ok: false,
+        field: "values",
+        error: "Enter 1 to 16 operations, like push 3, unshift 4, pop, shift.",
+      };
+    const bad = ops.find((o) => !/^(?:(?:push|unshift) -?\d{1,3}|pop|shift)$/.test(o));
+    if (bad)
+      return {
+        ok: false,
+        field: "values",
+        error: `"${bad}" is not an operation. Use push 3, unshift 3, pop or shift (numbers up to 999).`,
+      };
+    return { ok: true, input: { values: [], ops } };
+  }
+  if (kind === "ugraph") {
+    const parsed = parseGraph("digraph", valuesText, "");
+    if (!parsed.ok) return parsed;
+    const names = new Set((parsed.input.ops ?? []).flatMap((e) => e.split("-")));
+    if (names.size > 6)
+      return {
+        ok: false,
+        field: "values",
+        error: `Use at most 6 nodes so the matrix fits (you have ${names.size}).`,
+      };
+    return parsed;
+  }
   if (kind === "fibN") return parseOne(valuesText, 1, 7);
   if (kind === "intervals") return parseIntervals(valuesText);
   if (kind === "items") return parseItems(valuesText, targetText);
@@ -1455,6 +1618,26 @@ export function randomInput(kind: Kind, rand: () => number = Math.random): UserI
     return kind === "digraph" ? { values: [], ops } : { values: [], ops, start: "A" };
   }
   const pick = (lo: number, hi: number) => lo + Math.floor(rand() * (hi - lo + 1));
+  if (kind === "growthN") return { values: [pick(10, 30)] };
+  if (kind === "lru")
+    return { values: Array.from({ length: 10 }, () => pick(1, 6)), target: pick(2, 4) };
+  if (kind === "rehash") return { values: Array.from({ length: pick(5, 10) }, () => pick(0, 99)) };
+  if (kind === "deque") {
+    const verbs = ["push", "unshift", "pop", "shift"];
+    return {
+      values: [],
+      ops: Array.from({ length: 10 }, (_, i) => {
+        const v = verbs[i < 3 ? pick(0, 1) : pick(0, 3)] ?? "push";
+        return v === "push" || v === "unshift" ? `${v} ${pick(1, 99)}` : v;
+      }),
+    };
+  }
+  if (kind === "ugraph") {
+    const names = ["A", "B", "C", "D", "E"];
+    const edges = new Set(names.slice(1).map((n, i) => `${names[pick(0, i)] ?? "A"}-${n}`));
+    edges.add(`${names[pick(0, 1)]}-${names[pick(2, 4)]}`);
+    return { values: [], ops: [...edges] };
+  }
   if (kind === "set") return { values: [...new Set(Array.from({ length: 3 }, () => pick(1, 9)))] };
   if (kind === "boardSize") return { values: [pick(4, 7)] };
   if (kind === "fibN") return { values: [pick(3, 6)] };

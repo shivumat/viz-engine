@@ -70,3 +70,13 @@ export {
   mergeIntervals,
   type IntervalInput,
 } from "./greedy/greedy.js";
+export {
+  bigOGrowth,
+  deque,
+  dynamicArray,
+  graphRepresentations,
+  hashRehash,
+  lruCache,
+  type EdgesInput,
+  type LruInput,
+} from "./structures/more.js";

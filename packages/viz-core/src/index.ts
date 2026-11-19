@@ -49,3 +49,4 @@ export {
   type SceneNode,
   type SceneState,
 } from "./player/scene.js";
+export { seriesAt, type ChartSeries, type ChartState } from "./player/chart.js";

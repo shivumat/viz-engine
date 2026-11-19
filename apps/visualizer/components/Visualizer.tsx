@@ -6,13 +6,14 @@
  * The viz-core player drives time; the tween engine draws in-between frames.
  */
 import type { ArrayState } from "@shivumat/viz-algorithms";
-import type { SceneState, Trace } from "@shivumat/viz-core";
+import type { ChartState, SceneState, Trace } from "@shivumat/viz-core";
 import {
   BarsView,
   CodePanel,
   CostMeter,
   LanesView,
   Narration,
+  ChartView,
   SceneView,
   TraceStrip,
   Transport,
@@ -26,6 +27,7 @@ import { useEffect, useState } from "react";
 import type { StageState } from "../lib/catalog";
 
 const isScene = (s: StageState): s is SceneState => "nodes" in s;
+const isChart = (s: StageState): s is ChartState => "chart" in s;
 
 export function Visualizer({
   trace,
@@ -63,7 +65,18 @@ export function Visualizer({
       <section className="vz-bench-main" aria-label="Current step">
         <Narration step={step} />
         <div className="vz-stage">
-          {isScene(step.state) ? (
+          {isChart(step.state) ? (
+            <ChartView
+              state={step.state}
+              highlights={step.highlights}
+              next={
+                following && isChart(following.state)
+                  ? { state: following.state, t: state.progress }
+                  : undefined
+              }
+              reducedMotion={reducedMotion}
+            />
+          ) : isScene(step.state) ? (
             <SceneView
               scene={step.state}
               highlights={step.highlights}
@@ -79,7 +92,7 @@ export function Visualizer({
               state={step.state}
               highlights={step.highlights}
               following={
-                following && !isScene(following.state)
+                following && !isScene(following.state) && !isChart(following.state)
                   ? { state: following.state, highlights: following.highlights }
                   : undefined
               }
