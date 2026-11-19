@@ -12,8 +12,8 @@ importers:
         specifier: 3.0.3
         version: 3.0.3
       '@shivumat/config':
-        specifier: ^0.1.0
-        version: 0.1.0(eslint@10.15.0)(prettier@3.10.1)(typescript@6.0.3)
+        specifier: ^0.3.0
+        version: 0.3.0(eslint@10.15.0)(prettier@3.10.1)(typescript@6.0.3)
       eslint:
         specifier: 10.15.0
         version: 10.15.0
@@ -326,8 +326,8 @@ packages:
   '@rolldown/pluginutils@1.1.1':
     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
-  '@shivumat/config@0.1.0':
-    resolution: {integrity: sha512-NvbjcfdX6x457jA5SEiMtPDRYUmjR0chN8NzVV16s2r938RobsQngD7Alcrz7vDn6rpI9xZnkmkZmuGtXc4zXA==}
+  '@shivumat/config@0.3.0':
+    resolution: {integrity: sha512-lKIu8JvcOc0F9qF8qzDJl3w9EMybHT0u4dM3NzxPdWhhLw9nQW5JCARYLLCvY/QhgA35ix6zUhT7IknYarYkIA==}
     engines: {node: '>=24'}
     peerDependencies:
       eslint: ^10.0.0
@@ -1283,7 +1283,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.1': {}
 
-  '@shivumat/config@0.1.0(eslint@10.15.0)(prettier@3.10.1)(typescript@6.0.3)':
+  '@shivumat/config@0.3.0(eslint@10.15.0)(prettier@3.10.1)(typescript@6.0.3)':
     dependencies:
       '@eslint/js': 10.0.1(eslint@10.15.0)
       eslint: 10.15.0
