@@ -838,3 +838,113 @@ body {
   line-height: var(--tk-text-body-sm-leading);
   text-wrap: pretty;
 }
+
+/* Mobile watch mode -------------------------------------------------------
+   The controls are their own row of the bench. On desktop they sit under the stage; below
+   72rem they come last and stick to the bottom of the screen, so the reader can step while
+   reading code or variables. Below 48rem the side panels become one-at-a-time sheets. */
+
+@media (min-width: 72rem) {
+  .vz-bench:has(.vz-bench-controls) {
+    grid-template-areas:
+      "main side"
+      "controls side";
+    grid-template-rows: auto 1fr;
+  }
+
+  .vz-bench-main {
+    grid-area: main;
+  }
+
+  .vz-bench-side {
+    grid-area: side;
+    align-self: start;
+  }
+
+  .vz-bench-controls {
+    grid-area: controls;
+    align-self: start;
+  }
+}
+
+.vz-bench-controls {
+  display: grid;
+  gap: var(--tk-space-3);
+}
+
+@media (max-width: 71.99rem) {
+  .vz-bench-controls {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    padding-block: var(--tk-space-2);
+    border-top: 1px solid var(--tk-line);
+    background: var(--tk-bg);
+  }
+
+  .vz-bench-controls .vz-hint {
+    display: none;
+  }
+
+  /* WCAG 2.4.11: keep anything that takes focus clear of the sticky controls. */
+  :root:has(.vz-bench-controls) {
+    scroll-padding-bottom: 9rem;
+  }
+}
+
+.vz-sheet-tabs {
+  display: none;
+}
+
+@media (max-width: 47.99rem) {
+  .vz-sheet-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--tk-line-strong);
+    border-radius: var(--tk-radius-md);
+  }
+
+  .vz-sheet-tab {
+    flex: 1;
+    min-height: 44px;
+    padding: 0 var(--tk-space-2);
+    border: 0;
+    border-radius: calc(var(--tk-radius-md) - 2px);
+    background: transparent;
+    color: var(--tk-muted);
+    font: inherit;
+    font-size: var(--tk-text-body-sm);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  /* Selected: raised fill, full-strength text, bold and underlined (not colour alone). */
+  .vz-sheet-tab[aria-pressed="true"] {
+    background: var(--tk-raised);
+    color: var(--tk-fg);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .vz-bench-side .vz-sheet {
+    display: none;
+  }
+
+  .vz-bench-side[data-sheet="code"] .vz-sheet[data-for="code"],
+  .vz-bench-side[data-sheet="tutor"] .vz-sheet[data-for="tutor"],
+  .vz-bench-side[data-sheet="vars"] .vz-sheet[data-for="vars"],
+  .vz-bench-side[data-sheet="cost"] .vz-sheet[data-for="cost"] {
+    display: block;
+  }
+}
+
+/* Grid items default to min-width: auto, which lets a long code line widen the column. */
+.vz-bench-main,
+.vz-bench-side,
+.vz-bench-controls,
+.vz-sheet,
+.vz-readouts {
+  min-width: 0;
+}

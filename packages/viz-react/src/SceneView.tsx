@@ -5,6 +5,8 @@ const NODE_W = 52;
 const NODE_H = 40;
 const R = 22;
 const PAD = 40;
+/** Smallest scale at which node labels stay legible (1rem text at 60% is about 10px). */
+const MIN_FIT = 0.6;
 /** Approximate advance of a 1rem monospace glyph, for fitting labels inside their box. */
 const CHAR_W = 9.6;
 
@@ -99,6 +101,10 @@ export function SceneView({
   const py = (y: number) => PAD + 24 + (y - minY) * (vertical ? 56 : unit * 0.8);
   const width = Math.max(available, px(maxX) + NODE_W / 2 + PAD + (vertical ? 120 : 0));
   const height = py(maxY) + NODE_H / 2 + PAD + (vertical ? 0 : 56);
+  // Fit wide structures to the stage (phones especially) while labels stay readable; past
+  // that, draw at full size and let the stage scroll sideways instead.
+  const stageFit = width > available ? available / width : 1;
+  const scaled = stageFit < 1 && stageFit >= MIN_FIT;
 
   const inset = (x1: number, y1: number, x2: number, y2: number, circle: boolean) => {
     const dx = x2 - x1;
@@ -119,8 +125,8 @@ export function SceneView({
         aria-label={`${label}, scrolls sideways`}
       >
         <svg
-          width={width}
-          height={height}
+          width={scaled ? available : width}
+          height={scaled ? height * stageFit : height}
           viewBox={`0 0 ${width} ${height}`}
           aria-hidden="true"
           focusable="false"

@@ -358,3 +358,25 @@ test.describe("Step Tutor panel", () => {
     await expect(page.locator(".vz-tutor")).toContainText("preset input only");
   });
 });
+
+test("mobile watch mode: sticky controls, one panel at a time, focus never hidden", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/sorting/bubble-sort");
+  await page.waitForSelector("[data-ready]");
+  const controls = page.locator(".vz-bench-controls");
+  // Pinned to the bottom of the screen while the stage is in view.
+  const box = await controls.boundingBox();
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(844 + 1);
+  await expect(page.locator(".vr-code")).toBeVisible();
+  await page.getByRole("button", { name: "Cost" }).click();
+  await expect(page.getByRole("button", { name: "Cost" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Cost against the bound")).toBeVisible();
+  await expect(page.locator(".vr-code")).toBeHidden();
+  // Tabbing to the sheet buttons keeps them clear of the sticky bar (WCAG 2.4.11).
+  await page.getByRole("button", { name: "Code" }).focus();
+  const tab = await page.getByRole("button", { name: "Code" }).boundingBox();
+  const bar = await controls.boundingBox();
+  expect((tab?.y ?? 0) + (tab?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+});

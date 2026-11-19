@@ -27,6 +27,14 @@ import { useEffect, useState } from "react";
 import type { StageState } from "../lib/catalog";
 import { TutorPanel, type TutorTarget } from "./TutorPanel";
 
+type Sheet = "code" | "tutor" | "vars" | "cost";
+const SHEETS: readonly (readonly [Sheet, string])[] = [
+  ["code", "Code"],
+  ["tutor", "Tutor"],
+  ["vars", "Variables"],
+  ["cost", "Cost"],
+];
+
 const isScene = (s: StageState): s is SceneState => "nodes" in s;
 const isChart = (s: StageState): s is ChartState => "chart" in s;
 
@@ -43,6 +51,7 @@ export function Visualizer({
   usePlayerKeys(player);
   const reducedMotion = usePrefersReducedMotion();
   const [ready, setReady] = useState(false);
+  const [sheet, setSheet] = useState<Sheet>("code");
 
   useEffect(() => {
     const fromUrl = Number(new URLSearchParams(window.location.search).get("step"));
@@ -105,26 +114,53 @@ export function Visualizer({
           )}
         </div>
         <TraceStrip steps={trace.steps} state={state} player={player} />
+      </section>
+
+      <aside className="vz-bench-side" aria-label="Code and state" data-sheet={sheet}>
+        {/* Below 48rem the panels are one-at-a-time sheets; above, all show and this is hidden. */}
+        <div className="vz-sheet-tabs" role="group" aria-label="Show panel">
+          {SHEETS.filter(([key]) => key !== "tutor" || tutor).map(([key, name]) => (
+            <button
+              key={key}
+              type="button"
+              className="vz-sheet-tab"
+              aria-pressed={sheet === key}
+              onClick={() => setSheet(key)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <div className="vz-sheet" data-for="code">
+          <CodePanel code={trace.algorithm.code} line={step.line} />
+        </div>
+        {tutor ? (
+          <div className="vz-sheet" data-for="tutor">
+            <TutorPanel target={tutor} trace={trace} index={state.index} />
+          </div>
+        ) : null}
+        <div className="vz-readouts">
+          <div className="vz-sheet" data-for="vars">
+            <VariablesPanel step={step} previous={previous} />
+          </div>
+          <div className="vz-sheet" data-for="cost">
+            <section className="vr-panel" aria-labelledby="cost-title">
+              <h2 id="cost-title" className="vr-panel-title">
+                Cost against the bound
+              </h2>
+              <CostMeter counters={step.counters} previous={previous?.counters} bounds={bounds} />
+            </section>
+          </div>
+        </div>
+      </aside>
+
+      <div className="vz-bench-controls" role="group" aria-label="Playback">
         <Transport state={state} player={player} />
         <p className="vz-hint">
           <kbd>Space</kbd> play · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>Home</kbd> <kbd>End</kbd>{" "}
           jump · drag the strip to scrub
         </p>
-      </section>
-
-      <aside className="vz-bench-side" aria-label="Code and state">
-        <CodePanel code={trace.algorithm.code} line={step.line} />
-        {tutor ? <TutorPanel target={tutor} trace={trace} index={state.index} /> : null}
-        <div className="vz-readouts">
-          <VariablesPanel step={step} previous={previous} />
-          <section className="vr-panel" aria-labelledby="cost-title">
-            <h2 id="cost-title" className="vr-panel-title">
-              Cost against the bound
-            </h2>
-            <CostMeter counters={step.counters} previous={previous?.counters} bounds={bounds} />
-          </section>
-        </div>
-      </aside>
+      </div>
     </div>
   );
 }
