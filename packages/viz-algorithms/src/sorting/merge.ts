@@ -42,16 +42,21 @@ export const mergeSort: Algorithm<number[], ArrayState> = {
       const left = a.slice(lo, mid + 1);
       const right = a.slice(mid + 1, hi + 1);
       const vars = (k: number) => ({ lo, mid, hi, k, left: list(left), right: list(right) });
+      let i = 0;
+      let j = 0;
+      const merging = (): ArrayState => ({
+        ...snapshot(),
+        window: [lo, hi],
+        lanes: { left: [...left], right: [...right], i, j },
+      });
       yield {
         line: 9,
         narration: `Merge the sorted halves ${list(left)} and ${list(right)}.`,
-        state: snapshot(),
+        state: merging(),
         vars: vars(lo),
         highlights: [...mark(range(lo, mid), "compare"), ...mark(range(mid + 1, hi), "compare")],
         counters: counters(),
       };
-      let i = 0;
-      let j = 0;
       let k = lo;
       while (i < left.length && j < right.length) {
         const x = left[i] ?? 0;
@@ -68,31 +73,42 @@ export const mergeSort: Algorithm<number[], ArrayState> = {
           narration: takeLeft
             ? `${x} is not greater than ${y}, so write ${x} at index ${k}.`
             : `${y} is less than ${x}, so write ${y} at index ${k}.`,
-          state: snapshot(),
+          state: merging(),
           vars: vars(k),
           highlights: mark([k], "change", "k"),
           counters: counters(),
         };
         k++;
       }
-      for (const [rest, line, from] of [
-        [left, 14, i],
-        [right, 15, j],
-      ] as const) {
-        for (let r = from; r < rest.length; r++) {
-          const value = rest[r] ?? 0;
-          a[k] = value;
-          writes++;
-          yield {
-            line,
-            narration: `Copy the remaining ${value} to index ${k}.`,
-            state: snapshot(),
-            vars: vars(k),
-            highlights: mark([k], "change", "k"),
-            counters: counters(),
-          };
-          k++;
-        }
+      while (i < left.length) {
+        const value = left[i] ?? 0;
+        i++;
+        a[k] = value;
+        writes++;
+        yield {
+          line: 14,
+          narration: `Copy the remaining ${value} to index ${k}.`,
+          state: merging(),
+          vars: vars(k),
+          highlights: mark([k], "change", "k"),
+          counters: counters(),
+        };
+        k++;
+      }
+      while (j < right.length) {
+        const value = right[j] ?? 0;
+        j++;
+        a[k] = value;
+        writes++;
+        yield {
+          line: 15,
+          narration: `Copy the remaining ${value} to index ${k}.`,
+          state: merging(),
+          vars: vars(k),
+          highlights: mark([k], "change", "k"),
+          counters: counters(),
+        };
+        k++;
       }
     }
 
@@ -102,7 +118,7 @@ export const mergeSort: Algorithm<number[], ArrayState> = {
       yield {
         line: 3,
         narration: `Split indices ${lo} to ${hi} at ${mid}.`,
-        state: snapshot(),
+        state: { ...snapshot(), window: [lo, hi] },
         vars: { lo, mid, hi },
         highlights: mark(range(lo, hi), "active"),
         counters: counters(),

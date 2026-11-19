@@ -1,7 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const pages = ["/", "/sorting/bubble-sort", "/sorting/merge-sort"];
+const pages = [
+  "/",
+  "/sorting/bubble-sort",
+  "/sorting/merge-sort",
+  "/searching/binary-search",
+  "/two-pointers/two-sum-sorted",
+];
 const viewports = [
   { name: "mobile", width: 390, height: 844 },
   { name: "desktop", width: 1440, height: 900 },
@@ -13,7 +19,7 @@ for (const path of pages) {
       test(`${path} ${vp.name} ${scheme}`, async ({ page }) => {
         await page.setViewportSize(vp);
         await page.emulateMedia({ colorScheme: scheme });
-        await page.goto(path === "/" ? path : `${path}?step=3`);
+        await page.goto(path === "/" ? path : `${path}?step=${path.includes("merge") ? 12 : 3}`);
         await page.evaluate(() => document.fonts.ready);
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
@@ -153,4 +159,18 @@ test("reduced motion: playback steps without in-between frames", async ({ page }
     expect(offGrid).toBe(false);
     await page.waitForTimeout(80);
   }
+});
+
+test("merge lanes appear during a merge and binary search dims the ruled-out range", async ({
+  page,
+}) => {
+  await page.goto("/sorting/merge-sort?step=12");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await expect(page.getByRole("group", { name: "Merge lanes" })).toBeVisible();
+  await page.goto("/searching/binary-search?step=3");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  const dimmed = await page.locator("g.vr-bar[opacity]").count();
+  expect(dimmed).toBeGreaterThan(0);
+  await page.keyboard.press("End");
+  await expect(page.locator(".vr-narration")).toHaveText(/found at index 5/);
 });

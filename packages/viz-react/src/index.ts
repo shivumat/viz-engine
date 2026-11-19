@@ -4,6 +4,7 @@
  */
 export { ArrayView, type ArrayTransition, type ArrayViewProps } from "./ArrayView.js";
 export { BarsView, type BarsViewProps } from "./BarsView.js";
+export { LanesView, type LanesViewProps } from "./LanesView.js";
 export {
   CostMeter,
   stepKind,

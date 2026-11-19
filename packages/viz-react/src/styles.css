@@ -697,3 +697,78 @@
   font-size: var(--tk-text-caption);
   color: var(--tk-faint);
 }
+
+/* Merge lanes ----------------------------------------------------------- */
+
+.vr-lanes {
+  display: grid;
+  gap: var(--tk-space-2);
+  padding: var(--tk-space-3);
+  border: 1px dashed var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+}
+
+.vr-lane {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  align-items: center;
+  gap: var(--tk-space-3);
+}
+
+.vr-lane-name {
+  font-family: var(--tk-font-mono);
+  font-size: var(--tk-text-caption);
+  color: var(--tk-muted);
+}
+
+.vr-lane-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vr-lane-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  height: 2.25rem;
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-sm);
+  font-family: var(--tk-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--tk-fg);
+  transition:
+    opacity var(--tk-duration-base) var(--tk-ease-out),
+    border-color var(--tk-duration-fast) var(--tk-ease-out);
+}
+
+.vr-lane-cell[data-used] {
+  opacity: 0.35;
+}
+
+.vr-lane-cell[data-used] .vr-lane-value {
+  text-decoration: line-through;
+}
+
+.vr-lane-cell[data-next] {
+  border: 2px dashed var(--tk-viz-compare);
+  font-weight: 600;
+}
+
+.vr-lane-pointer {
+  position: absolute;
+  bottom: -1.15rem;
+  font-size: var(--tk-text-caption);
+  font-weight: 500;
+  color: var(--tk-fg);
+}
+
+.vr-lane-empty {
+  font-size: var(--tk-text-caption);
+  color: var(--tk-faint);
+  align-self: center;
+}

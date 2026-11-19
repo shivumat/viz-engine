@@ -19,20 +19,17 @@ export default function Home() {
           </h2>
           <p className="vz-topic-summary">{info.summary}</p>
           <ul className="vz-cards">
-            {ALGORITHMS.filter((e) => e.algorithm.meta.topic === topic).map(
-              ({ algorithm, summary }) => (
-                <li key={algorithm.meta.id}>
-                  <Link className="vz-card" href={`/${topic}/${algorithm.meta.id}`}>
-                    <span className="vz-card-title">{algorithm.meta.title}</span>
-                    <span className="vz-card-summary">{summary}</span>
-                    <span className="vz-card-meta">
-                      {algorithm.meta.complexity.time} time · {algorithm.meta.complexity.space}{" "}
-                      space
-                    </span>
-                  </Link>
-                </li>
-              ),
-            )}
+            {ALGORITHMS.filter((e) => e.meta.topic === topic).map(({ meta, summary }) => (
+              <li key={meta.id}>
+                <Link className="vz-card" href={`/${topic}/${meta.id}`}>
+                  <span className="vz-card-title">{meta.title}</span>
+                  <span className="vz-card-summary">{summary}</span>
+                  <span className="vz-card-meta">
+                    {meta.complexity.time} time · {meta.complexity.space} space
+                  </span>
+                </Link>
+              </li>
+            ))}
           </ul>
         </section>
       ))}

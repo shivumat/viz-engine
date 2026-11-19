@@ -21,6 +21,8 @@ export interface ArrayTransition {
   highlights: readonly Highlight[];
   /** Progress toward the next step, 0 to 1 (from the player). */
   t: number;
+  /** The next step's range still in play, if the algorithm narrows one. */
+  inPlay?: readonly [number, number] | undefined;
 }
 
 export interface ArrayViewProps {

@@ -17,9 +17,16 @@ export interface BarsViewProps {
   values: readonly number[] | undefined;
   highlights: readonly Highlight[];
   next?: ArrayTransition | undefined;
+  /** The range still in play ([lo, hi] inclusive); bars outside it dim. */
+  inPlay?: readonly [number, number] | undefined;
   reducedMotion?: boolean;
   label?: string;
 }
+
+/** 1 inside the window (or with no window), DIM outside it. */
+const DIM = 0.22;
+const lit = (slot: number, w: readonly [number, number] | undefined) =>
+  !w || (slot >= w[0] && slot <= w[1]) ? 1 : DIM;
 
 /** Bars fill the measured stage width at 1:1 scale, so text keeps its real size. */
 function barWidth(n: number, available: number): number {
@@ -102,6 +109,7 @@ export function BarsView({
   values,
   highlights,
   next,
+  inPlay,
   reducedMotion = false,
   label = "Array",
 }: BarsViewProps) {
@@ -138,7 +146,23 @@ export function BarsView({
   const fromPointers = pointerSlots(highlights, n);
   const toPointers = next ? pointerSlots(next.highlights, n) : fromPointers;
   const pointerLabels = [...new Set([...fromPointers.keys(), ...toPointers.keys()])];
-  const pointerRows = Math.max(1, Math.min(3, pointerLabels.length));
+  // Pointer positions (sliding between slots) and their rows: labels stack only when
+  // they share a slot, so lo and hi sit on one line until they meet.
+  const pointers = pointerLabels.map((p) => {
+    const a = fromPointers.get(p);
+    const b = toPointers.get(p);
+    const slotPos =
+      a !== undefined && b !== undefined ? a + (b - a) * (next ? e : 0) : (b ?? a ?? 0);
+    const opacity = a === undefined ? e : b === undefined ? 1 - e : 1;
+    return { label: p, slotPos, opacity, row: 0 };
+  });
+  const taken = new Map<number, number>();
+  for (const ptr of pointers) {
+    const key = Math.round(ptr.slotPos);
+    ptr.row = taken.get(key) ?? 0;
+    taken.set(key, ptr.row + 1);
+  }
+  const pointerRows = Math.max(1, ...pointers.map((ptr) => ptr.row + 1));
   const width = n * step - GAP;
   const baseY = TOP + H;
   const height = baseY + VALUE_ROW + INDEX_ROW + pointerRows * POINTER_ROW + 6;
@@ -223,13 +247,18 @@ export function BarsView({
               lockingIn && !reducedMotion
                 ? 1 + 0.14 * Math.sin(Math.PI * Math.min(1, (e - 0.5) * 2))
                 : 1;
+            // Ruled-out bars fade as the window closes: blend the dimming of both steps.
+            const near = Math.round(item.x);
+            const fromLit = lit(near, inPlay);
+            const toLit = next ? lit(near, next.inPlay ?? inPlay) : fromLit;
+            const opacity = item.opacity * (fromLit + (toLit - fromLit) * e);
             return (
               <g
                 key={item.key}
                 className="vr-bar"
                 data-viz={state}
                 transform={`translate(${tx} ${baseY + ty}) translate(${w / 2} 0) scale(${pop}) translate(${-w / 2} 0)`}
-                opacity={item.opacity === 1 ? undefined : item.opacity}
+                opacity={opacity === 1 ? undefined : opacity}
               >
                 <rect className="vr-bar-fill" x={0} y={-h} width={w} height={h} rx={4} />
                 {state ? (
@@ -265,14 +294,9 @@ export function BarsView({
           ))}
 
           {/* Pointers slide between slots instead of jumping. */}
-          {pointerLabels.map((p, row) => {
-            const a = fromPointers.get(p);
-            const b = toPointers.get(p);
-            const slotPos =
-              a !== undefined && b !== undefined ? a + (b - a) * (next ? e : 0) : (b ?? a ?? 0);
-            const opacity = a === undefined ? e : b === undefined ? 1 - e : 1;
+          {pointers.map(({ label: p, slotPos, opacity, row }) => {
             const x = slotPos * step + w / 2;
-            const y = baseY + VALUE_ROW + INDEX_ROW + (row % pointerRows) * POINTER_ROW;
+            const y = baseY + VALUE_ROW + INDEX_ROW + row * POINTER_ROW;
             return (
               <g
                 key={`p:${p}`}

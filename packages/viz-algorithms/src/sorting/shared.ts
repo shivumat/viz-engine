@@ -1,9 +1,16 @@
 import type { Highlight, VizState } from "@shivumat/viz-core";
 
-/** The state every array algorithm draws: one array. */
-// A type alias, not an interface: interfaces don't satisfy viz-core's `Json` index signature.
+/** Two buffers being merged and how far each has been consumed (merge sort). */
+// Type aliases, not interfaces: interfaces don't satisfy viz-core's `Json` index signature.
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
-export type ArrayState = { array: number[] };
+export type Lanes = { left: number[]; right: number[]; i: number; j: number };
+
+/**
+ * The state every array algorithm draws: the array, optionally the window still in play
+ * ([lo, hi], inclusive; everything outside is ruled out) and merge lanes.
+ */
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+export type ArrayState = { array: number[]; window?: [number, number]; lanes?: Lanes };
 
 /** Lists values for narration, cut short so a long input never breaks the 280-char limit. */
 export function list(values: readonly number[], max = 12): string {

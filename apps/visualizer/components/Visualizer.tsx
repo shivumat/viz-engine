@@ -11,6 +11,7 @@ import {
   BarsView,
   CodePanel,
   CostMeter,
+  LanesView,
   Narration,
   TraceStrip,
   Transport,
@@ -67,11 +68,14 @@ export function Visualizer({
                     values: following.state.array,
                     highlights: following.highlights,
                     t: state.progress,
+                    inPlay: following.state.window,
                   }
                 : undefined
             }
+            inPlay={step.state.window}
             reducedMotion={reducedMotion}
           />
+          <LanesView lanes={step.state.lanes} />
         </div>
         <TraceStrip steps={trace.steps} state={state} player={player} />
         <Transport state={state} player={player} />
