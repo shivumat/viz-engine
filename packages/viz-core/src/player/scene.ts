@@ -24,7 +24,7 @@ export type SceneNode = {
   label: string;
   x: number;
   y: number;
-  shape?: "box" | "circle";
+  shape?: "box" | "circle" | "label";
 };
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 export type SceneEdge = { id: string; from: string; to: string; label?: string };
@@ -42,7 +42,7 @@ export interface FrameNode {
   y: number;
   opacity: number;
   scale: number;
-  shape: "box" | "circle";
+  shape: "box" | "circle" | "label";
 }
 
 export interface FrameEdge {

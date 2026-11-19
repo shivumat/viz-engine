@@ -155,6 +155,22 @@ export function SceneView({
             const mark = marks.get(n.id);
             const cx = px(n.x);
             const cy = py(n.y);
+            if (n.shape === "label") {
+              // A caption for a row or column (e.g. "stack", "next greater"): text only.
+              return (
+                <text
+                  key={n.id}
+                  className="vr-node-caption"
+                  x={cx}
+                  y={cy}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  opacity={n.opacity === 1 ? undefined : n.opacity}
+                >
+                  {n.label}
+                </text>
+              );
+            }
             return (
               <g
                 key={n.id}

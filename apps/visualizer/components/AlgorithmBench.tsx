@@ -13,6 +13,7 @@ import {
   opWords,
   parseInput,
   randomInput,
+  TARGET_KINDS,
   type StageState,
   type UserInput,
 } from "../lib/catalog";
@@ -66,11 +67,16 @@ export function AlgorithmBench({
   if (!def) return null;
 
   const words = opWords(def.kind);
-  const needsTarget = def.kind === "search" || def.kind === "pair";
-  const valuesLabel = words ? "Operations" : "Values";
-  const valuesHint = words
-    ? `Numbers ${def.kind === "stack" ? "push" : "enqueue"}; ${words.join(" and ")} do what they say. Up to 24, separated by commas.`
-    : `Whole numbers from ${LIMITS.min} to ${LIMITS.max}, separated by commas${needsTarget ? "; sorted for you if needed" : ""}.`;
+  const needsTarget = TARGET_KINDS.includes(def.kind);
+  const valuesLabel = words ? "Operations" : def.kind === "number" ? "x" : "Values";
+  const targetLabel =
+    def.kind === "pair" ? "Target sum" : def.kind === "window" ? "Window size k" : "Target";
+  const valuesHint =
+    def.kind === "number"
+      ? "One whole number from 0 to 2000."
+      : words
+        ? `Numbers ${def.kind === "stack" ? "push" : "enqueue"}; ${words.join(" and ")} do what they say. Up to 24, separated by commas.`
+        : `Whole numbers from ${LIMITS.min} to ${LIMITS.max}, separated by commas${def.kind === "search" || def.kind === "pair" ? "; sorted for you if needed" : ""}.`;
 
   function apply(next: UserInput, message?: string) {
     setInput(next);
@@ -106,7 +112,11 @@ export function AlgorithmBench({
           <p className="vz-input-current">
             <span className="vz-input-label">{words ? "Operations" : "Input"}</span>
             <span className="vz-input-values">{show(input)}</span>
-            {needsTarget ? <span className="vz-input-target">target {input.target}</span> : null}
+            {needsTarget ? (
+              <span className="vz-input-target">
+                {def.kind === "window" ? "k" : "target"} {input.target}
+              </span>
+            ) : null}
             {custom ? <span className="vz-input-badge">yours</span> : null}
           </p>
           <button
@@ -137,7 +147,7 @@ export function AlgorithmBench({
             </label>
             {needsTarget ? (
               <label className="vz-field vz-field-narrow">
-                <span>{def.kind === "pair" ? "Target sum" : "Target"}</span>
+                <span>{targetLabel}</span>
                 <input
                   type="text"
                   inputMode="numeric"

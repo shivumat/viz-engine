@@ -9,3 +9,7 @@ export type { Lanes } from "./sorting/shared.js";
 export { queue, stack, type OpsInput } from "./structures/linear.js";
 export { reverseList } from "./structures/linked.js";
 export { bstInsert } from "./structures/bst.js";
+export { heapSort, quickSort, selectionSort } from "./sorting/more-sorts.js";
+export { maxArea, maxWindowSum, type WindowInput } from "./two-pointers/windows.js";
+export { integerSqrt, rotatedSearch } from "./searching/more-search.js";
+export { nextGreater } from "./structures/monotonic.js";

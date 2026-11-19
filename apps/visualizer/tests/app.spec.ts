@@ -1,17 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { CATALOG } from "../lib/catalog";
 
-const pages = [
-  "/",
-  "/sorting/bubble-sort",
-  "/sorting/merge-sort",
-  "/searching/binary-search",
-  "/two-pointers/two-sum-sorted",
-  "/stacks-and-queues/stack",
-  "/stacks-and-queues/queue",
-  "/linked-lists/reverse-linked-list",
-  "/trees/bst-insert",
-];
+const pages = ["/", ...CATALOG.map(({ meta }) => `/${meta.topic}/${meta.id}`)];
 const viewports = [
   { name: "mobile", width: 390, height: 844 },
   { name: "desktop", width: 1440, height: 900 },

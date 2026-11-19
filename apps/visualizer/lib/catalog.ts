@@ -7,10 +7,18 @@ import {
   binarySearch,
   bstInsert,
   bubbleSort,
+  heapSort,
   insertionSort,
+  integerSqrt,
+  maxArea,
+  maxWindowSum,
   mergeSort,
+  nextGreater,
   queue,
+  quickSort,
   reverseList,
+  rotatedSearch,
+  selectionSort,
   stack,
   twoSum,
   type ArrayState,
@@ -33,7 +41,20 @@ export interface UserInput {
   ops?: string[] | undefined;
 }
 
-export type Kind = "sort" | "search" | "pair" | "stack" | "queue" | "list" | "tree";
+export type Kind =
+  | "sort"
+  | "search"
+  | "pair"
+  | "window"
+  | "rotated"
+  | "number"
+  | "stack"
+  | "queue"
+  | "list"
+  | "tree";
+
+/** Kinds whose input has a second field (target, target sum, window size). */
+export const TARGET_KINDS: readonly Kind[] = ["search", "pair", "window", "rotated"];
 
 export interface AlgorithmDef {
   meta: AlgorithmMeta;
@@ -63,6 +84,10 @@ export const TOPICS: Record<string, { title: string; summary: string }> = {
   "two-pointers": {
     title: "Two pointers",
     summary: "Walk inwards from both ends, moving whichever pointer can only help.",
+  },
+  "sliding-window": {
+    title: "Sliding window",
+    summary: "Keep a running answer for a range, adding what enters and removing what leaves.",
   },
   "stacks-and-queues": {
     title: "Stacks and queues",
@@ -115,6 +140,86 @@ export const CATALOG: AlgorithmDef[] = [
     }),
   },
   {
+    meta: selectionSort.meta,
+    kind: "sort",
+    summary: "Find the smallest value left and swap it to the front, one place at a time.",
+    defaults: { values: [29, 10, 14, 37, 13, 5] },
+    record: ({ values }) => recordTrace(selectionSort, values).toTrace(),
+    bounds: ({ values: { length: n } }) => ({
+      comparisons: { max: pairs(n), formula: "n(n−1)/2, always" },
+      swaps: { max: Math.max(0, n - 1), formula: "n − 1" },
+    }),
+  },
+  {
+    meta: quickSort.meta,
+    kind: "sort",
+    summary: "Pick a pivot, move smaller values left of it, then sort each side.",
+    defaults: { values: [33, 10, 55, 71, 29, 3, 18, 42] },
+    record: ({ values }) => recordTrace(quickSort, values).toTrace(),
+    bounds: ({ values: { length: n } }) => ({
+      comparisons: { max: pairs(n), formula: "n(n−1)/2 worst; about 1.39 n log₂ n on average" },
+      swaps: { max: pairs(n), formula: "n(n−1)/2, worst case" },
+    }),
+  },
+  {
+    meta: heapSort.meta,
+    kind: "sort",
+    summary: "Build a max-heap in the array, then keep moving its top to the end.",
+    defaults: { values: [4, 10, 3, 5, 1, 8, 7] },
+    record: ({ values }) => recordTrace(heapSort, values).toTrace(),
+    bounds: ({ values: { length: n } }) => ({
+      comparisons: { max: 2 * nLogN(n) + n, formula: "about 2n log₂ n" },
+      swaps: { max: nLogN(n) + n, formula: "about n log₂ n" },
+    }),
+  },
+  {
+    meta: maxWindowSum.meta,
+    kind: "window",
+    summary: "Slide a window of k values along the array, updating its sum in O(1) per step.",
+    defaults: { values: [2, 1, 5, 1, 3, 2, 6, 1], target: 3 },
+    record: ({ values, target = 1 }) =>
+      recordTrace(maxWindowSum, { array: values, k: target }).toTrace(),
+    bounds: ({ values: { length: n } }) => ({
+      additions: { max: 2 * n, formula: "about 2n: one add and one subtract per slide" },
+    }),
+  },
+  {
+    meta: maxArea.meta,
+    kind: "sort",
+    summary: "Two walls hold the most water: move the shorter one inward, never the taller.",
+    defaults: { values: [1, 8, 6, 2, 5, 4, 8, 3, 7] },
+    record: ({ values }) => recordTrace(maxArea, values).toTrace(),
+    bounds: ({ values: { length: n } }) => ({
+      comparisons: { max: Math.max(0, n - 1), formula: "n − 1" },
+    }),
+  },
+  {
+    meta: rotatedSearch.meta,
+    kind: "rotated",
+    summary:
+      "A sorted array, rotated: one half is always in order, so you can still halve the search.",
+    defaults: { values: [40, 52, 67, 81, 3, 9, 15, 22, 31], target: 15 },
+    record: ({ values, target = 0 }) =>
+      recordTrace(rotatedSearch, { array: values, target }).toTrace(),
+    bounds: ({ values: { length: n } }) => ({
+      comparisons: { max: 3 * Math.ceil(Math.log2(n + 1)), formula: "3⌈log₂(n+1)⌉" },
+    }),
+  },
+  {
+    meta: integerSqrt.meta,
+    kind: "number",
+    summary:
+      "Search the answers, not an array: halve the range of k until k² is as big as it can be.",
+    defaults: { values: [30] },
+    record: ({ values }) => recordTrace(integerSqrt, values[0] ?? 0).toTrace(),
+    bounds: ({ values }) => ({
+      comparisons: {
+        max: Math.ceil(Math.log2((values[0] ?? 0) + 2)) + 1,
+        formula: "⌈log₂(x+2)⌉ + 1",
+      },
+    }),
+  },
+  {
     meta: binarySearch.meta,
     kind: "search",
     summary: "Halve the range still in play at every step until the target is found or ruled out.",
@@ -153,6 +258,18 @@ export const CATALOG: AlgorithmDef[] = [
     record: ({ ops = [] }) => recordTrace(queue, { ops }).toTrace(),
     bounds: ({ ops = [] }) => ({
       operations: { max: ops.length, formula: "one step per operation, O(1) each" },
+    }),
+  },
+  {
+    meta: nextGreater.meta,
+    kind: "list",
+    summary:
+      "Keep a stack of values still waiting for something bigger; each value is pushed and popped once.",
+    defaults: { values: [4, 5, 2, 25, 7, 18] },
+    record: ({ values }) => recordTrace(nextGreater, values).toTrace(),
+    bounds: ({ values: { length: n } }) => ({
+      pushes: { max: n, formula: "n" },
+      pops: { max: n, formula: "at most n" },
     }),
   },
   {
@@ -201,7 +318,17 @@ export function opWords(kind: Kind): readonly string[] | undefined {
   return OP_WORDS[kind];
 }
 
+function parseNumber(text: string): ParseResult {
+  const t = text.trim();
+  if (!/^\d+$/.test(t))
+    return { ok: false, field: "values", error: "Enter one whole number, like 30." };
+  const x = Number(t);
+  if (x > 2000) return { ok: false, field: "values", error: "Use a number from 0 to 2000." };
+  return { ok: true, input: { values: [x] } };
+}
+
 export function parseInput(kind: Kind, valuesText: string, targetText: string): ParseResult {
+  if (kind === "number") return parseNumber(valuesText);
   const words = OP_WORDS[kind];
   if (words) {
     const ops = valuesText
@@ -284,6 +411,18 @@ export function parseInput(kind: Kind, valuesText: string, targetText: string): 
   }
   if (kind === "sort" || kind === "list" || kind === "tree") return { ok: true, input: { values } };
 
+  if (kind === "window") {
+    const k = Number(targetText.trim());
+    if (!Number.isInteger(k) || k < 1 || k > values.length) {
+      return {
+        ok: false,
+        field: "target",
+        error: `Enter a window size from 1 to ${values.length}.`,
+      };
+    }
+    return { ok: true, input: { values, target: k } };
+  }
+
   const t = targetText.trim();
   if (!/^-?\d+$/.test(t))
     return { ok: false, field: "target", error: "Enter a whole-number target, like 23." };
@@ -294,6 +433,20 @@ export function parseInput(kind: Kind, valuesText: string, targetText: string): 
       field: "target",
       error: `Use a target from ${LIMITS.min * 2} to ${LIMITS.max * 2}.`,
     };
+  }
+  if (kind === "rotated") {
+    const drops = values.filter((v, i) => i + 1 < values.length && v > (values[i + 1] ?? v)).length;
+    const distinct = new Set(values).size === values.length;
+    const wraps = drops === 0 || (drops === 1 && (values.at(-1) ?? 0) < (values[0] ?? 0));
+    if (!distinct || !wraps) {
+      return {
+        ok: false,
+        field: "values",
+        error:
+          "Enter distinct values that are sorted and then rotated, like 40, 52, 67, 3, 9, 15 (it rises, drops once, then rises again).",
+      };
+    }
+    return { ok: true, input: { values, target } };
   }
   const sorted = [...values].sort((a, b) => a - b);
   const wasSorted = sorted.every((v, i) => v === values[i]);
@@ -313,6 +466,25 @@ export function randomInput(kind: Kind, rand: () => number = Math.random): UserI
       i < 2 || rand() < 0.55 ? num() : (words[Math.floor(rand() * words.length)] ?? "peek"),
     );
     return { values: [], ops };
+  }
+  if (kind === "number") return { values: [5 + Math.floor(rand() * 400)] };
+  if (kind === "window") {
+    const values = Array.from(
+      { length: 7 + Math.floor(rand() * 4) },
+      () => 1 + Math.floor(rand() * 9),
+    );
+    return { values, target: 2 + Math.floor(rand() * 3) };
+  }
+  if (kind === "rotated") {
+    const sorted = [...new Set(Array.from({ length: 9 }, () => 1 + Math.floor(rand() * 99)))].sort(
+      (a, b) => a - b,
+    );
+    const k = Math.floor(rand() * sorted.length);
+    const values = [...sorted.slice(k), ...sorted.slice(0, k)];
+    return {
+      values,
+      target: rand() < 0.8 ? (values[Math.floor(rand() * values.length)] ?? 0) : 100,
+    };
   }
   if (kind === "list") {
     return {

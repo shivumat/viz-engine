@@ -378,6 +378,15 @@
   stroke-dasharray: none;
 }
 
+/* Evidence (a marker such as quick sort's i) is hollow with a dotted outline, so it can't
+   be mistaken for a settled bar. */
+.vr-bar[data-viz="evidence"] .vr-bar-fill {
+  fill: var(--tk-surface);
+  stroke: var(--tk-fg);
+  stroke-width: 2px;
+  stroke-dasharray: 2 3;
+}
+
 /* The settled state reads as solid ink, not another colour. */
 .vr-bar[data-viz="done"] .vr-bar-fill {
   fill: var(--tk-fg);
@@ -796,6 +805,13 @@
 
 .vr-node[data-viz="done"] .vr-node-shape {
   fill: color-mix(in oklch, var(--tk-fg) 14%, var(--tk-raised));
+}
+
+.vr-node-caption {
+  fill: var(--tk-muted);
+  font-family: var(--tk-font-sans);
+  font-size: var(--tk-text-caption);
+  font-weight: 500;
 }
 
 .vr-node-label {
