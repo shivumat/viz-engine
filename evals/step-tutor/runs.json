@@ -1,0 +1,35 @@
+{
+  "note": "Generation runs as reported by the collect and fill commands (tokens and cost at batch or direct prices for claude-sonnet-5-5).",
+  "runs": [
+    {
+      "kind": "batch",
+      "id": "msgbatch_018mwoGKeEuUWpGXwdcSu4EH",
+      "date": "2026-11-20",
+      "requests": 986,
+      "accepted": 974,
+      "rejected": { "too-long": 5, "sentence-count": 4, "ungrounded-number": 5 },
+      "inputTokens": 772355,
+      "outputTokens": 83750,
+      "usd": 1.19
+    },
+    {
+      "kind": "batch",
+      "id": "msgbatch_01Ncc4KQp5TNkoXtnGkXcC7i",
+      "date": "2026-11-20",
+      "requests": 986,
+      "accepted": 971,
+      "rejected": { "ungrounded-number": 5, "markdown": 2, "sentence-count": 4, "too-long": 6 },
+      "inputTokens": 772355,
+      "outputTokens": 84106,
+      "usd": 1.19
+    },
+    {
+      "kind": "fill",
+      "date": "2026-11-20",
+      "requests": 9,
+      "accepted": 6,
+      "rejected": { "ungrounded-number": 1, "sentence-count": 2, "too-long": 1 },
+      "usd": 0.03
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "generatedAt": "2026-11-20",
+  "model": "claude-sonnet-5-5",
+  "bar": 0.03,
+  "labelled": 100,
+  "contradictions": 0,
+  "rate": 0,
+  "interval": [0, 0.03699480747600191],
+  "kinds": {},
+  "coverage": {
+    "steps": 986,
+    "explained": 986,
+    "algorithms": 57,
+    "topics": 17
+  },
+  "sampleByTopic": {
+    "arrays": 6,
+    "backtracking": 6,
+    "complexity": 6,
+    "dynamic-programming": 6,
+    "graphs": 6,
+    "greedy": 6,
+    "hashing": 6,
+    "heaps": 6,
+    "intervals": 6,
+    "linked-lists": 6,
+    "searching": 6,
+    "sliding-window": 6,
+    "sorting": 6,
+    "stacks-and-queues": 6,
+    "trees": 6,
+    "tries": 5,
+    "two-pointers": 5
+  },
+  "grounding": {
+    "requests": 986,
+    "rejected": 14,
+    "reasons": {
+      "too-long": 5,
+      "sentence-count": 4,
+      "ungrounded-number": 5
+    }
+  },
+  "costUsd": 2.41,
+  "examples": [
+    {
+      "id": "arrays__dynamic-array__23",
+      "url": "https://visualizer-nine-alpha.vercel.app/arrays/dynamic-array?step=24",
+      "algorithm": "Dynamic array (doubling)",
+      "step": "24 of 24",
+      "whatHappens": "8 pushes cost 7 copies in all: fewer than two copies per push on average, because each doubling pays for the pushes that filled it.",
+      "explanation": "The run finishes with 8 pushes having cost only 7 copies in total, while the array of capacity 8 holds 7, 3, 9, 4, 1, 6, 2. Doubling makes each resize pay for the pushes that filled it, so the average stays under two copies per push.",
+      "verdict": "correct"
+    },
+    {
+      "id": "backtracking__permutations__9",
+      "url": "https://visualizer-nine-alpha.vercel.app/backtracking/permutations?step=10",
+      "algorithm": "Permutations (choose, explore, undo)",
+      "step": "10 of 17",
+      "whatHappens": "Chosen 2,3. Values still free: 1.",
+      "explanation": "The algorithm pushes 3 onto the current path after 2, so cur becomes 2,3 and only the value 1 is still free. This extends the branch beginning with 2 to explore its second ordering, since the first, 2,1,3, has already been recorded.",
+      "verdict": "correct"
+    },
+    {
+      "id": "complexity__big-o-growth__3",
+      "url": "https://visualizer-nine-alpha.vercel.app/complexity/big-o-growth?step=4",
+      "algorithm": "Big-O growth",
+      "step": "4 of 20",
+      "whatHappens": "n = 4: 1 = 1, log n = 2, n = 4, n log n = 8, n² = 16, 2ⁿ = 16.",
+      "explanation": "At n = 4, the exponential series reaches 16, rising from 8 at n = 3 and now equal to n² = 16. This line shows that checking every subset costs O(2ⁿ), a count that doubles with each added element and will soon outgrow n².",
+      "verdict": "correct"
+    }
+  ]
+}

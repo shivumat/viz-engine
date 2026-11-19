@@ -343,6 +343,91 @@ async function fill() {
   console.log(`Filled ${filled}, still missing ${still}. About ${usd(cost)}.`);
 }
 
+/** Everything the published eval page shows, computed from committed files. */
+async function report() {
+  const LIVE = "https://visualizer-nine-alpha.vercel.app";
+  const rows = readFileSync(join(EVALS, "labels.jsonl"), "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map(
+      (l) =>
+        JSON.parse(l) as {
+          id: string;
+          page: string;
+          facts: Record<string, unknown>;
+          explanation: string | null;
+          label: { contradiction: boolean | null; kind: string | null; notes: string };
+        },
+    );
+  const labelled = rows.filter((r) => r.label.contradiction !== null);
+  const bad = labelled.filter((r) => r.label.contradiction);
+  const [lo = 0, hi = 0] = wilson(bad.length, labelled.length);
+  let steps = 0;
+  let explained = 0;
+  const topics = new Set<string>();
+  for (const def of CATALOG) {
+    const t = JSON.parse(readFileSync(join(PUBLIC, `${key(def)}.json`), "utf8")) as TutorFile;
+    steps += t.explanations.length;
+    explained += t.explanations.filter(Boolean).length;
+    topics.add(def.meta.topic);
+  }
+  const runs = JSON.parse(readFileSync(join(EVALS, "runs.json"), "utf8")) as {
+    runs: { kind: string; requests: number; rejected: Record<string, number>; usd: number }[];
+  };
+  const firstBatch = runs.runs.find((r) => r.kind === "batch");
+  const byTopic = new Map<string, number>();
+  for (const r of labelled) {
+    const { topic } = parseCustomId(r.id);
+    byTopic.set(topic, (byTopic.get(topic) ?? 0) + 1);
+  }
+  const kinds = new Map<string, number>();
+  for (const r of bad) {
+    const k = r.label.kind ?? "unspecified";
+    kinds.set(k, (kinds.get(k) ?? 0) + 1);
+  }
+  // Three examples from different topics, in sample order, so the page shows real answers.
+  const examples: typeof rows = [];
+  for (const r of labelled) {
+    if (examples.length === 3) break;
+    const topic = parseCustomId(r.id).topic;
+    if (r.explanation && !examples.some((e) => parseCustomId(e.id).topic === topic))
+      examples.push(r);
+  }
+  const out = {
+    generatedAt: new Date().toLocaleDateString("en-CA"),
+    model: TUTOR_MODEL,
+    bar: 0.03,
+    labelled: labelled.length,
+    contradictions: bad.length,
+    rate: labelled.length ? bad.length / labelled.length : 0,
+    interval: [lo, hi],
+    kinds: Object.fromEntries(kinds),
+    coverage: { steps, explained, algorithms: CATALOG.length, topics: topics.size },
+    sampleByTopic: Object.fromEntries([...byTopic].sort()),
+    grounding: firstBatch
+      ? {
+          requests: firstBatch.requests,
+          rejected: Object.values(firstBatch.rejected).reduce((a, b) => a + b, 0),
+          reasons: firstBatch.rejected,
+        }
+      : null,
+    costUsd: Math.round(runs.runs.reduce((sum, r) => sum + r.usd, 0) * 100) / 100,
+    examples: examples.map((r) => ({
+      id: r.id,
+      url: `${LIVE}${r.page}`,
+      algorithm: r.facts["algorithm"],
+      step: r.facts["step"],
+      whatHappens: r.facts["what_happens"],
+      explanation: r.explanation,
+      verdict: r.label.contradiction ? "contradiction" : "correct",
+    })),
+  };
+  writeFileSync(join(EVALS, "report.json"), `${JSON.stringify(out, null, 1)}\n`);
+  console.log(
+    `Wrote evals/step-tutor/report.json: ${bad.length}/${labelled.length} contradictions, coverage ${explained}/${steps}, cost $${out.costUsd}.`,
+  );
+}
+
 async function label() {
   const { serveLabeller } = await import("./label.ts");
   serveLabeller();
@@ -356,11 +441,12 @@ const commands: Record<string, () => Promise<void>> = {
   sample,
   label,
   score,
+  report,
 };
 const run = commands[command];
 if (!run) {
   console.error(
-    `Unknown command "${command}". Use plan, submit, collect, fill, sample, label or score.`,
+    `Unknown command "${command}". Use plan, submit, collect, fill, sample, label, score or report.`,
   );
   process.exit(1);
 }
