@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "algorithm": {
+    "id": "bubble-sort",
+    "topic": "sorting",
+    "title": "Bubble sort",
+    "complexity": { "time": "O(n²)", "space": "O(1)" },
+    "code": {
+      "language": "ts",
+      "lines": [
+        "function bubbleSort(a: number[]) {",
+        "  for (let i = 0; i < a.length - 1; i++) {",
+        "    for (let j = 0; j < a.length - 1 - i; j++) {",
+        "      if (a[j] > a[j + 1]) {",
+        "        [a[j], a[j + 1]] = [a[j + 1], a[j]];",
+        "      }",
+        "    }",
+        "  }",
+        "  return a;",
+        "}"
+      ]
+    }
+  },
+  "input": [3, 1, 2],
+  "steps": [
+    {
+      "index": 0,
+      "line": 1,
+      "narration": "Start with the array 3, 1, 2.",
+      "state": { "array": [3, 1, 2] },
+      "vars": {},
+      "highlights": [],
+      "counters": { "comparisons": 0, "swaps": 0 }
+    },
+    {
+      "index": 1,
+      "line": 4,
+      "narration": "Pass 1: compare 3 and 1.",
+      "state": { "array": [3, 1, 2] },
+      "vars": { "i": 0, "j": 0 },
+      "highlights": [
+        { "target": "array[0]", "state": "compare", "label": "j" },
+        { "target": "array[1]", "state": "compare" }
+      ],
+      "counters": { "comparisons": 1, "swaps": 0 },
+      "predict": {
+        "question": "3 is greater than 1. What happens next?",
+        "choices": ["They swap", "Nothing; move on to the next pair"],
+        "answer": 0,
+        "explanation": "Bubble sort swaps a pair whenever the left value is larger."
+      }
+    },
+    {
+      "index": 2,
+      "line": 5,
+      "narration": "3 is greater than 1, so swap them.",
+      "state": { "array": [1, 3, 2] },
+      "vars": { "i": 0, "j": 0 },
+      "highlights": [
+        { "target": "array[0]", "state": "change" },
+        { "target": "array[1]", "state": "change" }
+      ],
+      "counters": { "comparisons": 1, "swaps": 1 }
+    },
+    {
+      "index": 3,
+      "line": 4,
+      "narration": "Compare 3 and 2.",
+      "state": { "array": [1, 3, 2] },
+      "vars": { "i": 0, "j": 1 },
+      "highlights": [
+        { "target": "array[1]", "state": "compare", "label": "j" },
+        { "target": "array[2]", "state": "compare" }
+      ],
+      "counters": { "comparisons": 2, "swaps": 1 }
+    },
+    {
+      "index": 4,
+      "line": 5,
+      "narration": "3 is greater than 2, so swap them.",
+      "state": { "array": [1, 2, 3] },
+      "vars": { "i": 0, "j": 1 },
+      "highlights": [
+        { "target": "array[1]", "state": "change" },
+        { "target": "array[2]", "state": "change" }
+      ],
+      "counters": { "comparisons": 2, "swaps": 2 }
+    },
+    {
+      "index": 5,
+      "line": 2,
+      "narration": "Pass 1 ends. 3, the largest value, is in its final place.",
+      "state": { "array": [1, 2, 3] },
+      "vars": { "i": 0 },
+      "highlights": [{ "target": "array[2]", "state": "done" }],
+      "counters": { "comparisons": 2, "swaps": 2 }
+    },
+    {
+      "index": 6,
+      "line": 4,
+      "narration": "Pass 2: compare 1 and 2.",
+      "state": { "array": [1, 2, 3] },
+      "vars": { "i": 1, "j": 0 },
+      "highlights": [
+        { "target": "array[0]", "state": "compare", "label": "j" },
+        { "target": "array[1]", "state": "compare" },
+        { "target": "array[2]", "state": "done" }
+      ],
+      "counters": { "comparisons": 3, "swaps": 2 }
+    },
+    {
+      "index": 7,
+      "line": 9,
+      "narration": "1 is not greater than 2, so no swap. The array is sorted: 1, 2, 3.",
+      "state": { "array": [1, 2, 3] },
+      "vars": { "i": 1 },
+      "highlights": [
+        { "target": "array[0]", "state": "done" },
+        { "target": "array[1]", "state": "done" },
+        { "target": "array[2]", "state": "done" }
+      ],
+      "counters": { "comparisons": 3, "swaps": 2 }
+    }
+  ]
+}

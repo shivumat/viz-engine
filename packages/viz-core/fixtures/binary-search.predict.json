@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "algorithm": {
+    "id": "binary-search",
+    "topic": "binary-search",
+    "title": "Binary search",
+    "complexity": { "time": "O(log n)", "space": "O(1)" },
+    "code": {
+      "language": "ts",
+      "lines": [
+        "function binarySearch(a: number[], target: number) {",
+        "  let lo = 0, hi = a.length - 1;",
+        "  while (lo <= hi) {",
+        "    const mid = Math.floor((lo + hi) / 2);",
+        "    if (a[mid] === target) return mid;",
+        "    if (a[mid] < target) lo = mid + 1;",
+        "    else hi = mid - 1;",
+        "  }",
+        "  return -1;",
+        "}"
+      ]
+    }
+  },
+  "input": { "array": [1, 3, 5, 7, 9, 11], "target": 7 },
+  "steps": [
+    {
+      "index": 0,
+      "line": 2,
+      "narration": "Search for 7. lo starts at index 0 and hi at index 5.",
+      "state": { "array": [1, 3, 5, 7, 9, 11] },
+      "vars": { "target": 7, "lo": 0, "hi": 5, "mid": null },
+      "highlights": [
+        { "target": "array[0]", "state": "active", "label": "lo" },
+        { "target": "array[5]", "state": "active", "label": "hi" }
+      ],
+      "counters": { "comparisons": 0 }
+    },
+    {
+      "index": 1,
+      "line": 4,
+      "narration": "mid is index 2, holding 5.",
+      "state": { "array": [1, 3, 5, 7, 9, 11] },
+      "vars": { "target": 7, "lo": 0, "hi": 5, "mid": 2 },
+      "highlights": [
+        { "target": "array[0]", "state": "active", "label": "lo" },
+        { "target": "array[2]", "state": "compare", "label": "mid" },
+        { "target": "array[5]", "state": "active", "label": "hi" }
+      ],
+      "counters": { "comparisons": 0 },
+      "predict": {
+        "question": "a[mid] is 5 and the target is 7. Which half is searched next?",
+        "choices": ["The left half, indices 0 to 1", "The right half, indices 3 to 5"],
+        "answer": 1,
+        "explanation": "5 is smaller than 7, so 7 can only be to the right of mid."
+      }
+    },
+    {
+      "index": 2,
+      "line": 6,
+      "narration": "5 is less than 7, so move lo to index 3.",
+      "state": { "array": [1, 3, 5, 7, 9, 11] },
+      "vars": { "target": 7, "lo": 3, "hi": 5, "mid": 2 },
+      "highlights": [
+        { "target": "array[3]", "state": "active", "label": "lo" },
+        { "target": "array[5]", "state": "active", "label": "hi" }
+      ],
+      "counters": { "comparisons": 2 }
+    },
+    {
+      "index": 3,
+      "line": 4,
+      "narration": "mid is index 4, holding 9.",
+      "state": { "array": [1, 3, 5, 7, 9, 11] },
+      "vars": { "target": 7, "lo": 3, "hi": 5, "mid": 4 },
+      "highlights": [
+        { "target": "array[3]", "state": "active", "label": "lo" },
+        { "target": "array[4]", "state": "compare", "label": "mid" },
+        { "target": "array[5]", "state": "active", "label": "hi" }
+      ],
+      "counters": { "comparisons": 2 },
+      "predict": {
+        "question": "a[mid] is 9 and the target is 7. What happens next?",
+        "choices": ["lo moves to index 5", "hi moves to index 3", "Return index 4"],
+        "answer": 1,
+        "explanation": "9 is larger than 7, so the search continues to the left of mid."
+      }
+    },
+    {
+      "index": 4,
+      "line": 7,
+      "narration": "9 is greater than 7, so move hi to index 3.",
+      "state": { "array": [1, 3, 5, 7, 9, 11] },
+      "vars": { "target": 7, "lo": 3, "hi": 3, "mid": 4 },
+      "highlights": [{ "target": "array[3]", "state": "active", "label": "lo=hi" }],
+      "counters": { "comparisons": 4 }
+    },
+    {
+      "index": 5,
+      "line": 4,
+      "narration": "mid is index 3, holding 7.",
+      "state": { "array": [1, 3, 5, 7, 9, 11] },
+      "vars": { "target": 7, "lo": 3, "hi": 3, "mid": 3 },
+      "highlights": [{ "target": "array[3]", "state": "compare", "label": "mid" }],
+      "counters": { "comparisons": 4 }
+    },
+    {
+      "index": 6,
+      "line": 5,
+      "narration": "a[3] is 7, the target. Found at index 3 after 5 comparisons.",
+      "state": { "array": [1, 3, 5, 7, 9, 11] },
+      "vars": { "target": 7, "lo": 3, "hi": 3, "mid": 3 },
+      "highlights": [{ "target": "array[3]", "state": "done" }],
+      "counters": { "comparisons": 5 }
+    }
+  ]
+}

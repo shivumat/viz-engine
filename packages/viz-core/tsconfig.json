@@ -3,7 +3,7 @@
   "compilerOptions": {
     "noEmit": true,
     "lib": ["ES2024"],
-    "types": []
+    "types": ["node"]
   },
   "include": ["src"]
 }
