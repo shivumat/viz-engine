@@ -22,7 +22,8 @@ const items = (input: UserInput) => input.ops ?? input.values.map(String);
 const show = (input: UserInput) => items(input).join(", ").replace(", |, ", " | ");
 /** The second field as text: one number, or "p, q" for a pair of keys. */
 const targetOf = (input: UserInput) =>
-  input.target2 !== undefined ? `${input.target}, ${input.target2}` : String(input.target ?? "");
+  input.start ??
+  (input.target2 !== undefined ? `${input.target}, ${input.target2}` : String(input.target ?? ""));
 const keyOf = (input: UserInput) => `${items(input).join(",")}|${targetOf(input)}`;
 const sameInput = (a: UserInput, b: UserInput) => keyOf(a) === keyOf(b);
 
@@ -84,7 +85,7 @@ export function AlgorithmBench({
     for (const k of ["step", "values", "ops", "target"]) url.searchParams.delete(k);
     if (def && !sameInput(next, def.defaults)) {
       url.searchParams.set(next.ops ? "ops" : "values", items(next).join(","));
-      if (next.target !== undefined)
+      if (next.target !== undefined || next.start !== undefined)
         url.searchParams.set("target", targetOf(next).replace(/\s/g, ""));
     }
     window.history.replaceState(null, "", url);
@@ -147,7 +148,7 @@ export function AlgorithmBench({
                 <span>{targetLabel}</span>
                 <input
                   type="text"
-                  inputMode="numeric"
+                  inputMode={def.kind === "graph" || def.kind === "wgraph" ? "text" : "numeric"}
                   autoComplete="off"
                   value={targetText}
                   onChange={(e) => setTargetText(e.target.value)}

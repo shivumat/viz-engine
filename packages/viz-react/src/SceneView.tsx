@@ -42,13 +42,15 @@ const PRIORITY: readonly VizState[] = ["fail", "change", "compare", "active", "e
 function nodeMarks(highlights: readonly Highlight[]) {
   const out = new Map<string, { state: VizState | undefined; labels: string[] }>();
   for (const h of highlights) {
-    const m = /^node\.(.+)$/.exec(h.target);
-    if (!m?.[1]) continue;
-    const cur = out.get(m[1]) ?? { state: undefined, labels: [] };
+    // Nodes are keyed by id; edges by "edge:<id>" so both can share one map.
+    const m = /^(node|edge)\.(.+)$/.exec(h.target);
+    if (!m?.[2]) continue;
+    const key = m[1] === "edge" ? `edge:${m[2]}` : m[2];
+    const cur = out.get(key) ?? { state: undefined, labels: [] };
     if (h.label) cur.labels.push(h.label);
     if (cur.state === undefined || PRIORITY.indexOf(h.state) < PRIORITY.indexOf(cur.state))
       cur.state = h.state;
-    out.set(m[1], cur);
+    out.set(key, cur);
   }
   return out;
 }
@@ -137,17 +139,33 @@ export function SceneView({
             const hx = start.x + (end.x - start.x) * ed.drawn;
             const hy = start.y + (end.y - start.y) * ed.drawn;
             if (ed.drawn <= 0.01) return null;
+            const edgeMark = marks.get(`edge:${ed.id}`);
             return (
-              <line
+              <g
                 key={ed.id}
-                className="vr-edge"
-                x1={start.x}
-                y1={start.y}
-                x2={hx}
-                y2={hy}
-                markerEnd={ed.drawn > 0.6 ? `url(#${arrowId})` : undefined}
+                className="vr-edge-group"
+                data-viz={edgeMark?.state}
                 opacity={ed.opacity === 1 ? undefined : ed.opacity}
-              />
+              >
+                <line
+                  className="vr-edge"
+                  x1={start.x}
+                  y1={start.y}
+                  x2={hx}
+                  y2={hy}
+                  markerEnd={!ed.undirected && ed.drawn > 0.6 ? `url(#${arrowId})` : undefined}
+                />
+                {ed.label && ed.drawn > 0.6 ? (
+                  <text
+                    className="vr-edge-label"
+                    x={(start.x + end.x) / 2}
+                    y={(start.y + end.y) / 2 - 6}
+                    textAnchor="middle"
+                  >
+                    {ed.label}
+                  </text>
+                ) : null}
+              </g>
             );
           })}
 

@@ -834,3 +834,19 @@
 .vr-arrowhead {
   fill: var(--tk-muted);
 }
+
+.vr-edge-group[data-viz] .vr-edge {
+  stroke: var(--tk-viz-color);
+  stroke-width: 3px;
+  stroke-dasharray: var(--tk-viz-dash);
+}
+
+.vr-edge-label {
+  fill: var(--tk-fg);
+  font-family: var(--tk-font-mono);
+  font-size: var(--tk-text-caption);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--tk-bg);
+  stroke-width: 4px;
+}

@@ -27,7 +27,13 @@ export type SceneNode = {
   shape?: "box" | "circle" | "label";
 };
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
-export type SceneEdge = { id: string; from: string; to: string; label?: string };
+export type SceneEdge = {
+  id: string;
+  from: string;
+  to: string;
+  label?: string;
+  undirected?: boolean;
+};
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 export type SceneState = { nodes: SceneNode[]; edges: SceneEdge[]; alt?: string };
 
@@ -50,6 +56,7 @@ export interface FrameEdge {
   from: string;
   to: string;
   label: string | undefined;
+  undirected: boolean;
   x1: number;
   y1: number;
   x2: number;
@@ -143,6 +150,7 @@ export function sceneFrame(
         from: ed.from,
         to: ed.to,
         label: ed.label,
+        undirected: ed.undirected ?? false,
         x1: source.x,
         y1: source.y,
         x2: before.to === ed.to ? newHead.x : lerp(oldHead.x, newHead.x, e),
@@ -157,6 +165,7 @@ export function sceneFrame(
         from: ed.from,
         to: ed.to,
         label: ed.label,
+        undirected: ed.undirected ?? false,
         x1: source.x,
         y1: source.y,
         x2: head.x,
@@ -175,6 +184,7 @@ export function sceneFrame(
       from: ed.from,
       to: ed.to,
       label: ed.label,
+      undirected: ed.undirected ?? false,
       x1: source.x,
       y1: source.y,
       x2: head.x,

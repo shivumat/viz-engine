@@ -4,6 +4,7 @@
  * trace and its worst-case bounds for a given input size.
  */
 import {
+  bfs,
   binarySearch,
   bstDelete,
   bstInsert,
@@ -19,6 +20,11 @@ import {
   traversal,
   trie,
   bubbleSort,
+  dfs,
+  dijkstra,
+  gridBfs,
+  topoSort,
+  unionFind,
   heapSort,
   insertionSort,
   integerSqrt,
@@ -49,6 +55,8 @@ export interface Bound {
 export interface UserInput {
   values: number[];
   target?: number | undefined;
+  /** The start node of a graph search. */
+  start?: string | undefined;
   /** A second number (the q of an LCA pair). */
   target2?: number | undefined;
   /** Stack and queue runs: numbers are pushed or enqueued; words pop, dequeue or peek. */
@@ -73,7 +81,12 @@ export type Kind =
   | "listTarget"
   | "cycle"
   | "twoLists"
-  | "hash";
+  | "hash"
+  | "graph"
+  | "digraph"
+  | "wgraph"
+  | "unions"
+  | "grid";
 
 /** Kinds whose input has a second field (target, target sum, window size). */
 export const TARGET_KINDS: readonly Kind[] = [
@@ -86,6 +99,8 @@ export const TARGET_KINDS: readonly Kind[] = [
   "listTarget",
   "cycle",
   "hash",
+  "graph",
+  "wgraph",
 ];
 
 /** Labels and hints for a kind's input fields. */
@@ -180,6 +195,32 @@ export function fieldSpec(kind: Kind): {
         target: "Table size",
         short: "size",
       };
+    case "graph":
+      return {
+        values: "Edges",
+        hint: "Undirected edges like A-B, B-C, C-D (names up to 3 letters or digits; at most 10 nodes).",
+        target: "Start node",
+        short: "from",
+      };
+    case "wgraph":
+      return {
+        values: "Weighted edges",
+        hint: "Edges with weights 1–99 like A-B:4, B-C:1 (at most 10 nodes).",
+        target: "Start node",
+        short: "from",
+      };
+    case "digraph":
+      return {
+        values: "Directed edges",
+        hint: "A-B means A comes before B, e.g. course 101-201 means take 101 before 201 (names up to 3 letters or digits; at most 10 nodes).",
+      };
+    case "unions":
+      return { values: "Unions", hint: "Pairs of numbers 0–9 to join, like 0-1, 2-3, 1-3." };
+    case "grid":
+      return {
+        values: "Grid",
+        hint: "Rows separated by /. S start, E end, # wall, . open; up to 8 × 8, e.g. S..#/.#../...E.",
+      };
     default:
       return { values: "Values", hint: "Whole numbers from -999 to 999, separated by commas." };
   }
@@ -226,6 +267,11 @@ export const TOPICS: Record<string, { title: string; summary: string }> = {
   tries: {
     title: "Tries",
     summary: "Words stored letter by letter, so words with the same prefix share a path.",
+  },
+  graphs: {
+    title: "Graphs",
+    summary:
+      "Nodes and edges: search them breadth-first or depth-first, order them, find shortest paths, group them.",
   },
   hashing: {
     title: "Hashing",
@@ -592,6 +638,74 @@ export const CATALOG: AlgorithmDef[] = [
       probes: { max: pairs(n + 1), formula: "O(1) average, O(n) when clustered" },
     }),
   },
+  {
+    meta: bfs.meta,
+    kind: "graph",
+    summary:
+      "Explore in rings of distance with a queue: the first time you reach a node is by a shortest route.",
+    defaults: { values: [], ops: ["A-B", "A-C", "B-D", "C-D", "C-E", "D-F", "E-F"], start: "A" },
+    record: ({ ops = [], start = "A" }) => recordTrace(bfs, { edges: ops, start }).toTrace(),
+    bounds: ({ ops = [] }) => ({
+      visits: { max: Math.min(10, ops.length + 1), formula: "V, each node once" },
+    }),
+  },
+  {
+    meta: dfs.meta,
+    kind: "graph",
+    summary: "Go as deep as you can before backing up; the call stack remembers the way back.",
+    defaults: { values: [], ops: ["A-B", "A-C", "B-D", "C-D", "C-E", "D-F", "E-F"], start: "A" },
+    record: ({ ops = [], start = "A" }) => recordTrace(dfs, { edges: ops, start }).toTrace(),
+    bounds: ({ ops = [] }) => ({
+      visits: { max: Math.min(10, ops.length + 1), formula: "V, each node once" },
+    }),
+  },
+  {
+    meta: topoSort.meta,
+    kind: "digraph",
+    summary: "Order tasks so every arrow points forward; if that is impossible, there is a cycle.",
+    defaults: {
+      values: [],
+      ops: ["101-201", "101-202", "150-202", "201-301", "202-301", "202-310", "301-401", "310-401"],
+    },
+    record: ({ ops = [] }) => recordTrace(topoSort, { edges: ops, start: "" }).toTrace(),
+    bounds: ({ ops = [] }) => ({ steps: { max: 2 * ops.length + 10, formula: "V + E" } }),
+  },
+  {
+    meta: dijkstra.meta,
+    kind: "wgraph",
+    summary:
+      "Settle the closest unsettled node, then see if going through it shortens anything else.",
+    defaults: {
+      values: [],
+      ops: ["A-B:4", "A-C:1", "C-B:2", "B-D:1", "C-D:5", "D-E:3"],
+      start: "A",
+    },
+    record: ({ ops = [], start = "A" }) => recordTrace(dijkstra, { edges: ops, start }).toTrace(),
+    bounds: ({ ops = [] }) => ({
+      relaxations: { max: 2 * ops.length, formula: "at most 2E (each edge from both ends)" },
+    }),
+  },
+  {
+    meta: unionFind.meta,
+    kind: "unions",
+    summary:
+      "Keep groups as trees; joining two groups points one root at the other, and finding flattens the path.",
+    defaults: { values: [], ops: ["0-1", "2-3", "4-5", "1-3", "5-6", "3-6", "0-6"] },
+    record: ({ ops = [] }) => {
+      const unions = ops.map((o) => o.split("-").map(Number) as [number, number]);
+      return recordTrace(unionFind, { size: 8, unions }).toTrace();
+    },
+    bounds: ({ ops = [] }) => ({ finds: { max: 2 * ops.length, formula: "two finds per union" } }),
+  },
+  {
+    meta: gridBfs.meta,
+    kind: "grid",
+    summary:
+      "BFS on a grid: distances spread out in waves from S, and the first wave to touch E gives the shortest path.",
+    defaults: { values: [], ops: ["S..#....", ".#.#.##.", ".#...#..", ".####.#.", "......#E"] },
+    record: ({ ops = [] }) => recordTrace(gridBfs, { rows: ops }).toTrace(),
+    bounds: ({ ops = [] }) => ({ visits: { max: ops.join("").length, formula: "rows × cols" } }),
+  },
 ];
 
 export function findDef(topic: string, id: string): AlgorithmDef | undefined {
@@ -629,6 +743,102 @@ const MIN_VALUES: Partial<Record<Kind, number>> = {
   cycle: 1,
   hash: 1,
 };
+
+const NAME = /^[A-Za-z0-9]{1,3}$/;
+
+function parseGraph(kind: Kind, text: string, startText: string): ParseResult {
+  const tokens = text
+    .split(/[\s,;]+/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+  if (tokens.length === 0)
+    return { ok: false, field: "values", error: "Enter some edges, like A-B, B-C." };
+  if (tokens.length > 20) return { ok: false, field: "values", error: "Use at most 20 edges." };
+  const names = new Set<string>();
+  for (const t of tokens) {
+    const m = /^([^-:]+)-([^-:]+)(?::(\d+))?$/.exec(t);
+    if (!m?.[1] || !m[2] || !NAME.test(m[1]) || !NAME.test(m[2])) {
+      return {
+        ok: false,
+        field: "values",
+        error: `"${t}" is not an edge like A-B (names up to 3 letters or digits).`,
+      };
+    }
+    if (m[1] === m[2])
+      return {
+        ok: false,
+        field: "values",
+        error: `"${t}" joins a node to itself; use two different nodes.`,
+      };
+    const weight = m[3] === undefined ? undefined : Number(m[3]);
+    if (kind === "wgraph" && (weight === undefined || weight < 1 || weight > 99)) {
+      return {
+        ok: false,
+        field: "values",
+        error: `"${t}" needs a weight from 1 to 99, like A-B:4.`,
+      };
+    }
+    if (kind !== "wgraph" && weight !== undefined) {
+      return {
+        ok: false,
+        field: "values",
+        error: `"${t}": this algorithm ignores weights; write A-B.`,
+      };
+    }
+    names.add(m[1]);
+    names.add(m[2]);
+  }
+  if (names.size > 10)
+    return { ok: false, field: "values", error: `Use at most 10 nodes (you have ${names.size}).` };
+  if (kind === "digraph") return { ok: true, input: { values: [], ops: tokens } };
+  const start = startText.trim();
+  if (!names.has(start)) {
+    return {
+      ok: false,
+      field: "target",
+      error: `Start from one of the nodes: ${[...names].sort().join(", ")}.`,
+    };
+  }
+  return { ok: true, input: { values: [], ops: tokens, start } };
+}
+
+function parseUnions(text: string): ParseResult {
+  const tokens = text.split(/[\s,;]+/).filter(Boolean);
+  if (tokens.length === 0 || tokens.length > 12)
+    return { ok: false, field: "values", error: "Enter 1 to 12 pairs like 0-1, 2-3." };
+  const bad = tokens.find((t) => !/^\d-\d$/.test(t));
+  if (bad)
+    return { ok: false, field: "values", error: `"${bad}" is not a pair of numbers 0–9 like 0-1.` };
+  return { ok: true, input: { values: [], ops: tokens } };
+}
+
+function parseGrid(text: string): ParseResult {
+  const rows = text
+    .split(/[/,\s]+/)
+    .map((r) => r.trim())
+    .filter(Boolean);
+  const width = rows[0]?.length ?? 0;
+  if (rows.length < 2 || rows.length > 8 || width < 2 || width > 8) {
+    return {
+      ok: false,
+      field: "values",
+      error: "Use 2 to 8 rows of 2 to 8 cells, separated by / or commas.",
+    };
+  }
+  if (rows.some((r) => r.length !== width))
+    return { ok: false, field: "values", error: "Every row needs the same number of cells." };
+  if (rows.some((r) => !/^[SE#.]+$/.test(r)))
+    return { ok: false, field: "values", error: "Use only S, E, # and . in the grid." };
+  const all = rows.join("");
+  if (all.split("S").length !== 2 || all.split("E").length !== 2) {
+    return {
+      ok: false,
+      field: "values",
+      error: "Put exactly one S (start) and one E (end) in the grid.",
+    };
+  }
+  return { ok: true, input: { values: [], ops: rows } };
+}
 
 function parseWords(text: string): ParseResult {
   const words = text
@@ -696,6 +906,10 @@ function parseNumber(text: string): ParseResult {
 export function parseInput(kind: Kind, valuesText: string, targetText: string): ParseResult {
   if (kind === "number") return parseNumber(valuesText);
   if (kind === "words") return parseWords(valuesText);
+  if (kind === "graph" || kind === "wgraph" || kind === "digraph")
+    return parseGraph(kind, valuesText, targetText);
+  if (kind === "unions") return parseUnions(valuesText);
+  if (kind === "grid") return parseGrid(valuesText);
   if (kind === "twoLists") return parseTwoLists(valuesText);
   const words = OP_WORDS[kind];
   if (words) {
@@ -879,6 +1093,36 @@ export function randomInput(kind: Kind, rand: () => number = Math.random): UserI
     return { values: [], ops };
   }
   if (kind === "number") return { values: [5 + Math.floor(rand() * 400)] };
+  if (kind === "graph" || kind === "wgraph" || kind === "digraph") {
+    const names = ["A", "B", "C", "D", "E", "F"];
+    const edges = new Set<string>();
+    names
+      .slice(1)
+      .forEach((n, i) => edges.add(`${names[Math.floor(rand() * (i + 1))] ?? "A"}-${n}`));
+    for (let k = 0; k < 3; k++) {
+      const a = Math.floor(rand() * names.length);
+      const b = Math.floor(rand() * names.length);
+      if (a < b) edges.add(`${names[a]}-${names[b]}`);
+    }
+    const ops = [...edges].map((e) =>
+      kind === "wgraph" ? `${e}:${1 + Math.floor(rand() * 9)}` : e,
+    );
+    return kind === "digraph" ? { values: [], ops } : { values: [], ops, start: "A" };
+  }
+  if (kind === "unions") {
+    return {
+      values: [],
+      ops: Array.from({ length: 6 }, () => `${Math.floor(rand() * 8)}-${Math.floor(rand() * 8)}`),
+    };
+  }
+  if (kind === "grid") {
+    const rows = Array.from({ length: 5 }, () =>
+      Array.from({ length: 7 }, (): string => (rand() < 0.25 ? "#" : ".")),
+    );
+    (rows[0] ?? [])[0] = "S";
+    (rows[4] ?? [])[6] = "E";
+    return { values: [], ops: rows.map((r) => r.join("")) };
+  }
   const distinct = (count: number) => [
     ...new Set(Array.from({ length: count }, () => 1 + Math.floor(rand() * 99))),
   ];
