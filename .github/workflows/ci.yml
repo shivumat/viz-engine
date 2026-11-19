@@ -10,4 +10,4 @@ permissions:
 
 jobs:
   ci:
-    uses: shivumat/config/.github/workflows/node-ci.yml@v0.1.0
+    uses: shivumat/config/.github/workflows/node-ci.yml@v0.2.0
