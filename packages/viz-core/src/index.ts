@@ -23,3 +23,20 @@ export {
   type RecordedTrace,
   type RecordOptions,
 } from "./trace/recorder.js";
+export {
+  createPlayer,
+  MAX_SPEED,
+  MIN_SPEED,
+  type Clock,
+  type Player,
+  type PlayerMode,
+  type PlayerOptions,
+  type PlayerState,
+} from "./player/player.js";
+export {
+  arrayFrame,
+  ease,
+  type ArrayFrame,
+  type FrameItem,
+  type FrameOptions,
+} from "./player/tween.js";
