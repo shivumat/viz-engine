@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "topic": "linked-lists",
+  "algorithm": "reverse-linked-list",
+  "fingerprint": "17-b5dcdcb7",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:56.001Z",
+  "explanations": [
+    "The pointers are set up: prev is null on the left and curr points at node 1, the head of the list 1 → 2 → 3 → 4 → 5, with 0 pointer updates so far. Starting with prev as null means node 1, once reversed, will end up pointing to null as the new tail.",
+    "The variable next is set to 2, the node after curr, which is at node 1, while prev is still null. Saving it first matters because the link from 1 to 2 is about to be redirected, and without this reference the rest of the list would be lost.",
+    "Node 1's next pointer is redirected from 2 to null, the value held in prev, so node 1 now points backward. Node 2 was saved in next in the previous step, so the rest of the list is still reachable after this link is broken.",
+    "The pointers move forward one node: prev now sits on node 1 and curr on node 2, which is the node next already held. Node 1 already points back at null, so it counts as reversed, and curr marks the next node still to be flipped.",
+    "The step saves node 3 in next while curr is at node 2 and prev is at node 1. This keeps a reference to the rest of the list, so the link from node 2 can be changed without losing nodes 3, 4 and 5.",
+    "Node 2's next pointer is redirected from 3 to 1, so 2 now points back at the already reversed node 1. Because next already holds 3, breaking this link loses nothing, and the reversed part of the list grows by one node.",
+    "The pointers advance one node: prev moves to node 2 and curr moves to node 3, which next already held. This lets the algorithm continue with the unreversed rest, since 2 now points back to 1 and the list from 3 onward stays intact.",
+    "The algorithm saves the node after curr, setting next to 4 while prev is 2 and curr is 3. Storing it first keeps the rest of the list reachable once curr's link is redirected to prev, so nodes 4 and 5 aren't lost.",
+    "Node 3's next pointer is redirected from 4 to node 2, so 3 now points backward while next still holds 4. This reverses one more link without losing the rest of the list, since 4 was saved in the previous step.",
+    "The pointers advance one node: prev moves to node 3 and curr moves to node 4, which next already held. The reversed part (1, 2, 3) is now fully re-pointed, so curr marks the next node to flip, keeping the rest of the list reachable.",
+    "The algorithm saves node 5 in next while curr is at node 4 and prev is at node 3. This keeps a handle on the unreversed rest of the list, so that redirecting curr's link to prev doesn't lose node 5.",
+    "The link from node 4 is reversed so it now points back at node 3 (prev), while next still holds node 5. This works because next was saved in the previous step, so redirecting the pointer doesn't lose the rest of the list.",
+    "The pointers step forward: prev moves to node 4 and curr moves to node 5, which next already held. This lets the algorithm continue with the reversed part (nodes 1 to 4, each pointing backward) behind prev and only node 5 left to process.",
+    "The step saves curr's successor into next, which is null because curr is node 5, the last node. Storing it before the link is changed means the rest of the list is not lost, even though here nothing follows node 5.",
+    "Node 5's next pointer is redirected from null to node 4, so the last node now points backward and the whole chain 5 to 4 to 3 to 2 to 1 is reversed. This is safe because next already holds null, so nothing is lost, and it brings the pointer updates to 5.",
+    "The pointers advance: curr moves to next, which is null, so curr now sits past the end of the list while prev stays on node 5. Since curr is null, there is nothing left to reverse, and prev marks node 5 as the head of the fully reversed list.",
+    "The loop has ended because curr is null, and the function returns prev, which is node 5, as the new head of the reversed list 5 → 4 → 3 → 2 → 1. Since prev always points to the already-reversed portion, it is the complete list after all 5 pointer updates."
+  ]
+}

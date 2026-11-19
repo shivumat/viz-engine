@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "topic": "backtracking",
+  "algorithm": "subsets",
+  "fingerprint": "16-d9b6d02a",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.968Z",
+  "explanations": [
+    "The first call, go(0) on line 8, starts at the root of the decision tree with nothing chosen (cur is ∅), i at 0, and no subsets found yet. It sets up the first choice, take 1 or skip it, so every subset of 1,2,3 can come from some path of include-or-skip decisions.",
+    "The algorithm takes 1 by pushing it onto cur, so the chosen set is {1}, and it moves on to decide about 2 at i equal to 1. Each element is either taken or skipped, so this branch explores every subset that contains 1.",
+    "The algorithm takes 2 as well, so the current subset grows from {1} to {1,2} and the search moves on to deciding about 3, with i now 2. Taking each element in turn extends the current branch of the decision tree, and no subsets have been recorded yet.",
+    "With i at 3, every choice has been made, so the current set {1,2,3} is recorded as the first subset found. Reaching the end of the array means the path is a complete subset, so a copy is saved before returning to try other choices.",
+    "With i at 3, all three choices are made, so the subset {1,2} is recorded as the second one found, after {1,2,3}. Reaching the end of the array means the current choices form a complete subset, so the algorithm saves it before returning.",
+    "The search backs up to the partial subset {1} and moves on to index 2, where the choice is whether to take 3, after the subsets {1,2,3} and {1,2} have already been found. This way every element gets both an include and a skip branch, so no subset is missed.",
+    "With i at 3, all three choices are made, so the subset {1,3} is recorded and the found count rises to 3. Reaching i equal to the array length means a full include-or-skip decision exists for every element, so this branch ends as one complete subset.",
+    "At this step, all 3 choices are made (i is 3), so the current subset {1} is recorded, bringing the found count to 4. Recording happens at the base case because each path of include-or-skip decisions ends as exactly one distinct subset.",
+    "The search backs out of the finished branch that included 1 and now stands at i = 1 with cur empty, ready to decide about 2 after skipping 1. The four subsets 1,2,3, 1,2, 1,3 and 1 are already found, so this step starts exploring every subset that leaves out 1.",
+    "The algorithm pushes 2 onto the current subset, so cur becomes {2}, and moves to the node s01 with i at 2, where element 3 is the next to decide. This begins exploring the subsets that leave out 1 but take 2, after the four subsets that start with 1 are already found.",
+    "With i at 3, every choice has been made, so the subset {2,3} is recorded and found rises to 5. Reaching the end of the array means cur holds a complete subset, so it is saved before the recursion returns.",
+    "With i at 3, all 3 choices are made, so the subset {2} is recorded and found rises to 6. The recursion has reached the end of the list, so cur holds one complete subset, and it is saved as a copy before the call returns.",
+    "The step arrives at node s00 with cur empty and i at 2, after skipping both 1 and 2, so the next decision is about 3. Six subsets are already found, and this branch will handle those that exclude both 1 and 2.",
+    "At this step i reaches 3, equal to the array length, so the subset {3} is recorded and the found count rises to 7. Recording at this point guarantees each complete include-or-skip choice sequence for all three numbers yields exactly one subset.",
+    "At this step, i reaches 3 with cur empty, so the empty set is added to the output and found becomes 8. Reaching i equal to nums.length means every element has been decided, so the finished path is recorded as one complete subset.",
+    "The function returns the finished list holding 8 subsets, one for each leaf of the decision tree, from 1,2,3 down to the empty set, after 15 calls. Every element was either included or skipped on each path, so all 8 combinations appear exactly once."
+  ]
+}

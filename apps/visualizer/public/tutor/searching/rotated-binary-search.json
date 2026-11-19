@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "topic": "searching",
+  "algorithm": "rotated-binary-search",
+  "fingerprint": "3-c2aa9d0c",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:56.006Z",
+  "explanations": [
+    "The search starts with lo at index 0 and hi at index 8, covering the whole rotated array, with target 15 and no midpoint chosen yet. Setting these bounds means every position is still a candidate, so later steps can safely halve the range.",
+    "At mid 4 the value is 3, and the right part from 3 through 31 is sorted with 15 lying between 3 and 31, so the search moves lo past mid and keeps the right half. Because a sorted half bounds its values, checking whether 15 falls inside it tells the algorithm which side can hold the target.",
+    "The middle element a[6] equals the target 15, so the search stops and reports index 6. Because the previous step had narrowed the range to the sorted right half that contained 15, checking mid there settles the search with a match."
+  ]
+}

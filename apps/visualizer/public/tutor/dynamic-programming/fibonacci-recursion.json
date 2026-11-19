@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "topic": "dynamic-programming",
+  "algorithm": "fibonacci-recursion",
+  "fingerprint": "23-714fdc99",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:56.004Z",
+  "explanations": [
+    "The call tree begins with fib(5), the first of 1 calls so far, and it needs the results of fib(4) and fib(3). Plain recursion answers a larger Fibonacci value by splitting it into these two smaller subproblems, which it must solve before it can add them.",
+    "The call fib(4) now runs and splits into two further calls, fib(3) and fib(2), bringing the call count to 2. Plain recursion computes each value from the results of its two smaller neighbors, so the tree grows downward until it reaches the base cases.",
+    "In this step the call fib(3) becomes active, one level below fib(4) in the call tree for fib(5), and it splits into fib(2) and fib(1). The count reaches 3 calls because plain recursion computes each value by calling both smaller values, so the tree keeps growing.",
+    "The call for fib(2) is now active, with n at 2 and the call count at 4, and it splits into fib(1) and fib(0). It does this because plain recursion defines each value as the sum of the two smaller ones, so the chain from fib(5) must keep descending.",
+    "The call fib(1) has n equal to 1, so it hits the base case and returns 1 immediately, bringing the call count to 5. Since n is below 2, the recursion stops here, which gives the parent fib(2) a concrete value for its first needed subcall.",
+    "The call for fib(0) hits the base case on line 2 because n is 0, which is less than 2, so it returns 0 and the call count reaches 6. Base cases stop the recursion, so this call needs no further calls and gives the earlier fib(1) result a partner to add to.",
+    "The call for fib(2) adds the results of its two finished children, fib(1) = 1 and fib(0) = 0, and gets 1, after 6 calls so far. Plain recursion defines each value as the sum of the two smaller ones, so fib(3) can now use this result.",
+    "The call for fib(1), with n equal to 1, hits the base case and returns 1, bringing the count to 7 calls. The rule that n below 2 returns n itself stops the recursion here, so this call needs no further calls beneath it.",
+    "The call for fib(3) adds the results of its two children, fib(2) = 1 and fib(1) = 1, and returns 2, after 7 calls so far. This lets the pending calls fib(4) and fib(5) continue, since each needs the values of its subcalls before it can return.",
+    "The call for fib(2) runs again, as the 8th call, even though an identical fib(2) already returned 1 earlier in the tree. Plain recursion keeps no memory of past results, so it recomputes the whole subtree, which is why the call count grows exponentially.",
+    "The call fib(1) hits the base case with n equal to 1 and returns 1, which brings the call count to 9. This is the same fib(1) already computed elsewhere in the tree, but plain recursion recomputes it, and the base case stops the recursion here.",
+    "The call for fib(0) hits the base case, since n is 0 and below 2, so it returns 0 and the call counter reaches 10. Base cases stop the recursion, giving each branch of the call tree a concrete value to pass back up to its parent.",
+    "The call fib(2) adds its two finished subcalls, fib(1) = 1 and fib(0) = 0, and returns 1. Plain recursion builds each result from smaller ones, so fib(2) can only finish once both child calls have returned.",
+    "fib(4) is computed by adding the finished results of fib(3), which is 2, and fib(2), which is 1, giving 3. The algorithm needs both subresults before it can return fib(4), so fib(5) can then combine it with its own second branch.",
+    "The call tree now reaches fib(3) a second time, as the right-hand branch of fib(5), even though the earlier fib(3) already returned 2, and the calls counter rises to 11. Plain recursion keeps no memory of earlier results, so it recomputes the whole subtree, which is why the cost grows exponentially.",
+    "This step calls fib(2) again, with n at 2 and the call count at 12, even though fib(2) was already worked out twice in the left subtree. Plain recursion keeps no record of earlier results, so it recomputes the whole subtree, which is why the call count keeps growing.",
+    "The call fib(1) hits the base case with n equal to 1 and returns 1, bringing the count to 13 calls. Because n is below 2, the recursion stops here, though fib(1) was already computed elsewhere in the tree, so plain recursion repeats earlier work.",
+    "The call for fib(0), with n at 0, hits the base case on line 2 and returns 0, bringing the call count to 14. Returning n directly for n below 2 stops the recursion here, so fib(2) in this branch can finish by combining its two children.",
+    "The call for fib(2) in the right-hand branch adds its two children, fib(1) = 1 and fib(0) = 0, and returns 1. Plain recursion rebuilds every value from the base cases, so this fib(2) finishes the 14th call and lets fib(3) continue.",
+    "The call fib(1) with n = 1 hits the base case and returns 1, bringing the count to 15 calls. It stops here because the check on line 2 returns n directly when n is below 2, so no deeper calls are made.",
+    "The call for fib(3) adds its two finished children, fib(2) = 1 and fib(1) = 1, and gets 2, with calls now at 15. The recursion defines each value as the sum of the two smaller ones, so once both children return, fib(3) can be resolved and passed up.",
+    "The root call fib(5) adds the finished results of its two children, fib(4) = 3 and fib(3) = 2, to get 5. Every smaller call has already returned, so this sum completes the tree after 15 calls.",
+    "The final addition finishes the call tree: fib(5) returns 5, and the whole tree used 15 calls for only 6 different arguments. Plain recursion recomputes the same subproblems, such as fib(2) and fib(1), instead of reusing results, which is why the call count grows so fast."
+  ]
+}

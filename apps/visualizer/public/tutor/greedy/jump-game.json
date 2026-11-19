@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "topic": "greedy",
+  "algorithm": "jump-game",
+  "fingerprint": "7-ec3389ea",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:56.021Z",
+  "explanations": [
+    "The step sets reach to 0 at square 0, the start, before any square is checked, with jump lengths 2, 3, 1, 1, 0, 4 on screen. Starting at 0 records that only the starting square is reachable so far, which the goal of reaching square 5 builds on.",
+    "At square 0, where the jump length is 2, the farthest reach grows to square 2, so squares 0 through 2 are marked as reachable. Tracking the farthest reachable square tells the algorithm whether the last square, 5, can eventually be reached.",
+    "At square 1, the jump length of 3 reaches square 4, so reach grows from 2 to 4 and squares 0 through 4 are now marked as reachable. Tracking the farthest reach lets the algorithm know every square up to that index can be landed on.",
+    "At square 2, the jump length is 1, so it reaches only square 3, and the farthest reach stays at 4. The algorithm keeps the maximum of all reaches seen so far, so a shorter jump never lowers what is already known to be reachable.",
+    "At square 3, the jump length of 1 reaches only index 4, so reach stays at 4 and the scan moves on with i at 3. The algorithm keeps the maximum of all reaches so far, which guarantees every index up to reach is still reachable.",
+    "At square 4, whose jump length is 0, the farthest reach from there is 4, so reach stays at 4. The algorithm keeps this running maximum so it knows how far any earlier square can carry it, and square 5 is still unreached.",
+    "Index i reaches 5, which is greater than the farthest reachable index, reach = 4, so square 5 is marked \"stuck\" and the answer becomes no. The algorithm returns false here because every square up to 4 has been checked, and none can jump far enough to land on 5."
+  ]
+}

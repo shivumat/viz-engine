@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "topic": "stacks-and-queues",
+  "algorithm": "circular-buffer",
+  "fingerprint": "13-974b6c7e",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.951Z",
+  "explanations": [
+    "The ring is set up with 6 empty slots, and both head and size start at 0, so slot0 is marked as both head and tail. Starting this way means the queue holds nothing yet, and the first value added will go into slot0.",
+    "The value 1 is written into slot 0 of the 6-slot ring, so size becomes 1 while head stays at 0. The slot is computed from head plus size, which places each new value right after the last one and keeps the queue in order.",
+    "The value 2 is written into slot 1, right after the 1 in slot 0, so size becomes 2 while head stays at 0. The write position is head plus size, wrapped around the ring of 6, so new values always join the queue's back in order.",
+    "The value 3 is written into slot 2, which is the tail, so the ring now holds 1, 2, 3 starting from head at slot 0, and size becomes 3. The slot is head plus the old size, wrapped around the ring of 6, so each new value lands directly after the last one.",
+    "The value 4 is written into slot 3, so the ring now holds 1, 2, 3, 4 starting from head at slot 0, with size at 4. The slot is computed from head plus size, which places each new value right after the last one, and the push only proceeds because the ring of 6 isn't full.",
+    "The shift reads the value 1 from slot 0, where head points, while the ring still holds 1, 2, 3, 4 and size is still 4. Reading at head first takes the oldest item, so the queue stays first-in, first-out before head moves on.",
+    "The head pointer advances from slot 0 to slot 1, so the queue now holds 2, 3, 4 and size drops to 3, while no values are copied or moved. Advancing the head is how the dequeue removes the front item in constant time, leaving slot 0 free for reuse.",
+    "The step reads the value 2 from slot 1, where head points, while size stays at 3 and the ring still holds 2, 3, 4. Reading the head first lets shift return the oldest value, 2, before the head advance and size decrement remove it from the queue.",
+    "The head pointer advances from slot 1 to slot 2, so the queue now holds just 3 and 4 and size drops to 2. Moving head forward, rather than erasing or shifting values, removes the front item in constant time while the remaining items stay put.",
+    "The value 5 is written into slot 4, which is the tail, so the ring now holds 3, 4, 5 starting from the head at slot 2 and size is 3. The slot comes from the head plus the current size, wrapped around the ring of 6, so each new value lands directly after the last one.",
+    "The push places 6 into slot 5, the tail position, so the queue now holds 3, 4, 5, 6 starting from head at slot 2, with size 4. The slot comes from head plus size modulo the ring's capacity, so new values always land right after the last stored one without shifting anything.",
+    "The value 7 is written into slot 0, wrapping past the end of the ring after slot 5, so the queue now holds 3, 4, 5, 6, 7 starting from head at slot 2. Wrapping with modulo lets the buffer reuse the free front slot, keeping the push O(1) without shifting any values.",
+    "The value 8 is written into slot 1, wrapping past the end of the ring, which makes size 6 and fills every slot, with head still at slot 2 holding 3. The write goes at head plus size modulo capacity, so the new value lands right behind the last one and the order 3 through 8 is preserved."
+  ]
+}

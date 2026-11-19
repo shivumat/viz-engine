@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "topic": "dynamic-programming",
+  "algorithm": "fibonacci-memo",
+  "fingerprint": "14-6d08e481",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.975Z",
+  "explanations": [
+    "The first call, fib(5), finds nothing stored in the memo, which is still empty, so it recurses into smaller subproblems (calls is 1, hits is 0). Memoisation checks the memo first and only computes unseen values, so each one is worked out once, which keeps the time at O(n).",
+    "The call for fib(4) finds nothing in the memo, which is still empty, so it recurses, making this the second call (calls is 2, hits is 0). Computing fib(4) requires its smaller subproblems first, and only finished results get stored for reuse.",
+    "The call for fib(3) finds no stored result in the empty memo, so it recurses further, making this the third call with no hits yet. Checking the memo first means each value is computed only once, which keeps the total work at O(n).",
+    "The call for fib(2) finds nothing in the empty memo, so it recurses; this is the fourth call, with fib(5), fib(4) and fib(3) still waiting above it and no hits yet. Recursing is needed because a value can only be stored once its subcalls have returned.",
+    "The call for fib(1) hits the base case on line 2 and returns 1 straight away, making this the fifth call with the memo still empty. Base cases stop the recursion without any lookup, so the chain from fib(5) down to fib(2) can start resolving.",
+    "The call fib(0) hits the base case on line 2, since n is 0, and returns 0, making this the sixth call with no memo hits so far. Base cases stop the recursion without further calls, so the values 0 and 1 can feed the pending fib(2) result.",
+    "The step computes fib(2) as 1 + 0 = 1 and saves that result in the memo under key 2. Storing it means any later request for fib(2) can be answered from the memo instead of being recomputed through new calls.",
+    "The call fib(1) hits the base case and returns 1 right away, bringing the count to 7 calls with 0 memo hits so far. Because n is below 2, the answer is known without recursing, which ends this branch and lets fib(3) finish its sum.",
+    "The step stores fib(3) = 2, the sum of fib(2) = 1 and fib(1) = 1, in the memo, so the memo now holds fib(2) = 1 and fib(3) = 2. Saving it means any later request for fib(3) can be answered from the memo instead of recomputing it.",
+    "The call for fib(2) finds its answer already stored in the memo, so it returns 1 immediately, counting as hit 1 on call 8. Reusing the saved value skips a repeat recursion, which is how memoisation keeps the total work linear.",
+    "fib(4) comes out as 3, the sum of fib(3) = 2 and fib(2) = 1, and it is saved in the memo beside the entries for 2 and 3. Storing it means any later request for fib(4) can be answered from the memo instead of being recomputed.",
+    "The call for fib(3) finds its answer, 2, already stored in the memo, so it returns immediately as a hit (hits is now 2, calls 9). This avoids recomputing the whole subtree under fib(3), so each value is calculated only once.",
+    "The step adds fib(5) = 5, the sum of fib(4) = 3 and fib(3) = 2, to the memo, which now holds entries for 2, 3, 4 and 5. Storing it means any later request for fib(5) is answered from the memo instead of being recomputed, which keeps the total work at O(n).",
+    "The final step returns v, so fib(5) comes out as 5 after 9 calls, 2 of which were memo hits, and every call node is marked done. Because each argument is computed once and stored in the memo, the repeated subtrees are skipped and the work stays linear."
+  ]
+}

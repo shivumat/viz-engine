@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "topic": "graphs",
+  "algorithm": "bfs",
+  "fingerprint": "22-ec784d20",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.930Z",
+  "explanations": [
+    "The search begins at node A, which is marked as seen at distance 0 and placed alone in the queue, while visits is still 0. Seeding the queue with A gives the search a starting frontier, and marking A as seen keeps it from being queued again later.",
+    "A is taken from the front of the queue and becomes the current node u, with distance 0, and the visit count is now 1. BFS removes nodes in first-in, first-out order, so nodes closest to the start are always explored before farther ones.",
+    "Node B, a neighbor of A, hasn't been seen before, so it gets distance 1 and is added to the back of the queue. Marking it seen now means B is queued only once, and its distance is one more than A's, which is 0.",
+    "While exploring from A, the search finds that C has not been seen, marks it at distance 1, and adds it to the back of the queue behind B. Marking it when first discovered ensures each node is queued once, and nodes are processed in order of distance from A.",
+    "B is taken from the front of the queue and becomes u, at distance 1, while C stays waiting behind it. Removing nodes in first-in order makes BFS process everything at distance 1 before moving deeper, so neighbors of B are explored in the right order.",
+    "While exploring B's neighbors, the search checks neighbor A across edge A-B and finds it already seen, so it skips A without adding it to the queue. Skipping seen nodes keeps each node queued only once, so the search never loops back through nodes it has already reached.",
+    "Node D, reached from B, has not been seen, so it is marked with distance 2 and added to the back of the queue behind C. Marking it now and queueing it ensures D is discovered once, at its shortest distance, and processed after the nodes closer to A.",
+    "C is removed from the front of the queue and becomes u, with distance 1, leaving D waiting behind it. Taking nodes in the order they joined means every distance-1 node is processed before any distance-2 node, so distances stay correct.",
+    "While processing C, the search looks at its neighbor A across edge A-C and finds A already seen, so it skips A. Marking nodes when first discovered keeps each one from being queued twice, so the search never loops back.",
+    "While exploring from C, the search checks neighbor D along edge C–D and finds it already seen, so it skips it. D was already reached earlier through B and is waiting in the queue, so adding it again would create a duplicate visit.",
+    "While exploring neighbors of C, the search finds E unseen, marks it at distance 2, and adds it to the back of the queue after D. Marking E when it is first discovered keeps it from being queued twice and keeps distances equal to the fewest edges from the start.",
+    "The algorithm removes D, which sits at distance 2, from the front of the queue and makes it the current node u, leaving E waiting behind it. Taking nodes in first-in, first-out order means all nodes at distance 2 are handled before anything farther away.",
+    "While expanding D, the search checks its neighbor B, finds it already in the seen set, and skips it. Marking nodes as seen when first discovered means each node enters the queue only once, so B is not queued again.",
+    "While exploring from D, the algorithm checks its neighbor C across edge C-D and finds C already seen, so it skips it. This seen check keeps each node from being queued twice, so every node gets visited exactly once at its shortest distance.",
+    "Exploring from D, the search finds neighbor F unseen, marks it at distance 3, and adds it to the back of the queue behind E. Because the queue is first-in, first-out, F is handled only after the nearer nodes, so its distance of 3 (one more than D's 2) is the shortest.",
+    "The search removes E, which has distance 2, from the front of the queue, leaving only F waiting behind it. Taking nodes in first-in, first-out order means every node at distance 2 is handled before any at distance 3, so distances stay shortest.",
+    "While exploring neighbors of E, the search finds C, which is already marked seen, so it skips C and adds nothing to the queue. Checking the seen set first keeps each node queued only once, so C's recorded distance of 1 stays unchanged.",
+    "While exploring neighbors of E, the search checks F across the E–F edge and finds it already seen, so it skips it. F is already in the queue from an earlier visit, so adding it again would only duplicate work and break the one-visit-per-node guarantee.",
+    "The algorithm dequeues F, now held in u, and distance becomes 3, matching F's label F·3. Taking nodes from the front of the queue processes them in the order they were discovered, so each node is handled at its shortest distance from A.",
+    "Looking at neighbor D of the current node F, the search finds D already seen, so it skips D without adding it to the queue. Checking the seen set first means each node is queued only once, which keeps the search at O(V + E) and its distances (D at 2) correct.",
+    "While processing node F, the search checks its neighbor E, finds it already marked seen, and skips it without adding it to the queue. Skipping seen nodes ensures each node is queued only once, so E is not revisited through the E–F edge.",
+    "The search finishes with all six nodes visited, giving distances from A of A 0, B 1, C 1, D 2, E 2 and F 3. Because BFS expands nodes in order of distance, each node's first discovery gives its shortest path length from A."
+  ]
+}

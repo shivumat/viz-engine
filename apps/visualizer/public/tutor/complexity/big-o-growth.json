@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "topic": "complexity",
+  "algorithm": "big-o-growth",
+  "fingerprint": "20-eb41a65b",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.987Z",
+  "explanations": [
+    "At n = 1, the chart shows O(1), O(n) and O(n²) each at 1, O(log n) and O(n log n) at 0, and O(2ⁿ) at 2, with line 1 reading a[0] as the constant-time case. Starting here shows that with a single item every growth rate costs about one step, so differences only appear as n grows.",
+    "At n = 2, the chart shows 1 step for O(1) and O(log n), 2 for O(n) and O(n log n), and 4 for both O(n²) and O(2ⁿ), with the exponential series highlighted. The growth curves are still bunched together here, so this step shows that small inputs hide the differences that appear as n grows.",
+    "At n = 3, the exponential series reads 8 steps, up from 4 at n = 2, while n² reads 9 and n log n reads 4.8. Line 6 shows subsets(a) must visit every subset, so its count doubles with each added element and will eventually outgrow the polynomial curves.",
+    "At n = 4, the exponential series reaches 16, rising from 8 at n = 3 and now equal to n² = 16. This line shows that checking every subset costs O(2ⁿ), a count that doubles with each added element and will soon outgrow n².",
+    "At n = 5, the exponential curve 2ⁿ reaches 32 and moves above n², which is 25, after the two were tied at 16 when n = 4. Exponential growth doubles with each added element, so it eventually outpaces any polynomial like n², which is why subsets(a) is the costly case.",
+    "At n = 6, the exponential curve reaches 64, well above n² at 36, n log n at 15.5, n at 6, log n at 2.6 and the constant 1. Line 6 shows subsets(a) is O(2ⁿ) because it visits every subset, so its cost doubles with each added element.",
+    "At n = 7, the exponential series reaches 128 steps, double its value of 64 at n = 6, while n² only rises from 36 to 49. Subset enumeration is O(2ⁿ) because every subset is visited, so each added element doubles the work.",
+    "At n = 8, the exponential series reaches 256 steps, double the 128 it had at n = 7, while n² is 64 and n log n is 24. Line 6 shows O(2ⁿ) because it enumerates every subset, so each added element doubles the work and this curve outgrows all the others.",
+    "At n = 9, the 2ⁿ curve climbs to 512 steps and leaves the chart, while n² is only 81 and n log n is 28.5. Exponential growth doubles the work with every added item (256 at n = 8 became 512), so subsets(a) quickly becomes impractical.",
+    "At n = 10, the quadratic curve reaches 100 steps, well above n log n at 33.2, n at 10 and log n at 3.3. Nested loops over every pair of items cost n², so each added item makes the work grow much faster than the input.",
+    "At n = 11, the quadratic curve O(n²) is highlighted at 121 steps, up from 100 at n = 10, while n log n sits at 38.1 and n at 11. Nested loops over every pair of items cost n times n, so this curve climbs much faster than the others.",
+    "At n = 12, the highlighted quadratic series reaches 144 steps, up from 121 at n = 11, well above n log n at 43 and n at 12. The nested loop on line 5 touches every pair of items, so its cost grows with n², which quadruples when n doubles.",
+    "At n = 13, the quadratic series is highlighted at 169 steps, far above n log n at 48.1, n at 13, and log n at 3.7. Looping over every pair of elements costs n², so this count grows much faster than the other curves as n increases.",
+    "At n = 14, the quadratic series is highlighted at 196 steps, far above n log n at 53.3, n at 14 and log n at 3.8. Comparing every pair of items costs n² steps, which is why it climbs so much faster than the slower-growing curves.",
+    "At n = 15, the quadratic curve O(n²) is highlighted at 225, well above n log n at 58.6, n at 15 and log n at 3.9. This is the nested loop on line 5, which visits every pair, so its work grows as n times n and outpaces the slower-growing curves.",
+    "At n = 16, the chart shows the quadratic curve at 256 steps, well above n log n at 64, n at 16 and log n at 4. Looping over every pair of items costs n times n, so this cost grows much faster than the others as n increases.",
+    "At n = 17 the quadratic series is highlighted at 289, well above n log n at 69.5, n at 17, and log n at 4.1. Line 5 compares every pair of items, so its work grows as n², which is why it climbs so much faster than the slower-growing curves.",
+    "At n = 18, the quadratic curve reaches 324 steps, up from 289 at n = 17, while n log n sits at 75.1 and n at 18. The nested loop on line 5 visits every pair, so its cost grows as n², far faster than log n, which is only 4.2.",
+    "At n = 19, the quadratic curve reaches 361 steps, compared with 80.7 for n log n and 19 for n, while log n stays near 4.2. The nested loop over every pair makes n² the highlighted series, showing how fast pairwise work outgrows the slower-growing terms.",
+    "At n = 20, the quadratic series is highlighted at 400 steps, far above n log n at 86.4, n at 20, and log n at 4.3, while 2ⁿ has reached 1048576. Nested loops over every pair cost n² work, so this curve climbs much faster than the others as n grows."
+  ]
+}

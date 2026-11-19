@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "topic": "stacks-and-queues",
+  "algorithm": "queue",
+  "fingerprint": "10-84e874ce",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:56.017Z",
+  "explanations": [
+    "The queue begins empty, with size set to 0 and no items on screen yet. Starting from an empty array gives later operations a clean baseline, so every enqueue and dequeue can be tracked from a known size of zero.",
+    "The value 4 is added at the rear of the previously empty queue, so the queue now holds just 4 and its size becomes 1. New items always join at the rear, which keeps arrival order so the earliest item added will be the first one removed.",
+    "The value 9 is added at the rear of the queue, behind 4, so the queue now reads 4, 9 and size becomes 2. New items always join at the rear, so 4 stays at the front and will be served first, preserving first-in, first-out order.",
+    "The value 2 is added at the rear of the queue, which now holds 4, 9, 2 from front to back, so size becomes 3. New items always join at the rear, which keeps 4 at the front and preserves first-in, first-out order.",
+    "Dequeue removes the front value, 4, from the queue currently showing 4, 9, 2, leaving 9 next in line. A queue serves items first-in, first-out, so the oldest element, the one at the front, must leave before 9 and 2.",
+    "The front value 4 is removed from the queue, so 9 becomes the new front, 2 stays at the rear, and size drops to 2. A queue serves items first-in, first-out, so removal always takes the oldest value at the front.",
+    "The value 6 is added at the rear of the queue, which now holds 9, 2, 6 from front to back, so size becomes 3. Enqueue always places new items at the back, keeping 9 at the front so earlier arrivals leave first.",
+    "Peek reads the front value 9 of the queue (9, 2, 6) into peeked, leaving all three items in place with size still 3. It lets the program inspect the next element to be dequeued without changing the queue's order or contents.",
+    "The dequeue takes the front value, 9, out of the queue, which still shows 9, 2, 6 with size 3 at this moment. It does this because a queue serves its oldest element first, so the front is always the one removed.",
+    "The value 9 is removed from the front of the queue, so the remaining values 2 and 6 move up, leaving size at 2. This follows the first-in, first-out rule: the oldest waiting value always leaves first, and 2 is now the front."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "topic": "linked-lists",
+  "algorithm": "linked-list-cycle",
+  "fingerprint": "6-f9209f52",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.978Z",
+  "explanations": [
+    "Both slow and fast are set to the head node n0, which holds the value 3, and the moves counter is at 0. Starting them together gives the two pointers a common reference point, so later steps can compare their positions to detect whether the list loops back.",
+    "Slow advances one node to the value 1 while fast jumps two nodes to the value 4, so the pointers are now at different positions. Moving them at different speeds lets fast eventually lap slow if the list loops back, which is how a cycle gets detected.",
+    "Slow advances one node to the value 4 while fast jumps two nodes to the value 5, so the pointers now sit at different places in the list. Moving at different speeds means that if the tail loops back to 4, fast will eventually catch slow inside the cycle.",
+    "Slow advances one node to the second 1 (n3) while fast jumps two nodes to the final 2 (n6), after moves reached 9. Fast moves twice as quickly, so inside the loop back to 4 it can eventually catch slow, and that meeting would prove a cycle exists.",
+    "Slow advances one node to the value 5 while fast jumps two nodes to the value 1, so they sit on different nodes (n4 and n3). Because fast gains one node per round, it must eventually land on slow inside the loop, which would prove a cycle exists.",
+    "Slow and fast both land on the value 9 at node n5, so the check on line 5 finds them equal and returns true. Because the fast pointer gains one node on the slow one each round, meeting at the same node proves the list loops back on itself."
+  ]
+}

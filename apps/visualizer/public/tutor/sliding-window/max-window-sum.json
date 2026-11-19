@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "topic": "sliding-window",
+  "algorithm": "max-window-sum",
+  "fingerprint": "7-631e5b1d",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.977Z",
+  "explanations": [
+    "The first window of size 3, covering indices 0 to 2 with values 2, 1, and 5, is added up to give sum 8, which also becomes best. This gives a starting total and a baseline maximum that later windows can be compared against.",
+    "The window slides right to indexes 1 through 3, adding the new value 1 at r and dropping the old value 2, so sum falls from 8 to 7 while best stays 8. Updating the sum this way reuses the previous window's total instead of re-adding all k = 3 elements.",
+    "The window slides right to cover indices 2 through 4, adding 3 and dropping 1, so the sum becomes 9 and best is updated from 8 to 9. Keeping best as the running maximum means it always holds the largest sum among all size-3 windows seen so far.",
+    "The window slides right to indices 3 through 5, adding the new element 2 and dropping 5, so sum falls from 9 to 6 while best stays 9. Updating the sum from only the entering and leaving elements avoids re-adding all k values, keeping each slide constant-time.",
+    "The window slides right to cover indices 4 through 6, adding 6 and dropping 1, so the sum becomes 11 and best is updated to 11. Comparing each new sum against best ensures best always holds the largest sum among the size-3 windows seen so far.",
+    "The window slides right to indices 5 through 7, adding the new value 1 at index 7 and dropping 3, so sum falls from 11 to 9. Updating the sum with one add and one subtract keeps each step constant-time, and best stays 11 because 9 is smaller.",
+    "The function returns best, 11, which is the sum of the window 3, 2, 6 at indices 4 to 6, now marked done. Because every window of size k = 3 has been checked and none beat 11, this is guaranteed to be the maximum."
+  ]
+}

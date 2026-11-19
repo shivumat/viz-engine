@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "topic": "trees",
+  "algorithm": "pre-order-traversal",
+  "fingerprint": "16-ac270ac9",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.954Z",
+  "explanations": [
+    "The traversal begins on the tree built from 50, 30, 70, 20, 40, 60, 80, with visited at 0 and no node visited yet. Pre-order will visit every one of the 7 nodes, so this setup fixes the starting point before any node is processed.",
+    "The traversal arrives at the root node 50 at depth 0, and no nodes have been visited yet (visits is 0). Pre-order starts at the root and handles each node before its subtrees, so 50 will be processed before 30 and 70.",
+    "The algorithm visits node 50, adding it to the output as the first visited value, so the visited count becomes 1. Pre-order handles a node before descending into either subtree, so the root 50 is recorded first.",
+    "The traversal arrives at node 30, one level below the root, after 50 was visited, so the visit count is still 1. Pre-order handles each node before its subtrees, so 30 is entered now and will be visited next, before anything beneath it.",
+    "The traversal visits node 30, adding it to the output right after 50, so two nodes (50, 30) are now visited. Pre-order records each node as soon as it is reached, before exploring its children, so 30 comes ahead of its subtrees.",
+    "The traversal arrives at node 20 at depth 2, after 50 and 30 have already been visited, so the visit count is still 2. Pre-order records a node when it is reached, so the recursive call on 30's left child moves down to 20 before anything else.",
+    "The traversal visits node 20, adding it to the output after 50 and 30, so the visited count becomes 3. Pre-order handles a node as soon as it is reached, before moving into its subtrees, so 20 is recorded right on arrival.",
+    "The traversal arrives at node 40 at depth 2, after already visiting 50, 30 and 20, so the visit count is still 3. Pre-order visits a node only after the call enters it, so 40, the right child of 30, is reached now and will be recorded next.",
+    "Node 40 is visited and added to the output, making it the fourth visited node after 50, 30 and 20. Pre-order handles a node as soon as it is reached, before its children, so 40's visit comes right after its arrival.",
+    "The traversal arrives at node 70 at depth 1, after the left subtree (50, 30, 20, 40) has been fully visited, bringing the visit count to 4. Pre-order finishes the left side before moving to the right child of the root, and 70 is that child.",
+    "Node 70 is visited and added to the output after 50, 30, 20 and 40, making the fifth visit. Pre-order handles a node as soon as it is reached, before descending into its subtrees, so the whole left side of 50 is finished first.",
+    "The traversal arrives at node 60 at depth 2, with five nodes already visited (50, 30, 20, 40, 70), and 60 is now the active node. Pre-order calls the function on each child, and 60 is 70's left child, so it must be reached before it can be visited.",
+    "The traversal visits node 60 and adds it to the output, making it the sixth visited value after 50, 30, 20, 40 and 70. Pre-order records each node as soon as it is reached, before moving into its children, so 60 is recorded now.",
+    "The traversal arrives at node 80 at depth 2, after visiting 60, with six nodes already in the output: 50, 30, 20, 40, 70, 60. Pre-order records each node on arrival, so 80 is the last unvisited node and gets visited next.",
+    "The traversal visits node 80 and adds it to the visited list, making it the seventh visit and completing the order 50, 30, 20, 40, 70, 60, 80. Pre-order handles a node as soon as it is reached, before its children, so every node is recorded exactly once.",
+    "The traversal finishes with all 7 nodes marked done, and the visit order reads 50, 30, 20, 40, 70, 60, 80. Pre-order visits each node before its subtrees, so every node is counted exactly once, giving visits = 7."
+  ]
+}

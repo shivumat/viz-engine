@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "topic": "trees",
+  "algorithm": "bst-delete",
+  "fingerprint": "6-357998df",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.957Z",
+  "explanations": [
+    "The step sets key to 70, the value to delete from the 8-node tree whose in-order sequence is 20, 30, 40, 50, 60, 65, 70, 80, and no comparisons have been made yet. Fixing the target first lets the search compare it against nodes starting at the root, which keeps the work proportional to the tree's height.",
+    "The search for key 70 compares it with the node 50 and finds 70 is greater, so it moves into the right subtree. Because a binary search tree keeps larger values on the right, 70 can only be there, which avoids checking the left side.",
+    "The search reaches node 70, which has two children, so the algorithm looks for its successor, the smallest value in its right subtree. Replacing 70 with that successor keeps the in-order sequence sorted without breaking the tree's shape.",
+    "The value 80 from the successor node is copied into the node that held 70, the one marked for deletion. Because 80 is the smallest value in 70's right subtree, putting it there keeps every left value smaller and every right value larger.",
+    "This step removes the original 80 node from the right subtree, since 80 has already been copied into the place where 70 was, leaving two 80s in the tree. Deleting the duplicate restores unique values and keeps the in-order sequence sorted, and because the successor has at most a right child, the removal is simple.",
+    "The deletion of 70 is finished, and the seven remaining nodes (20, 30, 40, 50, 60, 65, 80) are all marked done and read in sorted order. Returning the node hands back a valid tree, since removing 70 never broke the ordering rule that keeps the search correct."
+  ]
+}

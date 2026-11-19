@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "topic": "dynamic-programming",
+  "algorithm": "coin-change",
+  "fingerprint": "15-0192fdbb",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:56.019Z",
+  "explanations": [
+    "The step sets dp[0] to 0, so amount 0 needs zero coins, while amounts 1 through 6 stay at ∞ for now. This gives every later amount a known starting point, since each answer will be built from smaller amounts using coins 1, 3 and 4.",
+    "Using a 1 coin on top of amount 0, which needs 0 coins, gives amount 1 with 1 coin, so d1 drops from ∞ to 1. The algorithm keeps dp[a] as the fewest coins for a, and this beats the starting ∞.",
+    "Adding a 1 coin to amount 1, which needs 1 coin, gives amount 2 with 2 coins, so d2 changes from ∞ to 2. The algorithm builds each amount's fewest-coin count from smaller amounts, keeping a result only when it beats the current best.",
+    "The 1 coin is added on top of amount 2, which needs 2 coins, so amount 3 gets 3 coins in place of ∞. The table stores the fewest coins for each amount, and extending the best answer for amount a − 1 by one coin is how that value gets built up.",
+    "Adding a 3 coin to amount 0, which needs 0 coins, reaches amount 3 with 1 coin, beating the previous 3 coins, so the entry for amount 3 drops to 1. The algorithm keeps the smallest coin count for each amount, so it updates whenever a coin gives a better total.",
+    "The 1 coin is added on top of amount 3, which needs 1 coin, so amount 4 can be made with 2 coins and its entry is set to 2. This keeps each entry equal to the fewest coins found so far for that amount, built from the already-solved smaller amount 3.",
+    "The 3 coin is tried on amount 4: the entry for amount 1 holds 1, so using the coin would give 2 coins, which merely ties the current 2 for amount 4. The update happens only when a coin strictly beats the stored value, so the existing best of 2 stays.",
+    "The 4 coin applied to amount 4 builds on amount 0, which needs 0 coins, so amount 4 drops from 2 coins to 1. This keeps each amount's entry equal to the fewest coins found so far, and a single coin that exactly matches the amount is the best possible.",
+    "The 1 coin is added to amount 4, which needs 1 coin, so amount 5 can be made with 2 coins and its entry becomes 2. This keeps each amount's entry at the fewest coins found so far, by trying every coin as the last one added.",
+    "Trying the 3 coin for amount 5, the step looks back at amount 2, which needs 2 coins, so using the 3 coin would give 3, no better than the 2 already stored for amount 5. The entry for 5 stays at 2, because each amount keeps only the smallest coin count found among all coins tried.",
+    "The 4 coin is tried on amount 5, which looks back at amount 1 (needing 1 coin) and would give 2 coins, no better than the 2 already stored for amount 5. So dp[5] stays 2, because the algorithm only overwrites an amount's count when a coin gives a strictly smaller total.",
+    "Using the 1 coin on top of amount 5, which needs 2 coins, gives 3 coins for amount 6, and that value is stored in d6. This works because the best answer for 6 is the smallest coin count found over every coin that could be added to a smaller amount.",
+    "Using a 3 coin on top of amount 3, which needs 1 coin, makes amount 6 with 2 coins, beating the earlier 3 coins, so the entry for 6 is updated to 2. The algorithm keeps the smallest coin count found for each amount, so any cheaper combination replaces the old value.",
+    "The 4 coin is tried for amount 6: subtracting it leaves amount 2, which needs 2 coins, so this route would use 3, worse than the 2 already stored for amount 6. The table keeps 2, since each amount must hold the fewest coins found across every coin tried.",
+    "The answer is read from the table at amount 6, which holds 2, and tracing the last coin back through cells 6, 3 and 0 shows it is two 3 coins. Returning dp[amount] is safe because the value is not Infinity, so the target can be made, and the table guarantees 2 is the fewest."
+  ]
+}

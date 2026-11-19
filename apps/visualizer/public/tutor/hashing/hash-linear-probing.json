@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "topic": "hashing",
+  "algorithm": "hash-linear-probing",
+  "fingerprint": "17-08b8ca38",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:56.009Z",
+  "explanations": [
+    "The table is created with m = 10 slots, numbered 0 through 9, and all of them are empty, with 0 probes so far. Each key will start at slot key mod 10, so every key has a defined home slot to check first.",
+    "The key 15 is reduced modulo 10 to get 5, so slot 5, currently empty, is highlighted as the first slot to try. Taking the key mod the table size gives every key a home slot within the 10 slots, and probing only continues if that slot is taken.",
+    "Key 15 is written into slot 5, which was empty, so it lands on the first probe and the table now holds one key. Because 15 mod 10 gave slot 5 and nothing occupied it, no probing past it is needed, which keeps lookups fast.",
+    "The key 11 is reduced modulo 10 to get slot 1, which the animation marks as the first slot to try, and it is currently empty. Hashing the key this way picks its home slot directly, so lookup and insertion can usually finish in about one probe.",
+    "The algorithm finds slot 1 empty and stores key 11 there, which is the second probe so far. Since 11 mod 10 is 1 and that slot is free, the key sits at its home position and a later lookup for 11 can find it by probing from there.",
+    "The algorithm takes the new key 27, computes 27 mod 10 = 7, and marks slot 7 as the first slot to try; slot 7 is currently empty. The modulo gives each key a home slot in the 10-slot table, and linear probing only moves on if that slot is taken.",
+    "Key 27 is written into slot 7, which was empty, so it now appears there beside 11 in slot 1 and 15 in slot 5. Because 27 mod 10 gives 7 and that slot was free, no further probing is needed and the key sits where its hash points.",
+    "Key 8 is hashed with 8 mod 10, giving slot 8, which is highlighted as the slot to try and currently shows empty. The home slot is computed from the key and table size first, so the key can be placed there if it is free.",
+    "Key 8 is written into slot 8, which was empty, so the table now holds 8 there alongside 11, 15 and 27. Since 8 mod 10 points to slot 8 and no occupied slot blocks it, the key lands at its home position, where lookups starting at that slot will find it.",
+    "The step takes the new key 12, computes 12 mod 10 = 2, and marks slot 2, which is currently empty, as the one to try. The hash gives each key a home slot, so 12 starts at slot 2 and probing only moves on if that slot is taken.",
+    "The key 12 is written into slot 2, which was empty, and it now appears as the new entry between 11 in slot 1 and the empty slot 3. Its hash, 12 mod 10 = 2, pointed here, and an empty slot ends the probing so the key can be found later.",
+    "The key 22 is hashed with 22 mod 10 to get slot 2, which is the first slot to try, and slot 2 already holds 12. Starting at the home slot is the rule for linear probing, and the occupied slot means the search must probe onward.",
+    "Key 22 hashed to slot 2, but slot 2 already holds 12, which isn't 22, so this counts as a collision and the probe moves on to slot 3. Linear probing steps forward one slot at a time until it finds an empty slot or the key itself, so 22 still gets a place.",
+    "Key 22 is stored in slot 3, which is empty, after the collision at slot 2, where 12 already sits. Linear probing steps forward to the next free slot, so 22 stays findable by following the same probe sequence.",
+    "The algorithm starts inserting key 4 by computing 4 mod 10 = 4 and trying slot 4, which is currently empty. Hashing the key gives its home slot, the first place it may be stored, and probing moves on only if that slot is taken.",
+    "Key 4 is written into slot 4, which was free, and it now shows as the new entry between 22 and 15. Slot 4 is the key's home position (4 mod 10), so the insert ends here, after 8 probes, with no further probing needed.",
+    "The insertions are finished: 7 of the 10 slots are filled, a load factor of 0.70, and it took 8 probes in total. Staying at about this level matters because linear probing keeps its O(1) average time only while the table is under roughly 70% full."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "topic": "linked-lists",
+  "algorithm": "linked-list-insert",
+  "fingerprint": "5-5a8947b0",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:56.014Z",
+  "explanations": [
+    "A new node holding the value 10 is created beside the sorted list 3 → 8 → 12 → 20, and it is not linked in yet. Building the node first means it is ready to be placed in order once its position is found, and no comparisons have been made so far.",
+    "The value 3 at cur is compared with the new value 10, and since 3 < 10 the pointer keeps walking forward (this is comparison 1). The list is sorted, so the new node belongs after every smaller value, and the walk continues until the next node is not less than 10.",
+    "The pointer cur moves forward to the node holding 8, since 8 is less than the new value 10, bringing the comparison count to 2. The list is sorted, so the walk continues until the next node is not smaller than 10, which marks where 10 belongs.",
+    "The new node 10 is linked in between 8 and 12 by pointing its next at 12 and then pointing 8's next at it. The walk stopped because 8 is less than 10 and 12 is not, so this spot keeps the list sorted.",
+    "The function returns the head, and the list now reads 3 → 8 → 10 → 12 → 20, with the new node 10 sitting between 8 and 12 after 3 comparisons. Because 10 was linked in after 8 and before 12, the list stays in sorted order."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "topic": "graphs",
+  "algorithm": "topological-sort",
+  "fingerprint": "17-bc893a29",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.919Z",
+  "explanations": [
+    "The step counts the incoming edges of every node, and nodes 101 and 150 show zero, so they are marked ready. Kahn's algorithm can only output a node once nothing still points to it, so these two zero-count nodes are safe starting points.",
+    "The algorithm removes node 101 from the ready list and places it first in the order, leaving only 150 waiting in ready. It can go first because no edges point into 101, so nothing must come before it.",
+    "The edge 101→201 is removed, which drops 201's incoming count to 0, so 201 joins the ready list next to 150. A node can only be placed in the order once nothing unprocessed points into it, so a count of 0 makes 201 safe to take.",
+    "The algorithm removes the edge 101→202, dropping 202's count of incoming edges to 1, so 202 is not added to ready, which still holds 150 and 201. A node may only be ordered once all its prerequisites are placed, and 202 still waits on 150.",
+    "The algorithm takes node 150 off the ready queue, since nothing points into it anymore, and appends it as number 2 in the order after 101, leaving 201 in ready. Kahn's method only outputs a node once all its prerequisites are placed, so every edge ends up pointing forward in the final order.",
+    "Removing the edge 150→202 drops node 202's incoming count to 0, so 202 joins the ready list alongside 201. A node can only enter the order once nothing unprocessed points into it, and 202 now meets that condition.",
+    "Node 201 is taken from the ready queue and placed third in the order, after 101 and 150, leaving only 202 waiting. Kahn's method only emits a node once nothing points into it, so every prerequisite is already ahead of it.",
+    "The edge 201→301 is removed, so node 301's incoming count drops to 1, and it stays out of the ready list because that is not 0. Kahn's algorithm only releases a node once every prerequisite is placed, and 301 still waits on 202.",
+    "The algorithm takes 202 from the ready list, which is now empty, and appends it as number 4 in the order, since no remaining edge points into it. Kahn's method only emits a node once all its prerequisites are placed, so the order never puts a node before something it depends on.",
+    "The edge 202→301 is removed, which drops 301's incoming count to 0, so 301 is added to the ready queue. A node can only be placed in the order once nothing unprocessed points into it, so 301 is now safe to take next.",
+    "Removing the edge 202→310 drops 310's incoming count to 0, so 310 joins the ready list next to 301. A node can only be output once all its prerequisites are placed, so reaching 0 incoming edges shows 310 is now safe to schedule.",
+    "Node 301 is taken off the front of the ready queue and appended to the order as number 5, leaving only 310 waiting in ready. Kahn's algorithm only outputs a node once nothing points into it, so every prerequisite of 301 already sits earlier in the order.",
+    "The edge 301→401 is removed, so node 401 drops to 1 incoming edge, the one from 310, which is still waiting in ready. Kahn's algorithm does this because 401 can only be added to the order once all its prerequisites are placed, meaning its count must reach 0.",
+    "The algorithm takes 310 from the ready queue, which is now empty, and appends it to the order as number 6. Kahn's method only outputs a node once nothing left points into it, so every prerequisite of 310 already appears earlier in the order.",
+    "The edge 310→401 is removed, which drops 401's incoming count to 0 and adds 401 to the ready list. Node 401 can now be placed in the order, because every node that had to come before it, including 310, has already been placed.",
+    "Node 401 is taken off the ready list and placed seventh in the order, leaving the ready list empty. It goes here because nothing points into it anymore, so every node that must come before it is already in the order.",
+    "The algorithm returns the finished order 101, 150, 201, 202, 301, 310, 401, since all seven nodes in the graph appear in it. Because the order holds every node, no cycle blocked any course, so every edge points from an earlier node to a later one."
+  ]
+}

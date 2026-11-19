@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "topic": "trees",
+  "algorithm": "level-order-traversal",
+  "fingerprint": "15-04eac3b3",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.927Z",
+  "explanations": [
+    "The traversal begins on a tree of 7 nodes built from 50, 30, 70, 20, 40, 60 and 80, with visited at 0 and nothing yet visited. It sets up the goal of visiting every node level by level, which will take O(n) time overall.",
+    "The traversal visits the node 50, the first one in the tree, and adds it to the visited output, so the visited count becomes 1. Level-order starts at the top level, so the node with the smallest depth is handled before any of its children.",
+    "While visiting 50, the algorithm adds its children 30 and 70 to the queue, with 30 next in line. Queuing them in left-to-right order means they will be visited after 50 and before any deeper nodes, which keeps the traversal level by level.",
+    "The traversal visits node 30, which was first in the queue, and adds it to the visited output right after 50, making two visits so far. Level-order handles nodes in the order they were queued, so 30 comes before 70 and each level is finished left to right.",
+    "While visiting 30, its children 20 and 40 are added to the queue, so the line is now 70, 20, 40, with 70 marked next. Queuing children behind the nodes already waiting makes the tree get visited level by level, left to right.",
+    "The traversal visits node 70, the third node processed, and adds it to the output after 50 and 30. Level-order takes nodes in queue order, so 70 follows 30 because both are children of 50, and 20 and 40 wait next.",
+    "While visiting 70, the step adds its child 80 to the queue, which now reads 20, 40, 60, 80. Queuing children behind the nodes already waiting makes the tree get visited level by level, so 20 is next.",
+    "The traversal visits node 20, making it the fourth node recorded after 50, 30 and 70. Level-order takes nodes in queue order, so 20 comes next, ahead of 40, 60 and 80 still waiting.",
+    "While visiting 20, the traversal adds its children to the queue, which now holds 40, 60, 80, with 40 next in line. Queuing children behind the nodes already waiting keeps the visiting order level by level, so 20's children are only reached after the earlier ones.",
+    "The traversal visits node 40, adding it to the output as the fifth visited value after 50, 30, 70 and 20. Level-order takes nodes from the queue in the order they were added, so 40 comes before 60 and 80, which are still waiting.",
+    "After visiting 40, its children 60 and 80 are added to the queue, so they are now next in line. Queuing them keeps the traversal level by level, since nodes at the next depth wait until everything already queued has been visited.",
+    "The traversal visits node 60, adding it to the output as the sixth visited value after 50, 30, 70, 20 and 40. Level-order visits nodes in the order they were queued, so 60 comes before 80, which is still waiting.",
+    "While visiting 60, the traversal queues its child, so the queue now holds only 80, which is next in line. Queuing children as each node is visited keeps nodes in level order, so 80 is handled after all nodes already ahead of it.",
+    "The traversal visits node 80, the last one in the queue, so the visited count reaches 7 and 80 joins the output after 50, 30, 70, 20, 40 and 60. Level-order takes nodes in queue order, which guarantees each level is finished left to right before the next begins.",
+    "The traversal finishes: all 7 nodes are marked done, and the visit order is 50, 30, 70, 20, 40, 60, 80. Because the queue hands out nodes in the order they were added, each level is fully visited before the next one, working top to bottom and left to right."
+  ]
+}

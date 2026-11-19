@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "topic": "two-pointers",
+  "algorithm": "two-sum-sorted",
+  "fingerprint": "15-d4f6cb10",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.971Z",
+  "explanations": [
+    "The pointers l and r are placed at index 0 and index 7, on the values 1 and 17, at the two ends of the array while the search for a pair summing to target 19 begins. Starting at both extremes covers the whole range, and because the values are sorted, each later comparison can discard one end.",
+    "The algorithm adds the values at the two pointers, 1 at l (index 0) and 17 at r (index 7), and gets sum 18. This shows how close the pair is to target 19, so the next move can shift a pointer toward it.",
+    "Since the sum 18 is less than the target 19, the left pointer l moves right to index 1, leaving r at index 7. The array is sorted, so only a larger left value can raise the sum, and r's value 17 is already the largest left in range.",
+    "The algorithm adds the values at l (index 1, value 3) and r (index 7, value 17) and gets sum 20, which is above the target of 19. This comparison shows whether the pair is too small, too large, or correct, so the algorithm knows which pointer to move next.",
+    "Since the sum 20 of 3 and 17 exceeds the target 19, the right pointer r moves left from index 6. Because the array is sorted, only a smaller right value can reduce the sum, so the pairing with l at index 1 must change on the right.",
+    "The algorithm adds the values at l (index 1, value 3) and r (index 6, value 14) and gets sum 17, which is below the target of 19. Computing this sum lets the next comparison decide which pointer to move, since the array is sorted and the active range is indexes 1 to 6.",
+    "The sum 17 is less than the target 19, so l moves right to index 2, leaving the active range from index 2 to 6. Because the array is sorted, only a larger left value can raise the sum, so keeping l where it was could never reach 19.",
+    "The algorithm adds the values at l (index 2, value 4) and r (index 6, value 14), giving sum 18 against the target of 19. It computes this sum so the next step can compare it with the target and decide which pointer to move within the active range.",
+    "The sum 18 is below the target 19, so the left pointer l moves right from index 3. Since the array is sorted, only a larger left value can raise the sum, while moving r would only shrink it further.",
+    "The step adds the values at l (index 3, value 6) and r (index 6, value 14), giving sum 20, which is above the target of 19. Computing this sum lets the algorithm compare it to the target and decide which pointer to move within the active range.",
+    "The sum 6 + 14 = 20 exceeds the target 19, so r moves left from index 5. Because the array is sorted, keeping l at 3 and pairing it with anything further right only gives sums at least as large, so only a smaller right value can help.",
+    "The step adds the values at l (index 3, value 6) and r (index 5, value 11) to get sum 17, which is below target 19. This new sum tells the algorithm whether to move a pointer, keeping the search within the active range of indices 3 to 5.",
+    "The sum 17 is below the target 19, so l moves right to index 4 while r stays at index 5. Since the array is sorted, only a larger left value can raise the sum, so advancing l is the only move that can reach 19.",
+    "The step adds the values at l (index 4, value 8) and r (index 5, value 11), giving sum 19, which equals target 19. Computing this sum is how the algorithm checks whether the current pair is the answer, and here it matches.",
+    "The pointers at indices 4 and 5 hold 8 and 11, whose sum of 19 equals the target, so the pair is returned and both cells are marked done. Because the array is sorted, the pointers closed in from both ends until the sum matched exactly, ending the search."
+  ]
+}

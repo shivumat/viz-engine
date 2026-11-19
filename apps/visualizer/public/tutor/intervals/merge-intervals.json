@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "topic": "intervals",
+  "algorithm": "merge-intervals",
+  "fingerprint": "9-08a58ae4",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.939Z",
+  "explanations": [
+    "This first step sets up the problem: six unsorted intervals (8–10, 1–3, 2–6, 15–16, 9–12, 5–7) are shown, with merged at 0 and no checks made yet. The goal is to combine every overlapping pair, so the algorithm starts with an empty merged result to build on.",
+    "The six intervals 8–10, 1–3, 2–6, 15–16, 9–12 and 5–7 are sorted by their start times, while merged stays empty at 0. Sorting puts any interval that overlaps the current block right after it, so each later check only has to compare neighbors.",
+    "The interval 1–3 is placed into the merged list as its first block, so merged now holds one interval, 1–3. The algorithm does this because the sorted order means any interval overlapping this block must come right after it.",
+    "Interval 2–6 starts at 2, which falls inside the current block 1–3, so the block's end stretches from 3 to 6 and the merged block becomes 1–6. Because the intervals are processed in start order, an interval that starts within the last block must overlap it, so extending that block is correct.",
+    "Interval 5–7 starts at 5, which falls inside the current block 1–6, so the block's end stretches to 7 and the merged interval becomes 1–7. Because the intervals are processed in start order, an overlap with the last merged block can be absorbed by extending that block instead of adding a new one.",
+    "Interval 8–10 starts after the current block 1–7 ends, so it is pushed as a new block and merged becomes 2. Because there is a gap between 7 and 8, the two cannot overlap, so a separate block keeps the merged list correct.",
+    "Interval 9–12 starts at 9, inside the last merged block 8–10, so that block is stretched to 8–12. Merging overlapping intervals this way keeps the merged list free of overlaps, since 9 falls within the existing block.",
+    "Interval 15–16 starts after the current block's end at 12, so it is pushed as a new block, raising merged to 3. Because there is a gap, it cannot be absorbed into 8–12, so it must stand as its own separate interval.",
+    "The function returns the finished answer, with the six original intervals reduced to three merged blocks: 1–7, 8–12 and 15–16. Because each block was only extended when the next interval overlapped it, no two returned blocks overlap, and 6 checks were enough to cover every interval."
+  ]
+}

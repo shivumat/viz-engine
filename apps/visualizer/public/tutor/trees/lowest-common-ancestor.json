@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "topic": "trees",
+  "algorithm": "lowest-common-ancestor",
+  "fingerprint": "4-7be3afd4",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.973Z",
+  "explanations": [
+    "The search begins by setting p to 35 and q to 45, the two values whose lowest common ancestor we want, and both are marked in the 9-node tree. Fixing these targets first lets later steps compare each node against them, with 0 comparisons made so far.",
+    "Both targets, 35 and 45, are smaller than the current node 50, so the search moves to its left child. When both values lie on the same side of a node, their lowest common ancestor must be in that subtree, so the right side can be skipped.",
+    "The search is now at node 30, and since both p (35) and q (45) are larger than 30, it moves right. Both targets must lie in 30's right subtree, so the lowest common ancestor cannot be at 30 or anywhere to its left.",
+    "At node 40, the values 35 and 45 fall on opposite sides, so the search stops and marks 40 as the lowest common ancestor. Once p and q split here, no deeper node can have both below it, so 40 is the lowest shared ancestor."
+  ]
+}

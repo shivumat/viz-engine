@@ -20,7 +20,9 @@ const NUMBER = /(?<![\w.])-?\d+(?:\.\d+)?(?![\w])/g;
 /** Every number that appears anywhere in the facts, as written. */
 export function factNumbers(facts: string): Set<string> {
   const out = new Set<string>();
-  for (const m of facts.matchAll(NUMBER)) {
+  // Facts also count digits inside ids ("slot0", "c4-4", "s0"): an answer saying "slot 0" is
+  // grounded. Answers are still matched strictly, as standalone numbers.
+  for (const m of facts.matchAll(/-?\d+(?:\.\d+)?/g)) {
     out.add(m[0]);
     out.add(String(Number(m[0])));
     if (m[0].startsWith("-")) out.add(m[0].slice(1));

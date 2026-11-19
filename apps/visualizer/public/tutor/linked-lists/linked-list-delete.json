@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "topic": "linked-lists",
+  "algorithm": "linked-list-delete",
+  "fingerprint": "5-c699c013",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:56.005Z",
+  "explanations": [
+    "This first step sets the target value v to 9 on the list 7 → 4 → 9 → 1 → 6 → null, with 0 comparisons made so far. Fixing v up front gives the search a clear goal: find the first node holding 9 and remove it.",
+    "The search compares the target 9 with the value 7 at cur, finds they differ, and counts one comparison before moving on. Because the node to delete must be found first, the walk continues until the next node holds 9, so the deletion can relink around it.",
+    "The search compares the value 4 at node n1 with the target 9, finds they differ, and moves cur onto that node, making this the second comparison. The loop keeps stepping forward until the next node holds 9, so cur ends up directly before the node to delete.",
+    "The node holding 9 is found after 3 comparisons, so the 4 node's next pointer is redirected to skip over it and now points to 1. Bypassing the 9 node removes it from the list while keeping the rest of the chain, 7, 4, 1, 6, connected.",
+    "The list now reads 7 → 4 → 1 → 6, with the node holding 9 gone and every remaining node marked done. Returning head hands back the list with 9 unlinked after 3 comparisons, so the caller still reaches all remaining nodes."
+  ]
+}

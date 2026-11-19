@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "topic": "stacks-and-queues",
+  "algorithm": "stack",
+  "fingerprint": "12-900d66d1",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.998Z",
+  "explanations": [
+    "The stack starts out empty, with size set to 0 and no operations performed yet. Beginning from an empty array of items gives every later push and pop a clean baseline, and each of those operations costs O(1).",
+    "The value 3 is pushed onto the empty stack, so it becomes the only element and the top, and the size changes to 1. A stack adds new items only at the top, so this push takes constant time and keeps 3 ready to be removed first.",
+    "The value 8 is pushed onto the stack above 3, so it becomes the new top and the size grows to 2. A stack only adds at the top, so the most recently pushed item is always the first one to come back out.",
+    "The value 5 is pushed onto the stack, landing on top of 8 and 3 and bringing the size to 3. A stack only adds at the top, so the newest item, 5, is the first one that will come back off.",
+    "Pop takes the value 5 off the top of the stack, which still shows 5, 8, 3 from top to bottom with size 3 and the top marked. A stack only removes from the top, so the last value pushed, 5, comes out first, leaving 8 as the next top.",
+    "The pop removes 5 from the stack, leaving size at 2 with 8 now marked as the top above 3. A stack only ever removes its most recent value, so the element beneath becomes the new top, ready for the next operation.",
+    "Peek reads the top of the stack, 8, and stores it in peeked while the stack stays at size 2 with 8 above 3. It lets the program inspect the most recent item without removing it, so the stack is unchanged for the next operation.",
+    "The value 7 is pushed onto the stack, becoming the new top above 8 and 3, so the size is now 3. A stack only adds at the top, so this push takes constant time and leaves the earlier items 8 and 3 in order beneath it.",
+    "Pop removes the top value, 7, from the stack, which currently reads 7, 8, 3 from top to bottom, with size still showing 3 as the value is taken. A stack is last-in, first-out, so the most recently pushed item, 7, must be the one that comes off first.",
+    "The pop removes 7 from the stack, leaving size at 2, with 8 now the top above 3. A stack only ever removes from the top, so the value below becomes the new top, and each pop costs O(1).",
+    "Pop takes the top value, 8, off the stack, which still holds 8 and 3 with size 2 and 8 marked as the top. Removing only from the top follows last-in, first-out order, so 8 leaves before 3 and each pop costs constant time.",
+    "The pop removes 8 from the stack, leaving size at 1, and 3 becomes the new top. A stack only ever removes its most recent item, so after this pop the value beneath, 3, is the one exposed next."
+  ]
+}

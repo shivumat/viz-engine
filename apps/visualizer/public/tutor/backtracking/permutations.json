@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "topic": "backtracking",
+  "algorithm": "permutations",
+  "fingerprint": "17-c588975a",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.915Z",
+  "explanations": [
+    "The search starts at the root of the choice tree with nothing chosen: cur is empty, found is 0, and 1, 2 and 3 are each waiting to be tried as the first value. Starting from an empty prefix lets the algorithm build every ordering one choice at a time and record each only once it is complete.",
+    "The algorithm picks 1 as the first element, so cur becomes 1 and only 2 and 3 are still free. Marking 1 as used and adding it to the partial ordering lets the next call build only on the numbers that remain.",
+    "The algorithm adds 2 to the partial permutation, so cur becomes 1,2 and only 3 remains free, with no complete ordering found yet (found is 0). It marks each value as used and extends the path one choice at a time, so the next call only has to place what is still free.",
+    "The current path 1,2,3 now holds every value, so it is saved as the first complete ordering and found becomes 1. This base case stops the recursion at full length, so each finished permutation is recorded once before the last choice is undone.",
+    "The algorithm picks 3 as the second value after 1, so cur becomes 1,3 and only 2 is still free. This starts exploring a new branch of the choice tree, since the 1,2,3 branch is finished and recorded (found is 1).",
+    "The current ordering 1,3,2 uses every value, so it is recorded as the second ordering found, bringing the count to 2. Recording it when its length matches the input guarantees each complete ordering is saved exactly once before the search backs up.",
+    "The algorithm picks 2 as the first value, so cur becomes 2 and the free values left are 1 and 3. Having finished every ordering that starts with 1 (found: 2), it now explores the orderings that begin with 2.",
+    "The algorithm adds 1 to the partial ordering, so cur becomes 2,1, leaving only 3 free, after the orderings 1,2,3 and 1,3,2 were already found. It extends the prefix 2 with each unused value in turn, so every ordering starting with 2 gets explored.",
+    "The current arrangement 2,1,3 uses every value, so it is recorded as the third ordering found, and the search then backs up to undo the last choice. A full-length arrangement is a finished permutation, so it is saved before the choice is undone to let other branches be explored.",
+    "The algorithm pushes 3 onto the current path after 2, so cur becomes 2,3 and only the value 1 is still free. This extends the branch beginning with 2 to explore its second ordering, since the first, 2,1,3, has already been recorded.",
+    "The current path 2,3,1 has used all three values, so it is recorded as the fourth ordering found, and the step then backs up to undo the last choice. A complete path is a finished permutation, so the algorithm saves a copy and returns to try other branches.",
+    "The algorithm picks 3 as the first value, so cur becomes 3 and only 1 and 2 remain free. This starts the last branch of the tree, since the four orderings that begin with 1 or 2 are already found.",
+    "The algorithm appends 1 to the partial ordering, so cur becomes 3,1 and only the value 2 is still free. It builds each permutation one choice at a time, and this prefix will extend with the last free value to give the fifth ordering, after the four already found.",
+    "The current arrangement 3,1,2 uses every value, so it is recorded as the fifth ordering found, and the search then undoes its last choice. Recording a result only when cur's length matches nums' length ensures each full ordering is added exactly once.",
+    "The algorithm adds 2 to the current prefix, making it 3,2, and moves to the node p21 with only the value 1 still free. This extends the prefix by one choice so the search can try the last remaining value and complete another ordering, after five orderings have already been found.",
+    "The current ordering 3,2,1 uses all the values, so it is added to the results, bringing the found count to 6. The algorithm records a complete ordering when its length matches the input's, then returns so the last choice can be undone.",
+    "The function returns its result: all 6 orderings of 1,2,3 are found, from 1,2,3 through 3,2,1, after 16 calls, and every leaf in the tree is marked done. Because each position tried every unused value and each choice was undone afterward, no ordering was missed or repeated."
+  ]
+}

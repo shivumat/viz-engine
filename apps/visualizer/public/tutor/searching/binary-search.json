@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "topic": "searching",
+  "algorithm": "binary-search",
+  "fingerprint": "7-65f1d38a",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:56.015Z",
+  "explanations": [
+    "The search begins for target 23 in the ten sorted values, with lo set to index 0 and hi set to index 9, so the whole array is the active range. Starting with every position as a candidate guarantees that 23, if present, lies between lo and hi.",
+    "The middle index between lo at 0 and hi at 9 is calculated as 4, which holds the value 16, and it is marked for comparison against the target 23. Checking the midpoint of the active range lets each comparison rule out about half of the remaining elements.",
+    "Since the value 16 at index 4 is less than the target 23, lo moves to 5, shrinking the active range to indices 5 through 9. Because the array is sorted, everything at or left of index 4 is too small, so the target can only lie to the right.",
+    "The midpoint of the active range, indices 5 to 9, is computed as index 7, which holds 56. Picking the middle lets the next comparison with the target 23 discard about half of the remaining candidates.",
+    "Since the value 56 at mid index 7 is greater than the target 23, hi moves down to 6, narrowing the active range to indices 5 and 6. Because the array is sorted, everything from index 7 rightward is too large, so the target can only lie to the left.",
+    "The midpoint is recomputed for the range from index 5 to 6, giving mid at index 5, which holds 23, the same value as the target. Taking the midpoint of the remaining range lets the algorithm test one value that can rule out or confirm the target.",
+    "The value at index 5 is 23, which equals the target, so the search returns index 5 after 5 comparisons. Each earlier comparison halved the range [lo, hi], so the search ends at the one position that holds the target."
+  ]
+}

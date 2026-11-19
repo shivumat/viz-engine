@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "topic": "graphs",
+  "algorithm": "dijkstra",
+  "fingerprint": "13-9c3d88d0",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.934Z",
+  "explanations": [
+    "The distance to start node A is set to 0, while B, C, D and E all begin at ∞ because no paths to them are known yet. Starting from this known zero-cost point gives the algorithm a reliable base from which to discover and improve every other distance.",
+    "Node A, with distance 0, is picked as the closest unsettled node and added to the done set, so its distance is now final. Dijkstra settles the smallest tentative distance first because, with no negative edges, no later path can reach it more cheaply.",
+    "The algorithm relaxes the edge from A to B, finding a path of 0 + 4 = 4, which beats B's current distance of infinity, so B's label becomes 4. Since A's distance of 0 is already final, any path through it gives a valid upper bound for its neighbors.",
+    "Going through A, whose distance is 0, the edge A–C of weight 1 gives C a tentative distance of 1, which beats ∞, so C is updated to 1. Dijkstra does this to record the cheapest path found so far to each neighbor of the node it is settling.",
+    "Node C, the closest unsettled node at distance 1, is added to the settled set, so its distance is now final. Dijkstra settles the smallest tentative distance because, with no negative edges, no other route could reach C more cheaply.",
+    "Going through C, the path to B costs 1 + 2 = 3, which beats B's earlier distance of 4, so B's distance is lowered to 3. Since C's distance is already final, this route through C is a valid shorter path to B.",
+    "Going through C, the path to D costs 1 + 5 = 6, which beats D's previous distance of infinity, so D is set to 6. Relaxing the edge C–D this way guarantees D always holds the cheapest route found so far.",
+    "Node B, the closest unsettled node at distance 3, is added to the done set, so its distance is now final. Dijkstra settles the smallest tentative distance first because, with no negative edges, no later path can reach B more cheaply.",
+    "From settled node B (distance 3), the edge to D costs 1, so the path through B reaches D at 4, which beats the earlier 6, and D's distance is updated to 4.\n\nThis relaxation keeps each tentative distance as the shortest path found so far, and B's final distance of 3 makes the new value reliable.",
+    "Node D, the closest unsettled node at distance 4, is added to the done set, so its distance is now final. Dijkstra settles the smallest tentative distance because no remaining path can be shorter, since edge weights are nonnegative.",
+    "From settled node D at distance 4, the edge D–E of weight 3 gives E a path of length 7, which beats its previous infinite distance, so E's distance is set to 7. Because D's distance is final, this route is the best one known so far through D, and E now has a finite estimate.",
+    "Node E, the closest unsettled node at distance 7, is added to the done set, so its shortest distance from A is now final. Dijkstra settles the node with the smallest tentative distance, and since no shorter route to E can appear later, that value is guaranteed.",
+    "The queue has no unsettled nodes left, so the algorithm returns the final distances from A: A 0, B 3, C 1, D 4 and E 7, with all 5 nodes settled. Once nothing remains to pick, every reachable distance is final, so the search can safely stop."
+  ]
+}

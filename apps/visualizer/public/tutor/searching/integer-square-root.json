@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "topic": "searching",
+  "algorithm": "integer-square-root",
+  "fingerprint": "7-17ff89ab",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.955Z",
+  "explanations": [
+    "The search starts by setting lo to 0, hi to 30 and ans to 0, so the whole range of candidates 0 through 30 (bars of height k²) is still open. Starting with every candidate in range guarantees the largest k with k² ≤ 30 lies between lo and hi.",
+    "The middle candidate 15 has square 225, which is greater than x = 30, so it is marked as failing and hi is set to move below it. Since 15 is too big, every larger candidate is too big too, so the search can safely discard them and keep looking for the largest k with k² ≤ 30.",
+    "Since 7² = 49 is greater than x = 30, mid = 7 is marked as too big and hi is lowered to 14, which leaves the active range as 0 to 14. Any number whose square exceeds 30 cannot be the integer square root, so the search discards everything from 7 upward.",
+    "The middle value 3 squares to 9, which is at most 30, so ans is set to 3 and the search will move lo above 3. Keeping the largest working candidate in ans while discarding smaller values guarantees ans ends as the integer square root of 30.",
+    "Mid is 5, and its square 25 is at most x (30), so ans becomes 5 and lo moves to 6 (the data shows lo as 4 before; mid sits within the range 4 to 6). The search records 5 as the best answer so far and looks for a larger value that might still fit.",
+    "Since mid is 6 and its square 36 exceeds x = 30, this step marks index 6 as too big and moves hi down to mid - 1. The search keeps only candidates whose squares could still be at most 30, while ans stays at 5, the best valid root found so far.",
+    "The search ends by returning ans = 5, the integer square root of 30, since 5² = 25 is the value marked at index 5 on screen. It is the largest number whose square does not exceed 30, because the previous step showed 6² = 36 is already too big."
+  ]
+}

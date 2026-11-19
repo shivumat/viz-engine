@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "topic": "graphs",
+  "algorithm": "adjacency-list-vs-matrix",
+  "fingerprint": "7-6b081861",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:56.024Z",
+  "explanations": [
+    "The matrix is built as 5 × 5 = 25 cells, all 0, while the adjacency lists for A through E stay empty with 0 edges. The matrix reserves a cell for every possible node pair up front (V × V space), whereas the lists only grow as edges are added.",
+    "Edge A–B is added: B goes into A's list, A goes into B's list, and the matrix cells for A–B and B–A become 1, giving 2 list entries and edges = 1. Because the graph is undirected, each edge is stored in both directions, so it costs 2 list entries, while the matrix stays at 25 cells.",
+    "Edge A–C is added: C joins A's list, A joins C's list, and the matrix cells for A–C and C–A are both set to 1, bringing edges to 2. Since the graph is undirected, each edge is stored twice, giving 4 list entries, while the matrix stays at 25 cells.",
+    "Edge B–D is added: D joins B's list, B joins D's list, and the matrix cells for B–D and D–B are both set to 1, bringing edges to 3. Because the graph is undirected, each edge is stored in both directions, giving 2 list entries per edge (6 in total).",
+    "Edge C–D is added: D joins C's list, C joins D's list, and the matrix cells for C–D and D–C are set to 1, bringing edges to 4. Each undirected edge needs two list entries (8 in total) and two matrix cells, so both views stay symmetric.",
+    "Edge D–E is added: E joins D's list, D joins E's list, and the matrix cells for D–E and E–D are both set to 1, bringing edges to 5. Because the graph is undirected, each edge is stored twice, giving 10 list entries, while the matrix stays at 25 cells.",
+    "The check for edge A–B finishes: the matrix answers with a single cell, while the list scans A's 2 neighbours, B and C, and finds B, so the edge exists. This shows the tradeoff: the list holds 10 entries against the matrix's 25 cells, but the matrix gives a faster edge lookup."
+  ]
+}

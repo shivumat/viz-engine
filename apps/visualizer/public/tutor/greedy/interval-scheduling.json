@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "topic": "greedy",
+  "algorithm": "interval-scheduling",
+  "fingerprint": "11-a580cecb",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.961Z",
+  "explanations": [
+    "This first step sets up the problem: eight intervals, from 1–4 through 12–16, are on screen with none chosen yet and count at 0. The goal is to select as many non-overlapping intervals as possible, so the algorithm starts from an empty selection.",
+    "The intervals 1–4, 3–5, 0–6, 5–7, 3–9, 6–10, 8–11 and 12–16 are sorted by finish time, and count is still 0 with nothing chosen yet. Ordering by earliest finish means each pick leaves the most room for the intervals that remain.",
+    "The interval 1–4 is accepted because nothing is booked yet, so count becomes 1 and freeAt moves to 4. Taking the earliest-finishing interval leaves the most room for the rest, which is why the sorted order makes this choice safe.",
+    "Interval 3–5 starts at 3, before freeAt is 4, so it overlaps the chosen interval 1–4 and is skipped, leaving count at 1. Skipping it keeps the chosen intervals non-overlapping, so the schedule stays valid with the earliest-finishing interval kept.",
+    "Interval 0–6 starts at 0, which is before freeAt of 4, so it overlaps the chosen 1–4 and is skipped, leaving count at 1. The algorithm accepts an interval only if it starts at or after the end of the last chosen one, which keeps the chosen set free of overlaps.",
+    "The interval 5–7 starts at 5, after the previously chosen interval ended at 4, so it is taken, raising count to 2 and moving freeAt to 7. Taking each compatible interval with the earliest finish keeps the chosen set free of overlaps and leaves the most room for later ones.",
+    "The interval 3–9 starts at 3, which is before freeAt, 7, so it overlaps the chosen 5–7 and is skipped, leaving count at 2. Skipping it keeps the chosen intervals non-overlapping, so the greedy choice of earliest finish stays valid.",
+    "The interval 6–10 starts at 6, which is before freeAt of 7, so it overlaps the chosen 5–7 and is skipped, leaving count at 2. Skipping it keeps the chosen intervals free of overlap, since only an interval starting at or after 7 can be added.",
+    "The interval 8–11 starts at 8, after the last pick ended at 7, so it is taken: count becomes 3 and freeAt moves to 11. Taking any interval that doesn't overlap the previous pick, in finish order, keeps the chosen set conflict-free while leaving the most room for later intervals.",
+    "The interval 12–16 starts at 12, after the previous pick ended at 11, so it is taken, raising count to 4 and moving freeAt to 16. Because intervals are sorted by finish time, taking any compatible one leaves the most room for later intervals without overlap.",
+    "The algorithm returns the final answer of 4, the intervals 1–4, 5–7, 8–11 and 12–16, all marked done after 8 checks. Because each pick was the compatible interval finishing earliest, no other choice among the eight intervals can fit more than these four."
+  ]
+}

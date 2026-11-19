@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "topic": "stacks-and-queues",
+  "algorithm": "next-greater-element",
+  "fingerprint": "22-6006c8ed",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.932Z",
+  "explanations": [
+    "This first step sets up the search over the input 4, 5, 2, 25, 7, 18: every answer slot starts unknown and the stack is empty, with no pushes or pops yet. The goal is to find, for each value, the first bigger value to its right, and the stack will hold the indices still waiting for one.",
+    "The loop begins with i at 0, so the algorithm looks at the first value, 4, while the stack is empty and no answers are filled in yet. Each value must be checked against the stack before it is pushed, so that smaller earlier values can later be matched with their next greater element.",
+    "The value 4 at index 0 is pushed onto the empty stack, so it is now the only entry and sits on top. It waits there for a larger value to arrive, which keeps the stack decreasing from bottom to top.",
+    "The loop moves to index i = 1 and looks at the value 5, while the stack still holds only 4 and no answers are filled in yet. Each new value is compared against the stack so that waiting entries can find their next greater element, keeping the stack decreasing.",
+    "The loop compares the value 4 on top of the stack with the current value 5 at i=1, and finds 4 is smaller, so 5 is its next greater element. The stack keeps only values still waiting for a bigger one, so a smaller top must be resolved by this larger arrival.",
+    "The step pops index 0 off the stack and records 5, the value at index 1, as its next greater element, leaving the stack empty. Because 5 is the first value to the right of 4 that exceeds it, index 0's answer is now settled.",
+    "Index 1, with value 5, is pushed onto the stack and becomes the top, since 4 was already popped and answered. It now waits there for a bigger value, which keeps the stack decreasing from bottom to top.",
+    "The loop moves to index 2 and picks up the value 2, which is compared against the 5 sitting on top of the stack. The goal is to find each element's next greater value, so every new value must be checked against the waiting entries to see whether it resolves any of them.",
+    "Index 2, with value 2, is pushed onto the stack above 5, so the stack now reads 2, 5 from the top. It waits there for a bigger value, and the stack stays decreasing from bottom to top.",
+    "The loop advances to i = 3 and picks up the value 25, while the stack holds 2 on top of 5 and only the answer for 4 is known (5). The algorithm examines each new value so it can compare it against the waiting stack entries and resolve any that are smaller.",
+    "The loop compares the value 25 at index i=3 with the stack top, index 2 (value 2), and finds 2 is smaller, so 25 is its next greater element. The stack keeps indices whose answers are still unknown, so a larger incoming value resolves the smaller ones on top.",
+    "The step pops index 2 off the stack and records 25, the value at index 3, as its next greater element in the answers. This works because 25 is the first value to the right of index 2 that exceeds its value of 2, so that index's answer is settled.",
+    "The loop compares the stack's top value 5 with the current value 25 at i=3 and finds 5 is smaller, so 25 is its next greater element. The stack holds values still waiting for something larger, so each one is popped as soon as a bigger value arrives.",
+    "Index 1 (value 5) is popped from the stack and 25, the value at i = 3, is recorded as its answer, leaving the stack empty. Since 25 is the first larger value to the right of 5, that is exactly 5's next greater element, so it can be settled now.",
+    "Index 3, holding the value 25, is pushed onto the stack, and it is now the only entry, on top. It waits there because its next greater element hasn't been found yet, and the stack stays decreasing from bottom to top.",
+    "The loop advances to i = 4 and picks up the value 7, while the stack holds only 25 and the answers for the last three positions are still unknown. Each new value is checked against the stack top so waiting elements can be resolved, keeping the stack decreasing.",
+    "The value 7 at index 4 is pushed onto the stack, landing on top of 25, so the stack now reads 7, 25 from top down. This keeps the stack decreasing from bottom to top, so 7 waits there until a bigger value arrives to answer it.",
+    "The loop moves to index 5 and picks up the value 18, with the stack holding 7 on top of 25 and answers for 25, 7 and 18 still unknown. Each new value is compared against the stack top, so 18 can resolve any smaller waiting values while the stack stays decreasing.",
+    "At index 5, the value 18 is compared with the stack's top, 7, and since 7 is smaller, 18 is its next greater element. The stack keeps values waiting for a larger one, so 7 can now be resolved and removed.",
+    "At index 5 the value 18 is larger than the 7 at index 4, so index 4 is popped and its answer is set to 18, leaving only 25 on the stack. The stack holds indices still waiting for a larger value, so each one is resolved by the first bigger element that arrives.",
+    "Index 5, holding value 18, is pushed onto the stack above 25, so the stack now reads 18 on top, then 25. It sits there because no larger value has appeared yet, and keeping 18 below 25 in size preserves the stack's decreasing order from bottom to top.",
+    "The function returns the finished answers 5, 25, 25, -1, 18, -1, and the two values left on the stack, 25 and 18, get -1 because nothing bigger lies to their right. Every index has now been pushed and popped once, so the whole input is resolved in a single pass."
+  ]
+}

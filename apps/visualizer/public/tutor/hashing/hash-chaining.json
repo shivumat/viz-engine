@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "topic": "hashing",
+  "algorithm": "hash-chaining",
+  "fingerprint": "23-2a9071c7",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:56.012Z",
+  "explanations": [
+    "The table is created with m = 7 buckets, numbered 0 through 6, and every one starts empty. Each key will later go into the bucket given by key mod 7, so keys that collide can share a bucket's list.",
+    "Key 15 is hashed by taking 15 mod 7, which gives 1, so bucket 1 is highlighted as its target. Using the remainder maps every key to one of the 7 buckets, so later lookups for 15 only need to search bucket 1.",
+    "Key 15 is added to the chain in bucket 1, which was empty, so that chain now holds one item (length 1). The key goes into bucket 1 because the previous step computed 15 mod 7 = 1, and a collision would simply extend this chain.",
+    "Key 11 is hashed with 11 mod 7 = 4, so bucket 4 is highlighted as its destination, and it is currently empty. Reducing the key modulo the table size picks the one bucket where 11 must be stored and later found, so no other bucket needs searching.",
+    "Key 11 is appended to the chain in bucket 4, which now holds one item, so length changes to 1. The previous step computed 11 mod 7 = 4, so this bucket is where 11 belongs, and the includes check keeps duplicates out.",
+    "Key 27 is hashed with 27 mod 7 = 6, so bucket 6 is highlighted as its home, and that bucket is currently empty. The hash function maps every key to one of the seven buckets, so the key is stored in, and later found in, that bucket's chain.",
+    "Key 27 is appended to the chain in bucket 6, which now holds it as its only entry, so length becomes 1. Since 27 mod 7 gave bucket 6 and the chain didn't already contain 27, it is added there, keeping every key in the bucket its hash selects.",
+    "Key 8 is hashed with 8 mod 7 = 1, which selects bucket 1, and that bucket already holds 15, so the two keys collide. Chaining resolves this by letting 8 join the same bucket's chain rather than displacing 15.",
+    "The search for key 8 compares it with 15, the only entry in bucket 1, finds they differ, and moves on along the chain (probes is 1). The check exists so a key already in the chain is not added twice, and 8 can only be appended once the whole chain has been checked.",
+    "Key 8 is appended to the end of bucket 1's chain after the walk found only 15 there, so the chain now holds 15 and 8 and length becomes 2. The check on line 5 confirms 8 is absent, which keeps the set free of duplicate keys.",
+    "The key 12 is hashed with 12 mod 7 = 5, so bucket 5 is highlighted as the target, and it is currently empty. The modulo maps any key to one of the seven buckets, so the key is only ever compared against the chain stored in its own bucket.",
+    "Key 12 is appended to the chain in bucket 5, which now holds just 12, so length becomes 1. Since 12 mod 7 gave bucket 5 and 12 wasn't already in the chain, the table stores each key once, in the bucket its hash selects.",
+    "Key 22 is hashed with 22 mod 7 = 1, which selects bucket 1, and that bucket already holds 15 and 8, so this is a collision. Computing the bucket index from the key tells the algorithm which single chain it must search or extend, so it never has to scan the other buckets.",
+    "The search for key 22 in bucket 1 compares it with the first chain entry, 15, finds they differ, and moves on to the next entry (the probe count is 2). The algorithm checks the whole chain this way so it only adds 22 if it isn't already stored, which prevents duplicates.",
+    "The search for key 22 in bucket 1 compares it with the chain's second node, 8, finds no match, and moves on, bringing probes to 3. The chain must be checked in full before 22 can be added, so the insert doesn't create a duplicate.",
+    "Key 22 is appended to the end of bucket 1's chain, which now holds 15, 8, 22, so length becomes 3. The walk past 15 and 8 found no 22, so the key is added only because it is not already present, avoiding duplicates.",
+    "Key 4 is hashed with 4 mod 7 and lands in bucket 4, which already holds 11, so the two keys collide. Separate chaining handles this by keeping both keys in the same bucket's chain, so the key can be stored without displacing 11.",
+    "The search compares key 4 with the 11 stored in bucket 4, finds they differ, and moves on along the chain. The check must go through every key in the chain before pushing, so key 4 is not added as a duplicate.",
+    "Key 4 is appended to the end of bucket 4's chain, which now holds 11 and 4, so length becomes 2. The walk past 11 found no matching key, so adding 4 keeps the table free of duplicates.",
+    "Key 19 is hashed with 19 mod 7 and lands in bucket 5, which already holds 12, so the two keys collide. Chaining resolves this by letting 19 join bucket 5's chain instead of displacing 12.",
+    "The search for key 19 in bucket 5 compares it with the stored 12, finds they differ, and moves on along the chain. This check ensures 19 is added only if it is not already in the bucket, so no duplicate keys are stored.",
+    "The key 19 is appended to the end of bucket 5's chain, after 12, so that chain now holds two keys (length 2). The walk found no 19 already in the chain, so adding it keeps the table free of duplicate keys.",
+    "All 8 keys now sit in the 7 buckets, giving a load factor of 1.14, with bucket 1 holding the longest chain of 3 (15, 8, 22). Chaining lets colliding keys share a bucket, so lookups stay near O(1) on average while chains remain short."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "topic": "hashing",
+  "algorithm": "hash-rehash",
+  "fingerprint": "20-d3df65c3",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.894Z",
+  "explanations": [
+    "The animation begins with an empty table of 4 slots, with count at 0 and load at 0%, before any key is inserted. The table will double whenever an insert would push it past 75% full, which keeps lookups fast and inserts cheap on average.",
+    "Key 12 lands in slot 0 because 12 mod 4 is 0, so the table now holds one key and the load rises to 25%. Storing it keeps the table under the 75% limit, so no doubling is needed yet.",
+    "The key 7 is stored in slot 3 of the 4-slot table, since 7 mod 4 = 3, which brings count to 2 and load to 50%. Placing each key at its remainder position keeps lookups direct, and the rising load shows how close the table is to needing to grow.",
+    "The key 33 lands in slot 1 because 33 mod 4 equals 1, and the count rises to 3, so the load reaches 75%. Placing each key at its remainder slot keeps lookups direct, and the growing load shows how close the table is to needing a rehash.",
+    "Inserting 20 would fill all 4 of the 4 slots, a 100% load, so the table of 12, 33 and 7 is set to grow to 8 slots and have its keys reinserted. The check keeps the load factor at or below 0.75, which is what keeps inserts fast on average.",
+    "Key 12 is reinserted into the bigger 8-slot table, where 12 mod 8 = 4 sends it to slot 4, and the load drops to 38%. Every key must be placed again because the new capacity changes the mod result, so each key's slot has to be recomputed.",
+    "Key 33 is moved from the old 4-slot table into the new 8-slot table, where 33 mod 8 = 1 puts it in slot 1. Each key's slot is recomputed with the new size, so the keys spread out across the larger table and the load drops.",
+    "The key 7 is taken from the old 4-slot table and placed in the new 8-slot table at slot 7, since 7 mod 8 = 7. Rehashing recomputes each key's slot with the larger capacity, so every key stays findable and the load drops to 38%.",
+    "Key 20 hashes to slot 4 (20 mod 8), which already holds 12, so it probes forward and lands in empty slot 5, raising count to 4 and load to 50%. Linear probing keeps every key reachable by scanning from its home slot to the first empty one.",
+    "Key 5 hashes to slot 5 (5 mod 8), finds it holding 20, and probes forward to the empty slot 6, where it is stored, raising count to 5 and load to 63%. Linear probing keeps every key reachable by scanning from its home slot until it hits an empty one.",
+    "Key 18 hashes to slot 2 (18 mod 8 = 2), which is empty, so it is stored there and count rises to 6, making the load 75%. Each key is placed by its hash in the table, which keeps lookups quick and tracks how full the table is.",
+    "Before inserting 41, the check finds that 7 of 8 slots would be full (88%), so the table grows to 16 slots and every key is reinserted. This keeps the load below the 75% limit, which keeps probe chains short and inserts cheap on average.",
+    "Key 33 is reinserted into the 16-slot table: 33 mod 16 = 1, so it lands in slot 1. Reinserting every key with the new size spreads them out, bringing the load down to 38%, well under the 88% that triggered growth.",
+    "The key 18 is rehashed into the new 16-slot table: 18 mod 16 = 2, so it lands in slot 2, right after 33 went to slot 1. Each key's slot is recomputed with the new capacity of 16, so the keys spread out and the load drops to 38%.",
+    "The key 12 is taken from the old 8-slot table and placed in slot 12 of the new 16-slot table, since 12 mod 16 = 12. Rehashing recomputes every key's slot with the larger size, so each key lands where lookups in the bigger table will look for it.",
+    "The key 20 is reinserted into the new 16-slot table: 20 mod 16 gives 4, so it lands in slot 4. Every key must be placed again with the new capacity, because its slot depends on the table size, and the old positions no longer apply.",
+    "The key 5 is re-inserted into the new 16-slot table, where 5 mod 16 gives slot 5. Rehashing recomputes every key's slot against the larger capacity, so the keys end up spread out and the load drops to 38%.",
+    "The key 7 is taken from the old 8-slot table and placed in slot 7 of the new 16-slot table, since 7 mod 16 = 7. Every key is re-placed with the new capacity of 16, so each one lands where lookups in the bigger table will look for it.",
+    "Key 41 lands in slot 9 of the 16-slot table, since 41 mod 16 = 9, which raises count to 7 and the load to 44%. Rehashing re-places each key by its remainder in the larger table, so every key stays findable at its computed slot.",
+    "The table now holds all 7 keys in 16 slots, a load of 44%, and the 9 moves made during rehashing cover the 7 inserts. Because the table doubles each time it grows, the moves average under one per insert, which keeps insertion at O(1) amortised."
+  ]
+}

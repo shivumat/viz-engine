@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "topic": "dynamic-programming",
+  "algorithm": "fibonacci-table",
+  "fingerprint": "6-dcb22dd9",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:56.025Z",
+  "explanations": [
+    "The table dp is created with its first two cells filled in: dp[0] holds 0 and dp[1] holds 1, while the cells up to index 5 are still empty. These base cases give every later entry something to build on, since each new Fibonacci value is computed from the two before it.",
+    "At i = 2, the algorithm adds the two entries before it, dp[1] = 1 and dp[0] = 0, and stores the result 1 in dp[2]. Each table entry is the sum of the previous two, so filling the table left to right builds on the base cases already stored.",
+    "With i at 3, the table entry dp[3] is filled by adding dp[2] and dp[1], which is 1 + 1 = 2, bringing the additions count to 2. Each entry is built from the two before it, so the table grows left to right and every value is ready when it is needed.",
+    "With i at 4, the table entry dp[4] is filled by adding dp[3], which is 2, and dp[2], which is 1, giving 3. Each entry depends only on the two entries just before it, so the table grows correctly from the values already filled in.",
+    "With i at 5, the table entry dp[5] is filled by adding the two entries before it, dp[4] = 3 and dp[3] = 2, giving 5. Each Fibonacci value depends only on the previous two, so filling the table left to right means those entries are already known.",
+    "The algorithm returns dp[5], which is 5, as the answer, after filling the table with 4 additions, one per cell. Because each cell was computed once from the two before it, fib(5) comes out in linear time instead of through repeated recursion."
+  ]
+}

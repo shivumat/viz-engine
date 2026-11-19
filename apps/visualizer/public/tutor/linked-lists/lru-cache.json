@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "topic": "linked-lists",
+  "algorithm": "lru-cache",
+  "fingerprint": "19-236af2bb",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.944Z",
+  "explanations": [
+    "The cache starts empty with room for 3 entries, so size is 0 and both hits and misses are 0. It sets up the list, ordered most recent first, and the map so that each later access to a key can be tracked in O(1) time.",
+    "Key 1 was not in the cache, so it is inserted at the front of the list and the map entry for 1 now points to its new node, making size 1. Placing each newly accessed key at the front keeps the list ordered from most recent, while the map allows direct lookup.",
+    "Key 2 is added at the front of the list and the map gets an entry pointing to its new node, so the cache now holds 2 then 1, with size 2. Putting the newest key at the front marks it most recently used, leaving the least recently used key at the back for eviction.",
+    "Key 3 is inserted at the front of the list and the map gets an entry pointing to its new node, so the cache now holds 3, 2, 1 with size 3. Placing it at the front marks 3 as the most recently used, leaving 1 at the back as least recent.",
+    "The map looks up key 1 and goes straight to its node at the back of the cache (3, 2, 1) without walking the list, which counts as a hit. Direct lookup keeps each access O(1), and this hit raises hits to 1 against 3 misses.",
+    "Key 1's node is unlinked from its neighbours and relinked at the front, so the cache now reads 1, 3, 2 with size still 3. Since 1 was just accessed, it must become the most recent entry, keeping the least recent at the back for eviction.",
+    "Accessing key 4 is a miss, and the cache already holds 3 entries, so key 2 at the back of the list is evicted and its map entry is removed. Key 2 is the least recently used, so removing it frees space for 4 without exceeding the capacity of 3.",
+    "Key 4 is placed at the front of the list and the map now points to its new node, giving the order 4, 1, 3. This marks 4 as the most recently used entry, and since 2 was just evicted, the cache stays at its capacity of 3.",
+    "The map looks up key 1 and goes straight to its node in the cache of 4, 1, 3, so this access counts as a hit. Using the map avoids walking the list, so finding a key stays O(1).",
+    "Key 1's node is unlinked from its neighbours and relinked at the front, so the cache now reads 1, 4, 3 after this hit. This marks 1 as most recently used, so the least recent entry, 3, stays at the back as the next eviction candidate.",
+    "Accessing key 2 misses, and because the cache already holds 3 entries, the least recently used key 3 at the back is removed from both the list and the map. Evicting it frees one slot, so 2 can be added without exceeding the capacity of 3.",
+    "Key 2 is inserted at the front of the list and the map entry for 2 is pointed at its new node, giving the order 2, 1, 4. Placing it at the front marks 2 as most recently used, while the evicted 3 made room so the cache stays at its capacity of 3.",
+    "Accessing key 5 misses, and since the cache already holds 3 entries, the least recently used key 4 at the back is removed from both the list and the map. Evicting 4 frees a slot so that 5 can be added without exceeding the capacity of 3.",
+    "Key 5 is inserted at the front of the list and the map gets an entry pointing to its new node, so the cache reads 5, 2, 1 and holds 3 items. Placing it at the front marks 5 as most recently used, while the map keeps lookups of it constant-time.",
+    "The map looks up key 1 and goes straight to its node at the back of the cache (5, 2, 1) without walking the list, which counts as a hit. Direct lookup keeps each access O(1), so the cache can then treat this node as recently used.",
+    "The node for key 1 is unlinked from its neighbours and relinked at the front, so the cache reads 1, 5, 2 from most to least recent. This marks 1 as the most recently used, leaving 2 at the back as the next eviction candidate, all in a few pointer changes.",
+    "Accessing key 3 misses, and the cache already holds its full capacity of 3 entries (1, 5, 2), so the least recently used entry, 2 at the back, is removed from both list and map. Evicting it frees a slot so the cache never exceeds capacity before 3 is added.",
+    "Key 3 is inserted at the front of the list and the map entry for 3 now points to its new node, giving the order 3, 1, 5. Since 3 was just accessed it is the most recently used, and the map keeps lookup of it direct while size stays at capacity 3.",
+    "The run ends with 3 hits and 7 misses, leaving the cache holding 3, 1 and 5 from most to least recent, with size 3. Because the list is ordered by recency and the map points at each node, the least recent key, 5, is always at the back, ready to be evicted first."
+  ]
+}

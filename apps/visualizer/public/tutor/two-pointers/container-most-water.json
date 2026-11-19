@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "topic": "two-pointers",
+  "algorithm": "container-most-water",
+  "fingerprint": "10-1902aec4",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.916Z",
+  "explanations": [
+    "The pointers l and r are set to the two outer walls at indices 0 and 8, and best starts at 0. Beginning with the widest possible container means every narrower container can be reached by moving the pointers inward.",
+    "The walls at positions 0 and 8, with heights 1 and 7, hold an area of 8 (width 8 times height 1), so best becomes 8. The shorter wall at l limits the height, and any narrower container keeping it can't beat this, so l moves next.",
+    "With l at index 1 (height 8) and r at index 8 (height 7), the width is 7 and the height is min(8, 7), so area becomes 49 and best updates to 49. The shorter wall limits the area, so r will move next, since keeping the taller wall with a narrower width can never beat 49.",
+    "With l at 1 and r at 7, the walls are 8 and 3, so the width of 6 times the lower height 3 gives an area of 18, which doesn't beat best at 49. The algorithm computes every pair's area to keep the maximum, and best stays 49 here.",
+    "With l at 1 and r at 6, both walls have height 8, so the area is width 5 times 8, which is 40, and best stays at 49. The algorithm computes this for every pair and keeps the maximum, since a narrower pair can only win with a taller shorter wall.",
+    "With l at 1 and r at 5, the walls are 8 and 4, so the area is 4 × 4 = 16, which falls short of best, 49. The shorter wall, r, is the one to move, since the taller wall can never do better with a narrower width.",
+    "With l at 1 and r at 4, the container has width 3 and height min(8, 5), so its area is 15, which doesn't beat best at 49. The shorter wall at r limits the height, and keeping it while narrowing the width can never give a larger area, so r is the one to move.",
+    "With l at index 1 (height 8) and r at index 3 (height 2), the area is 2 × 2 = 4, well below best, which stays at 49. The shorter wall limits the area, so r is the one to move: keeping it while narrowing the width could never beat this.",
+    "The pointers now sit at l=1 and r=2, so the walls of height 8 and 6 enclose width 1, giving an area of 6, well below best, which stays at 49. The algorithm computes this area for every pair it visits, because the shorter wall (r) limits the height and a narrower width cannot improve on it.",
+    "The algorithm returns best, 49, the most water found, held between the walls at positions 1 and 8 (heights 8 and 7). Because the shorter wall was moved each time, no narrower pair could beat it, so after 8 comparisons 49 is the maximum."
+  ]
+}

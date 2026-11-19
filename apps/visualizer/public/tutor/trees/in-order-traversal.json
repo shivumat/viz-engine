@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "topic": "trees",
+  "algorithm": "in-order-traversal",
+  "fingerprint": "16-a77f2a97",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.999Z",
+  "explanations": [
+    "The traversal begins on the tree built from 50, 30, 70, 20, 40, 60, 80, with visited at 0 and no node yet visited. In-order traversal will visit every node so the values come out sorted: 20, 30, 40, 50, 60, 70, 80.",
+    "The traversal arrives at the root node 50 at depth 0, and no nodes have been visited yet (visits is 0). In-order traversal starts at the root and must work through the left subtree before visiting 50, which keeps the output sorted.",
+    "The traversal moves down from 50 and arrives at 30, which is now the active node at depth 1, with no nodes visited yet. In-order traversal descends before visiting anything, so it can reach the smallest values first and output them in sorted order.",
+    "The traversal moves from 30 down to node 20 at depth 2, and no node has been visited yet (visits is 0). The algorithm goes into each subtree before visiting its root, so it reaches the smallest values first and produces the sorted order.",
+    "The traversal visits node 20 and adds it to the output, so the visited count becomes 1. In-order traversal visits a node only after its left subtree is finished, so 20 comes out first as the smallest value in sorted order.",
+    "The traversal visits node 30 right after 20, adding it to the output so the visited list now reads 20, 30 and the visit count reaches 2. In-order traversal handles a node only after finishing its left subtree, which keeps the values coming out in ascending order.",
+    "The traversal arrives at node 40 at depth 2, right after visiting 30, with 20 and 30 already marked done. Entering the call comes first because in-order only outputs a node once its left subtree is finished, so 40 is visited next.",
+    "The algorithm visits node 40, adding it to the output after 20 and 30, so the visited count becomes 3. In-order traversal does this once the left subtree is finished, which keeps the values coming out in ascending order.",
+    "The traversal visits node 50, the root, and adds it to the output, making 20, 30, 40, 50 the four values visited so far. It comes right after 40 because in-order traversal finishes the whole left subtree before the node itself, so values come out in ascending order.",
+    "The traversal arrives at node 70 at depth 1, after the first four values 20, 30, 40 and 50 have already been visited. In-order traversal enters a node before handling its left subtree, so 70 is not visited until the smaller values in its subtree are done.",
+    "The traversal arrives at node 60 at depth 2, coming down from 70, after 20, 30, 40 and 50 have already been visited. In-order traversal must finish a node's left subtree before visiting the node itself, so it enters 60 first, which keeps the output in sorted order.",
+    "The algorithm visits node 60, adding it to the output after 20, 30, 40 and 50, which makes the visited count 5. In-order traversal handles a node only after its left side is finished, so values come out in ascending order.",
+    "The traversal visits node 70, adding it to the visited output after 60, which brings the count to 6. In-order traversal handles a node only after its left subtree is finished, so values come out in ascending order, with 80 still to come.",
+    "The traversal arrives at node 80 at depth 2, after 70 was visited, so six nodes (20 through 70) are done and 80 is the active one. Arriving only enters the call; in-order traversal visits a node after its left subtree, so 80 is recorded next, keeping the output sorted.",
+    "The traversal visits node 80, adding it to the visited output as the seventh and last value, after 20, 30, 40, 50, 60 and 70. In-order traversal visits a node only after its left subtree and its ancestors on the left, so the output comes out in ascending order.",
+    "The traversal finishes with all 7 nodes marked done, and the visited list reads 20, 30, 40, 50, 60, 70, 80. The values come out in ascending order because each node is visited after its left subtree and before its right subtree, and the count of 7 visits matches the node count."
+  ]
+}

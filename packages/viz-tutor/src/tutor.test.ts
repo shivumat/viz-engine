@@ -87,6 +87,7 @@ describe("grounding check", () => {
   it("keeps decimals whole when splitting sentences", () => {
     expect(sentences("log n is 4.3 here. Then it grows.")).toHaveLength(2);
     expect(factNumbers('{"x": 4.3, "y": -2}')).toEqual(new Set(["4.3", "-2", "2"]));
+    expect(factNumbers('{"target": "node.slot0"}').has("0")).toBe(true);
   });
 });
 

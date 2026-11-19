@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "topic": "trees",
+  "algorithm": "post-order-traversal",
+  "fingerprint": "16-9e0d15cb",
+  "model": "claude-sonnet-5-5",
+  "generatedAt": "2026-11-19T19:42:55.921Z",
+  "explanations": [
+    "The traversal begins with the tree of 7 nodes (50, 30, 70, 20, 40, 60, 80) on screen and visited at 0, so no node has been output yet. Post-order will later visit every node only after its children, and this setup step guarantees the count starts empty.",
+    "The traversal arrives at the root node 50 at depth 0, and no nodes have been visited yet (visits is 0). Post-order must handle both of a node's subtrees before the node itself, so 50 waits while the algorithm goes on to its children.",
+    "The traversal moves from 50 down to node 30 at depth 1, and 30 is now highlighted as the current node, with no nodes visited yet. Post-order must finish both subtrees of 30 before visiting it, so it keeps descending first.",
+    "The traversal moves from node 30 down to node 20 at depth 2, making 20 the active node, and no node has been visited yet (visits is 0). Post-order must finish a node's children before the node itself, so it keeps descending until it can visit a node.",
+    "The algorithm visits node 20, adding it to the output as the first visited value, so the visits counter becomes 1. Post-order handles a node only after its subtrees are done, and having just arrived at 20, nothing else remains to process there.",
+    "The traversal arrives at node 40 at depth 2, with only 20 visited so far, after finishing 20. Post-order must explore a node's children before visiting the node itself, so 40 is entered but not yet visited.",
+    "The traversal visits node 40, adding it to the output after 20, so the visited count reaches 2. Post-order handles a node only after its children are finished, so 40 can be visited now that nothing beneath it remains.",
+    "The traversal visits node 30, the third node recorded, after its children 20 and 40 were already visited. Post-order visits a node only after both of its subtrees are finished, so 30 comes after 20 and 40.",
+    "The traversal arrives at node 70 at depth 1, now that the left subtree (20, 40, 30) has been fully visited. Post-order must finish every node in a subtree before its parent, so 70's own children get explored before 70 is visited.",
+    "The traversal arrives at node 60 at depth 2, after finishing the left subtree of 50 (20, 40, 30 are already visited). Post-order must fully process a node's children before the node itself, so it enters 60 now to check its subtrees first.",
+    "The algorithm visits node 60, making it the fourth node recorded, after 20, 40 and 30. In post-order a node is visited only after both of its subtrees are finished, so 60 is handled now that its children have been dealt with.",
+    "The traversal arrives at node 80 at depth 2, after finishing the left subtree and visiting 20, 40, 30 and 60. Post-order must handle a node's children before the node itself, so 80 is entered now but not yet visited.",
+    "The algorithm visits node 80, adding it to the output as the fifth visited value after 20, 40, 30 and 60. Post-order handles a node only after its subtrees are finished, so 80 is visited now that it has nothing left to explore beneath it.",
+    "The traversal visits node 70, the sixth value recorded, after its children 60 and 80 are both finished. Post-order handles a node only once everything beneath it is done, so 70 comes after 60 and 80.",
+    "The traversal visits 50, the root, as the seventh and last node, adding it after 70 to the visited list, so the count reaches 7. In post-order a node is visited only after both its subtrees are done, so the root always comes last.",
+    "The traversal finishes: all 7 nodes are marked done, and the visit order is 20, 40, 30, 60, 80, 70, 50, with root 50 coming last. Post-order always visits both subtrees before their parent, so each node is handled only after everything beneath it."
+  ]
+}
