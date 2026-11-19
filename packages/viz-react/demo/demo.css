@@ -1,0 +1,128 @@
+/* Demo page only: the Visualizer app will own its layout. Tokens throughout. */
+body {
+  margin: 0;
+  background: var(--tk-bg);
+}
+
+.demo {
+  display: grid;
+  gap: var(--tk-space-6);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--tk-space-8) var(--tk-space-4) var(--tk-space-12);
+}
+
+.demo-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--tk-space-4);
+}
+
+.demo-title {
+  margin: 0;
+  font-size: var(--tk-text-title-lg);
+  line-height: var(--tk-text-title-lg-leading);
+  font-weight: var(--tk-text-title-lg-weight);
+  letter-spacing: var(--tk-text-title-lg-tracking);
+  color: var(--tk-fg);
+}
+
+.demo-meta {
+  margin: var(--tk-space-1) 0 0;
+  font-family: var(--tk-font-mono);
+  font-size: var(--tk-text-caption);
+  color: var(--tk-faint);
+}
+
+.demo-select {
+  display: grid;
+  gap: var(--tk-space-1);
+  font-size: var(--tk-text-label);
+  font-weight: var(--tk-text-label-weight);
+  color: var(--tk-muted);
+}
+
+.demo-select select {
+  min-height: 44px;
+  padding: 0 var(--tk-space-3);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-raised);
+  color: var(--tk-fg);
+  font: inherit;
+  font-size: 1rem;
+}
+
+/* The focal area: generous space, the step sentence leads, the array is the stage. */
+.demo-stage {
+  display: grid;
+  gap: var(--tk-space-5);
+  padding: var(--tk-space-6) var(--tk-space-4);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-lg);
+  background: var(--tk-raised);
+  box-shadow: var(--tk-shadow-sm);
+}
+
+.demo-stage .vr-narration {
+  font-size: var(--tk-text-title-sm);
+  line-height: var(--tk-text-title-sm-leading);
+}
+
+.demo-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-space-3);
+}
+
+.demo-controls button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--tk-space-4);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-raised);
+  color: var(--tk-fg);
+  font: inherit;
+  font-size: var(--tk-text-body-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.demo-controls button:hover:not(:disabled) {
+  background: var(--tk-surface);
+}
+
+.demo-controls button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.demo-position {
+  margin: 0;
+  font-size: var(--tk-text-body-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--tk-muted);
+}
+
+.demo-panels {
+  display: grid;
+  gap: var(--tk-space-4);
+}
+
+@media (min-width: 64rem) {
+  .demo {
+    padding-inline: var(--tk-space-8);
+  }
+
+  .demo-stage {
+    padding: var(--tk-space-8);
+  }
+
+  .demo-panels {
+    grid-template-columns: 2fr 1fr 1fr;
+    align-items: start;
+  }
+}

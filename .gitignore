@@ -10,3 +10,8 @@ Thumbs.db
 # Local cross-repo dev loop (yalc)
 .yalc/
 yalc.lock
+
+# viz-react demo
+packages/viz-react/demo-dist/
+packages/viz-react/test-results/
+packages/viz-react/playwright-report/

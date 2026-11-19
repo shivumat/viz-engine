@@ -1,0 +1,14 @@
+{
+  "extends": "@shivumat/config/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["node", "vite/client"],
+    "customConditions": ["@shivumat/source"],
+    "resolveJsonModule": true
+  },
+  "include": ["src", "demo", "tests", "vitest.config.ts", "playwright.config.ts", "vite.config.ts"]
+}
