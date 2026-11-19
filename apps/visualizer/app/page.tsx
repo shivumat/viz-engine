@@ -30,6 +30,17 @@ export default function Home() {
                 </Link>
               </li>
             ))}
+            {topic === "sorting" ? (
+              <li>
+                <Link className="vz-card vz-card-compare" href="/sorting/compare">
+                  <span className="vz-card-title">Compare two sorts</span>
+                  <span className="vz-card-summary">
+                    Race any two of them on the same values and watch the counters.
+                  </span>
+                  <span className="vz-card-meta">side by side · one clock</span>
+                </Link>
+              </li>
+            ) : null}
           </ul>
         </section>
       ))}

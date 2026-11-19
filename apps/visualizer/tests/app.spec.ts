@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { CATALOG } from "../lib/catalog";
 
-const pages = ["/", ...CATALOG.map(({ meta }) => `/${meta.topic}/${meta.id}`)];
+const pages = ["/", "/sorting/compare", ...CATALOG.map(({ meta }) => `/${meta.topic}/${meta.id}`)];
 const viewports = [
   { name: "mobile", width: 390, height: 844 },
   { name: "desktop", width: 1440, height: 900 },
@@ -245,4 +245,17 @@ test.describe("data structures", () => {
       /2 points to 1/,
     );
   });
+});
+
+test("compare mode races two sorts and reports which finishes first", async ({ page }) => {
+  await page.goto("/sorting/compare");
+  await page.waitForSelector("[data-ready]");
+  await expect(page.locator(".vz-compare-verdict")).toContainText("Merge sort");
+  await page.keyboard.press("End");
+  await expect(page.locator(".vz-compare-status").first()).toContainText("Done");
+  await page.getByLabel("Values for both").fill("3, 1, 2");
+  await page.getByRole("button", { name: "Race" }).click();
+  await expect(page.locator(".vz-compare-status").first()).toContainText("Step 1");
+  await page.locator("select").first().selectOption("insertion-sort");
+  await expect(page.locator(".vz-compare-side").first()).toHaveAttribute("aria-label", /Insertion/);
 });

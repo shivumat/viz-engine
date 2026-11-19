@@ -125,7 +125,7 @@ export function Visualizer({
   );
 }
 
-function ArrayStage({
+export function ArrayStage({
   state,
   highlights,
   following,
