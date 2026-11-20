@@ -69,7 +69,7 @@ test("keyboard steps, the URL is shareable, and a shared link opens on its step"
 });
 
 test("home links to every algorithm and unknown pages 404", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#topic-sorting");
   await page.getByRole("link", { name: /Merge sort/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Merge sort");
   const res = await page.goto("/sorting/not-real");
@@ -260,7 +260,7 @@ test("compare mode races two sorts and reports which finishes first", async ({ p
   await expect(page.locator(".vz-compare-side").first()).toHaveAttribute("aria-label", /Insertion/);
 });
 
-test("home: every topic is on the learning path once, and the filter narrows the cards", async ({
+test("home: every topic is on the learning path once, and search narrows the pages", async ({
   page,
 }) => {
   const { PATH } = await import("../lib/path");
@@ -269,14 +269,51 @@ test("home: every topic is on the learning path once, and the filter narrows the
   expect([...onPath].sort()).toEqual(Object.keys(TOPICS).sort());
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  const cards = page.locator(".vz-card");
-  const all = await cards.count();
-  await page.getByLabel("Find an algorithm or structure").fill("shortest path");
-  await expect(page.locator(".vz-find-status")).toContainText("of");
-  expect(await cards.count()).toBeLessThan(all);
-  await expect(page.getByRole("link", { name: /Dijkstra/ })).toBeVisible();
-  await page.getByLabel("Find an algorithm or structure").fill("zzzz");
-  await expect(page.locator(".vz-find-status")).toContainText("Nothing matches");
+  await page.getByRole("button", { name: /Search \d+ pages/ }).click();
+  const box = page.getByRole("combobox", { name: "Find an algorithm or structure" });
+  await expect(box).toBeFocused();
+  const options = page.getByRole("option");
+  const all = await options.count();
+  await box.fill("shortest path");
+  await expect(page.locator(".vz-palette .vz-find-status")).toContainText("of");
+  expect(await options.count()).toBeLessThan(all);
+  await expect(page.getByRole("option", { name: /Dijkstra/ })).toBeVisible();
+  await box.fill("zzzz");
+  await expect(page.locator(".vz-palette .vz-find-status")).toContainText("Nothing matches");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".vz-palette")).not.toBeVisible();
+  // "/" opens it from anywhere; Enter opens the highlighted page.
+  await page.keyboard.press("/");
+  await box.fill("bubble");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/sorting\/bubble-sort$/);
+});
+
+test("home: the path map shows one topic at a time, with a link per topic", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator(".vz-topic:visible")).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(3600);
+  await page.getByRole("link", { name: /^Graphs \d+/ }).click();
+  await expect(page).toHaveURL(/#topic-graphs$/);
+  await expect(page.locator(".vz-topic:visible h2")).toHaveText("Graphs");
+  await expect(page.getByRole("link", { name: /^Graphs \d+/ })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await page.goto("/#topic-heaps");
+  await expect(page.locator(".vz-topic:visible h2")).toHaveText("Heaps");
+});
+
+test("home without JavaScript: every topic and card is in the page", async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  const { TOPICS } = await import("../lib/catalog");
+  await expect(page.locator(".vz-topic")).toHaveCount(Object.keys(TOPICS).length);
+  expect(await page.locator(".vz-card").count()).toBeGreaterThan(50);
+  await ctx.close();
 });
 
 test("home: the hero bench pauses on request and stays still under reduced motion", async ({

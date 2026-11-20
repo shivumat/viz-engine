@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CompareBench } from "../../../components/CompareBench";
+import { vtName } from "../../../lib/vt";
 
 export const metadata: Metadata = {
   title: "Compare two sorts",
@@ -16,7 +17,12 @@ export default function ComparePage() {
         <span>Sorting</span>
       </nav>
       <header className="vz-algo-header">
-        <h1 className="vz-title vz-algo-title">Compare two sorts</h1>
+        <h1
+          className="vz-title vz-algo-title"
+          style={{ viewTransitionName: vtName("/sorting/compare") }}
+        >
+          Compare two sorts
+        </h1>
         <p className="vz-algo-summary">
           The same values, two algorithms, one clock: both advance one step per tick. The counters
           under each side show the comparisons and moves it has spent so far.

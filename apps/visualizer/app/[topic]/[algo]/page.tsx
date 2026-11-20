@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AlgorithmBench } from "../../../components/AlgorithmBench";
 import { CATALOG, findDef, TOPICS } from "../../../lib/catalog";
 import { SITE_URL } from "../../../lib/site";
+import { vtName } from "../../../lib/vt";
 
 interface Params {
   topic: string;
@@ -43,7 +44,12 @@ export default async function AlgorithmPage({ params }: { params: Promise<Params
         <span>{TOPICS[topic]?.title ?? topic}</span>
       </nav>
       <header className="vz-algo-header">
-        <h1 className="vz-title vz-algo-title">{meta.title}</h1>
+        <h1
+          className="vz-title vz-algo-title"
+          style={{ viewTransitionName: vtName(`/${meta.topic}/${meta.id}`) }}
+        >
+          {meta.title}
+        </h1>
         <p className="vz-algo-summary">{def.summary}</p>
         <p className="vz-meta">
           {meta.complexity.time} time · {meta.complexity.space} space
