@@ -18,6 +18,7 @@ import { moods, toHex } from "@shivumat/tokens";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SiteAnalytics } from "../components/SiteAnalytics";
 import { benchCss } from "../lib/bench-theme";
 import { LAUNCHED, SITE_NAME, SITE_URL } from "../lib/site";
 
@@ -59,6 +60,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main id="main" className="vz-main">
           {children}
         </main>
+        <footer className="vz-footer">
+          <p>
+            Anonymous visit counts, no cookies. Browsers that send Do Not Track or Global Privacy
+            Control aren&rsquo;t counted. <a href="https://www.shivumat.me/privacy">Privacy</a>
+          </p>
+        </footer>
+        <SiteAnalytics />
       </body>
     </html>
   );
