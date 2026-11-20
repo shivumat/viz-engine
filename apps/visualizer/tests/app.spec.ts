@@ -494,3 +494,60 @@ test.describe("lab mood on the bench (D40)", () => {
     });
   });
 });
+
+test.describe("analytics (PM W1 spec)", () => {
+  const events = () =>
+    ((window as unknown as { vaq?: unknown[][] }).vaq ?? [])
+      .filter((e) => e[0] === "event")
+      .map((e) => (e[1] as { name: string }).name);
+
+  test("session_start once, forward and back once each, share and tutor", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/sorting/bubble-sort?step=3");
+    await page.waitForTimeout(400);
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await page.getByRole("button", { name: "Copy link to this step" }).click();
+    await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(
+      /\/sorting\/bubble-sort\?step=3$/,
+    );
+    await page.getByRole("button", { name: "Explain this step" }).click();
+    const names = await page.evaluate(events);
+    expect(names.filter((n) => n === "session_start")).toHaveLength(1);
+    expect(names.filter((n) => n === "play_or_step")).toHaveLength(1);
+    expect(names.filter((n) => n === "step_back_or_scrub")).toHaveLength(1);
+    expect(names).toContain("share_created");
+    expect(names).toContain("tutor_opened");
+    // A second page in the same session does not start a new session.
+    await page.goto("/sorting/insertion-sort");
+    await page.waitForTimeout(300);
+    expect((await page.evaluate(events)).filter((n) => n === "session_start")).toHaveLength(0);
+  });
+
+  test("sends nothing when the browser asks not to be tracked", async ({ page }) => {
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, "doNotTrack", { get: () => "1" }),
+    );
+    await page.goto("/sorting/bubble-sort?step=3");
+    await page.waitForTimeout(400);
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowLeft");
+    expect(await page.evaluate(events)).toEqual([]);
+  });
+
+  test("the footer says what is counted and links to the privacy note", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".vz-footer")).toContainText("no cookies");
+    await expect(page.locator(".vz-footer a")).toHaveAttribute(
+      "href",
+      "https://www.shivumat.me/privacy",
+    );
+  });
+});

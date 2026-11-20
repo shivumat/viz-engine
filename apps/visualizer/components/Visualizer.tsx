@@ -26,6 +26,7 @@ import {
 import { createSonifier } from "@shivumat/tokens/moods";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { StageState } from "../lib/catalog";
+import { ShareStep, useBenchAnalytics } from "./BenchAnalytics";
 import { SoundToggle, useLabEffects } from "./LabEffects";
 import { TutorPanel, type TutorTarget } from "./TutorPanel";
 
@@ -58,6 +59,7 @@ export function Visualizer({
   const sparkRef = useRef<HTMLCanvasElement>(null);
   const sonifier = useMemo(() => createSonifier(), []);
   useLabEffects(stageRef, sparkRef, state.index, state.mode === "scrubbing", sonifier, ready);
+  useBenchAnalytics(state, ready);
 
   useEffect(() => {
     const fromUrl = Number(new URLSearchParams(window.location.search).get("step"));
@@ -163,7 +165,10 @@ export function Visualizer({
 
       <div className="vz-bench-controls" role="group" aria-label="Playback">
         <Transport state={state} player={player} />
-        <SoundToggle sonifier={sonifier} />
+        <div className="vz-bench-extras">
+          <SoundToggle sonifier={sonifier} />
+          <ShareStep index={state.index} />
+        </div>
         <p className="vz-hint">
           <kbd>Space</kbd> play · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>Home</kbd> <kbd>End</kbd>{" "}
           jump · drag the strip to scrub

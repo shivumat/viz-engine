@@ -6,6 +6,7 @@
  * the step. Nothing is fetched until the reader asks, so it adds no cost and no layout shift.
  */
 import type { Trace } from "@shivumat/viz-core";
+import { routeOf, vizEvent } from "../lib/analytics";
 import { traceFingerprint, type TutorFile } from "@shivumat/viz-tutor";
 import { useEffect, useId, useMemo, useState } from "react";
 
@@ -124,7 +125,10 @@ export function TutorPanel({
           className="vz-tutor-toggle"
           aria-expanded={open}
           aria-controls={bodyId}
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => {
+            if (!open) vizEvent("tutor_opened", { algo: routeOf(window.location.pathname) });
+            setOpen((o) => !o);
+          }}
         >
           {open ? "Hide" : "Explain this step"}
         </button>
