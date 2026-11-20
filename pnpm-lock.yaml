@@ -32,6 +32,9 @@ importers:
 
   apps/visualizer:
     dependencies:
+      '@fontsource-variable/bricolage-grotesque':
+        specifier: 5.3.0
+        version: 5.3.0
       '@fontsource/ibm-plex-mono':
         specifier: 5.3.0
         version: 5.3.0
@@ -39,8 +42,8 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       '@shivumat/tokens':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.2.0
+        version: 0.2.0
       '@shivumat/viz-algorithms':
         specifier: workspace:*
         version: link:../../packages/viz-algorithms
@@ -111,8 +114,8 @@ importers:
   packages/viz-react:
     dependencies:
       '@shivumat/tokens':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.2.0
+        version: 0.2.0
       '@shivumat/viz-core':
         specifier: workspace:*
         version: link:../viz-core
@@ -319,6 +322,9 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@fontsource-variable/bricolage-grotesque@5.3.0':
+    resolution: {integrity: sha512-TLi9Q4hJjS2UvoTMRSS2nHu6c4R56lAw60NR9QYtVRCHn0XtsFpiEhNffZ8Glsoxu6wEEwLKBP8lb94J52PNBA==}
 
   '@fontsource/ibm-plex-mono@5.3.0':
     resolution: {integrity: sha512-eTgnZjZEGk1QtD3ZstF+Vclo2HLAni8YMy34/DxllwZvyz1lR/1RF/xTiAquOBO7MvqBx8D2Ig2WCPMVfdZu7Q==}
@@ -732,8 +738,8 @@ packages:
       prettier: ^3.10.0
       typescript: ~6.0.3
 
-  '@shivumat/tokens@0.1.0':
-    resolution: {integrity: sha512-ejRbJro+7bfacmtnzyk5rMfcN2XsSKkXg4xDWSiLEvng+MLjncPdZxIShUSg29GuZn9p9ZI6AyygPLyXKrhQjw==}
+  '@shivumat/tokens@0.2.0':
+    resolution: {integrity: sha512-zejTmfp4w78cNeQYK5gcC5UdTlbna3tNfkJnpuvqGodf34CzTrho91+jbmHeQJ2eJy89+zsOYx3qtDKjqhuEjA==}
     engines: {node: '>=24'}
 
   '@stablelib/base64@1.0.1':
@@ -1736,6 +1742,8 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
+  '@fontsource-variable/bricolage-grotesque@5.3.0': {}
+
   '@fontsource/ibm-plex-mono@5.3.0': {}
 
   '@fontsource/ibm-plex-sans@5.3.0': {}
@@ -2006,7 +2014,7 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@shivumat/tokens@0.1.0': {}
+  '@shivumat/tokens@0.2.0': {}
 
   '@stablelib/base64@1.0.1': {}
 

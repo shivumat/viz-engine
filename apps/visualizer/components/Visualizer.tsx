@@ -23,8 +23,10 @@ import {
   VariablesPanel,
   type CostBound,
 } from "@shivumat/viz-react";
-import { useEffect, useState } from "react";
+import { createSonifier } from "@shivumat/tokens/moods";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { StageState } from "../lib/catalog";
+import { SoundToggle, useLabEffects } from "./LabEffects";
 import { TutorPanel, type TutorTarget } from "./TutorPanel";
 
 type Sheet = "code" | "tutor" | "vars" | "cost";
@@ -52,6 +54,10 @@ export function Visualizer({
   const reducedMotion = usePrefersReducedMotion();
   const [ready, setReady] = useState(false);
   const [sheet, setSheet] = useState<Sheet>("code");
+  const stageRef = useRef<HTMLDivElement>(null);
+  const sparkRef = useRef<HTMLCanvasElement>(null);
+  const sonifier = useMemo(() => createSonifier(), []);
+  useLabEffects(stageRef, sparkRef, state.index, state.mode === "scrubbing", sonifier, ready);
 
   useEffect(() => {
     const fromUrl = Number(new URLSearchParams(window.location.search).get("step"));
@@ -73,10 +79,11 @@ export function Visualizer({
   const previous = trace.steps[state.index - 1];
 
   return (
-    <div className="vz-bench" data-ready={ready || undefined}>
+    <div className="vz-bench" data-mood="lab" data-ready={ready || undefined}>
       <section className="vz-bench-main" aria-label="Current step">
         <Narration step={step} />
-        <div className="vz-stage">
+        <div className="vz-stage" ref={stageRef}>
+          <canvas ref={sparkRef} className="vz-sparks" aria-hidden="true" />
           {isChart(step.state) ? (
             <ChartView
               state={step.state}
@@ -156,6 +163,7 @@ export function Visualizer({
 
       <div className="vz-bench-controls" role="group" aria-label="Playback">
         <Transport state={state} player={player} />
+        <SoundToggle sonifier={sonifier} />
         <p className="vz-hint">
           <kbd>Space</kbd> play · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>Home</kbd> <kbd>End</kbd>{" "}
           jump · drag the strip to scrub

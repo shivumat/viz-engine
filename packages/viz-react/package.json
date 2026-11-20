@@ -39,7 +39,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@shivumat/tokens": "^0.1.0",
+    "@shivumat/tokens": "^0.2.0",
     "@shivumat/viz-core": "workspace:*"
   },
   "devDependencies": {

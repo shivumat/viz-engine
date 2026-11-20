@@ -3,13 +3,18 @@ import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource-variable/bricolage-grotesque/wght.css";
 import "@shivumat/tokens/tokens.css";
 import "@shivumat/tokens/viz.css";
 import "@shivumat/tokens/base.css";
+import "@shivumat/tokens/motion.css";
+/* Moods (D40): the site reads in marginalia; the bench is scoped to lab. */
+import "@shivumat/tokens/moods/marginalia.css";
+import "@shivumat/tokens/moods/lab.css";
 import "@shivumat/viz-react/styles.css";
 import "./globals.css";
 
-import { colors, toHex } from "@shivumat/tokens";
+import { moods, toHex } from "@shivumat/tokens";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -29,19 +34,19 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: toHex(colors.light.bg) },
-    { media: "(prefers-color-scheme: dark)", color: toHex(colors.dark.bg) },
+    { media: "(prefers-color-scheme: light)", color: toHex(moods.marginalia.palette.light.bg) },
+    { media: "(prefers-color-scheme: dark)", color: toHex(moods.marginalia.palette.dark.bg) },
   ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-mood="marginalia">
       <head>
         {/* Bench theme: token values, generated at build time (lib/bench-theme.ts). */}
         <style dangerouslySetInnerHTML={{ __html: benchCss }} />
       </head>
-      <body>
+      <body data-tk-texture>
         <a className="vz-skip" href="#main">
           Skip to content
         </a>

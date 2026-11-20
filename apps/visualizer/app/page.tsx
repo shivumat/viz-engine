@@ -1,6 +1,7 @@
 import type { ArrayState } from "@shivumat/viz-algorithms";
 import type { Trace } from "@shivumat/viz-core";
 import { HeroBench } from "../components/HeroBench";
+import { MoodMarks } from "../components/MoodMarks";
 import { TopicIndex, type IndexEntry, type IndexGroup } from "../components/TopicIndex";
 import { CATALOG, findDef, TOPICS } from "../lib/catalog";
 import { PATH } from "../lib/path";
@@ -40,12 +41,15 @@ export default function Home() {
   return (
     <>
       <header className="vz-hero">
-        <div className="vz-hero-text">
-          <h1 className="vz-title vz-hero-title">Watch an algorithm think</h1>
+        <MoodMarks className="vz-hero-text">
+          <h1 className="vz-title vz-hero-title">
+            Watch an algorithm <em data-tk-claim>think</em>
+          </h1>
           <p className="vz-lede">
             The algorithms and data structures a coding interview expects, one action at a time.
-            Each step shows the line of code it runs, the variables it changed and what it has cost
-            against its bound, and you can bring your own input.
+            Each step shows{" "}
+            <span data-tk-underline>the line of code it runs, the variables it changed</span> and
+            what it has cost against its bound, and you can bring your own input.
           </p>
           <p className="vz-hero-actions">
             <a className="vz-button vz-button-primary" href="#find">
@@ -55,7 +59,7 @@ export default function Home() {
               Start with Big-O
             </a>
           </p>
-        </div>
+        </MoodMarks>
         {heroTrace ? <HeroBench trace={heroTrace} href="/sorting/quick-sort" /> : null}
       </header>
 
