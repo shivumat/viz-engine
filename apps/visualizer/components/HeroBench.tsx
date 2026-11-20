@@ -51,7 +51,12 @@ export function HeroBench({ trace, href }: { trace: Trace<ArrayState>; href: str
   if (!step) return null;
 
   return (
-    <figure ref={ref} className="vz-bench vz-hero-bench" aria-label="Quick sort, running">
+    <figure
+      ref={ref}
+      className="vz-bench vz-hero-bench"
+      data-mood="lab"
+      aria-label="Quick sort, running"
+    >
       <div className="vz-hero-bench-head">
         <p className="vz-hero-bench-title">{trace.algorithm.title}</p>
         {reducedMotion ? null : (

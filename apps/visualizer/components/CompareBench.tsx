@@ -114,7 +114,7 @@ function Race({
       : `${(a < b ? left : right).meta.title} finishes ${Math.abs(a - b)} step${Math.abs(a - b) === 1 ? "" : "s"} ahead (${Math.min(a, b)} against ${Math.max(a, b)}).`;
 
   return (
-    <div className="vz-bench vz-compare" data-ready={ready || undefined}>
+    <div className="vz-bench vz-compare" data-mood="lab" data-ready={ready || undefined}>
       <p className="vz-compare-verdict">{verdict}</p>
       <div className="vz-compare-grid">
         <Side

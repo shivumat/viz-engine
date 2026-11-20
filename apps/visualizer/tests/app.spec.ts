@@ -405,3 +405,55 @@ test("SEO: sitemap lists every page, pages carry OG images, canonical and JSON-L
   // Not indexable until launch.
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
+
+test.describe("lab mood on the bench (D40)", () => {
+  const painted = () =>
+    document
+      .querySelector<HTMLCanvasElement>(".vz-sparks")
+      ?.getContext("2d")
+      ?.getImageData(0, 0, 4000, 4000)
+      .data.some((v, i) => i % 4 === 3 && v > 0) ?? false;
+
+  test("sparks on a swap the reader steps to, never on load; sound starts off", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/sorting/bubble-sort?step=3");
+    await expect(page.locator(".vz-bench")).toHaveAttribute("data-mood", "lab");
+    await expect(page.locator("html")).toHaveAttribute("data-mood", "marginalia");
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(painted)).toBe(false);
+    // Step 3 is a swap (opened by link: no sparks); step 4 compares; step 5 swaps again.
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(150);
+    expect(await page.evaluate(painted)).toBe(false);
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(120);
+    expect(await page.evaluate(painted)).toBe(true);
+    const sound = page.getByRole("button", { name: "Sound off" });
+    await expect(sound).toHaveAttribute("aria-pressed", "false");
+    await sound.click();
+    await expect(page.getByRole("button", { name: "Sound on" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  test("no sparks under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/sorting/bubble-sort?step=3");
+    await page.waitForTimeout(300);
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(150);
+    expect(await page.evaluate(painted)).toBe(false);
+  });
+
+  test("home: the pen marks the claim and the evidence, as decoration", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("h1")).toHaveText("Watch an algorithm think");
+    await expect(page.locator(".vz-hero-text svg[aria-hidden='true'] path.tk-pen")).toHaveCount(3, {
+      timeout: 4000,
+    });
+  });
+});
