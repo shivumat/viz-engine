@@ -715,13 +715,11 @@ body {
   scroll-margin-top: var(--tk-space-5);
 }
 
-.vz-find-label {
-  font-weight: 600;
-}
-
-.vz-find-row {
-  display: flex;
-  gap: var(--tk-space-2);
+.vz-find-title {
+  margin: 0;
+  font-size: var(--tk-text-title-lg);
+  line-height: var(--tk-text-title-lg-leading);
+  letter-spacing: var(--tk-text-title-lg-tracking);
 }
 
 .vz-find-input {
@@ -983,4 +981,201 @@ body {
 .vz-sheet,
 .vz-readouts {
   min-width: 0;
+}
+
+/* Path map (home) ---------------------------------------------------------
+ * The five stages are the navigation; one topic shows at a time in the panel below.
+ * Without JavaScript the panel holds every topic, stacked (the old index). */
+
+.vz-path-step {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.6em;
+  block-size: 1.6em;
+  margin-inline-end: var(--tk-space-2);
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-family: var(--tk-font-mono);
+  font-size: 0.8em;
+  font-weight: 500;
+}
+
+.vz-path-link[aria-current="true"] {
+  border-bottom-color: var(--tk-accent);
+  box-shadow: inset 3px 0 0 var(--tk-accent);
+  padding-inline-start: var(--tk-space-3);
+  color: var(--tk-accent);
+  font-weight: 600;
+}
+
+.vz-path-link {
+  transition:
+    padding var(--tk-duration-base) var(--tk-ease-spring),
+    color var(--tk-duration-fast) var(--tk-ease-out);
+}
+
+.vz-topic-panel {
+  display: grid;
+  gap: var(--tk-space-10);
+  scroll-margin-top: var(--tk-space-5);
+}
+
+/* .vz-topic sets display, so the hidden attribute needs saying explicitly. */
+.vz-topic[hidden] {
+  display: none;
+}
+
+.vz-index[data-enhanced] .vz-topic:not([hidden]) {
+  view-transition-name: topic-panel;
+}
+
+/* A floor so switching topics does not make the page jump; content sits at the top. */
+.vz-index[data-enhanced] .vz-topic-panel {
+  min-block-size: 24rem;
+  align-content: start;
+}
+
+.vz-topic {
+  align-content: start;
+}
+
+/* Search trigger and command palette */
+
+.vz-find {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vz-search-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-space-3);
+  max-inline-size: 32rem;
+  min-height: 48px;
+  padding: 0 var(--tk-space-3) 0 var(--tk-space-4);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-surface);
+  color: var(--tk-muted);
+  font: inherit;
+  font-size: 1rem;
+  text-align: start;
+  cursor: text;
+}
+
+.vz-search-trigger:hover {
+  border-color: var(--tk-accent);
+  color: var(--tk-fg);
+}
+
+.vz-search-trigger kbd,
+.vz-palette kbd {
+  padding: 0.1em 0.5em;
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-sm);
+  font-family: var(--tk-font-mono);
+  font-size: var(--tk-text-caption);
+  color: var(--tk-fg);
+}
+
+.vz-palette {
+  inline-size: min(40rem, calc(100vw - 2rem));
+  max-block-size: min(36rem, calc(100dvh - 4rem));
+  margin-block-start: 10vh;
+  padding: 0;
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-lg);
+  background: var(--tk-raised);
+  color: var(--tk-fg);
+  box-shadow: var(--tk-shadow-md);
+}
+
+.vz-palette::backdrop {
+  background: oklch(0.2 0.01 80 / 0.45);
+}
+
+.vz-palette-box {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  gap: var(--tk-space-2);
+  max-block-size: inherit;
+  padding: var(--tk-space-4);
+}
+
+.vz-palette-label {
+  font-weight: 600;
+}
+
+.vz-palette-results {
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--tk-line);
+}
+
+.vz-palette-option {
+  display: grid;
+  gap: 2px;
+  padding: var(--tk-space-2) var(--tk-space-3);
+  border-radius: var(--tk-radius-sm);
+  cursor: pointer;
+}
+
+.vz-palette-option[aria-selected="true"] {
+  background: var(--tk-accent-tint);
+  box-shadow: inset 3px 0 0 var(--tk-accent);
+}
+
+.vz-palette-title {
+  font-weight: 600;
+}
+
+.vz-palette-meta {
+  color: var(--tk-muted);
+  font-size: var(--tk-text-body-sm);
+}
+
+.vz-palette-close {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vz-palette[open] {
+    animation: palette-in var(--tk-duration-base) var(--tk-ease-spring);
+  }
+}
+
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+    scale: 0.98;
+  }
+}
+
+/* Page to page: a card's title flies into the page headline (names set inline). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+.vz-site {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--tk-duration-slow);
+  animation-timing-function: var(--tk-ease-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
