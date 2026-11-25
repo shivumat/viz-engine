@@ -1,7 +1,16 @@
 import { bfs, bigOGrowth, bubbleSort, minHeap } from "@shivumat/viz-algorithms";
 import { recordTrace, type Trace } from "@shivumat/viz-core";
 import { describe, expect, it } from "vitest";
-import { batchParams, estimateCost, TUTOR_MODEL } from "./batch.js";
+import { FakeProvider } from "@shivumat/llm-client/testing";
+import { createLlmClient } from "@shivumat/llm-client";
+import {
+  collectBatch,
+  estimateCost,
+  explainOne,
+  submitBatch,
+  TUTOR_MODEL,
+  tutorRequest,
+} from "./batch.js";
 import { checkExplanation, factNumbers, sentences } from "./check.js";
 import { customId, parseCustomId, stepFacts, traceFingerprint, userPrompt } from "./prompt.js";
 
@@ -93,10 +102,67 @@ describe("grounding check", () => {
 
 describe("batch requests", () => {
   it("use the tutor model at low effort with the shared system prompt", () => {
-    const p = batchParams({ custom_id: "a__b__0", user: "{}" });
-    expect(p.params.model).toBe(TUTOR_MODEL);
-    expect(p.params.output_config.effort).toBe("low");
-    expect(p.params.messages).toEqual([{ role: "user", content: "{}" }]);
+    const r = tutorRequest("{}");
+    expect(r.model).toBe(TUTOR_MODEL);
+    expect(r.effort).toBe("low");
+    expect(r.maxOutputTokens).toBe(4000);
+    expect(r.messages.map((m) => m.role)).toEqual(["system", "user"]);
+    expect(r.messages[1]).toEqual({ role: "user", content: "{}" });
+  });
+
+  it("go through llm-client's batch primitives and come back as outcomes", async () => {
+    const provider = new FakeProvider([], {
+      outcomes: {
+        sorting__bubble__0: {
+          kind: "ok",
+          output: "  Swap 5 and 1.  ",
+          inputTokens: 900,
+          outputTokens: 60,
+        },
+        sorting__bubble__1: { kind: "expired" },
+      },
+      pollsUntilEnded: 1,
+    });
+    const llm = createLlmClient({ provider, defaultModel: TUTOR_MODEL });
+    const requests = [0, 1].map((i) => ({ custom_id: `sorting__bubble__${i}`, user: "{}" }));
+    const { id } = await submitBatch(llm, requests);
+    expect(provider.batches[0]?.items[0]?.request).toMatchObject({
+      effort: "low",
+      task: "viz-tutor.explain",
+    });
+    expect((await collectBatch(llm, id)).status).toBe("in_progress");
+    const ended = await collectBatch(llm, id);
+    expect(ended.outcomes).toEqual(
+      expect.arrayContaining([
+        {
+          custom_id: "sorting__bubble__0",
+          text: "Swap 5 and 1.",
+          inputTokens: 900,
+          outputTokens: 60,
+        },
+        {
+          custom_id: "sorting__bubble__1",
+          text: null,
+          error: "expired",
+          inputTokens: 0,
+          outputTokens: 0,
+        },
+      ]),
+    );
+  });
+
+  it("fill one step directly, and treat a refusal as no explanation", async () => {
+    const llm = createLlmClient({
+      provider: new FakeProvider([
+        { kind: "ok", output: "One sentence. Two sentences.", inputTokens: 10, outputTokens: 5 },
+      ]),
+      defaultModel: TUTOR_MODEL,
+    });
+    expect(await explainOne(llm, "{}")).toEqual({
+      text: "One sentence. Two sentences.",
+      inputTokens: 10,
+      outputTokens: 5,
+    });
   });
 
   it("estimate cost from prompt size", () => {
