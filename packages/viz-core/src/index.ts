@@ -10,6 +10,7 @@ export type {
   Highlight,
   Json,
   Predict,
+  StepAction,
   Step,
   StepYield,
   Trace,

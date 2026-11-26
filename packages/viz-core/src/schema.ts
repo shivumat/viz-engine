@@ -5,7 +5,7 @@
  * `parseTrace`; non-TypeScript consumers use `vizJsonSchemas`.
  */
 import { z } from "zod";
-import type { AlgorithmMeta, Highlight, Json, Predict, Step, Trace } from "./types.js";
+import type { AlgorithmMeta, Highlight, Json, Predict, Step, StepAction, Trace } from "./types.js";
 
 const kebab = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** `array[3]`, `grid[2][5]`, `tree.left`, `graph.n7`, `stack` */
@@ -42,6 +42,14 @@ export const PredictSchema = z
     path: ["answer"],
   });
 
+export const StepActionSchema = z.object({
+  verb: z.string().regex(kebab, "verb must be kebab-case, e.g. compare or sift-up"),
+  targets: z.array(
+    z.string().regex(targetPath, "target must address the state, e.g. array[3] or tree.left"),
+  ),
+  detail: z.record(z.string(), JsonSchema).optional(),
+});
+
 export const StepSchema = z.object({
   index: z.number().int().nonnegative(),
   line: z.number().int().positive().nullable(),
@@ -51,6 +59,7 @@ export const StepSchema = z.object({
   highlights: z.array(HighlightSchema),
   counters: z.record(z.string(), z.number().int().nonnegative()),
   predict: PredictSchema.optional(),
+  action: StepActionSchema.optional(),
 });
 
 export const AlgorithmMetaSchema = z.object({
@@ -123,7 +132,8 @@ type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 const typesMatch: [
   Same<z.infer<typeof HighlightSchema>, Highlight>,
   Same<z.infer<typeof PredictSchema>, Predict>,
+  Same<z.infer<typeof StepActionSchema>, StepAction>,
   Same<z.infer<typeof StepSchema>, Step>,
   Same<z.infer<typeof AlgorithmMetaSchema>, AlgorithmMeta>,
-] = [true, true, true, true];
+] = [true, true, true, true, true];
 void typesMatch;

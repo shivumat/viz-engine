@@ -1,5 +1,6 @@
 import type { Algorithm, StepYield } from "@shivumat/viz-core";
 import { list, mark, range, type ArrayState } from "./shared.js";
+import { act, compared } from "./actions.js";
 
 const code = [
   "function bubbleSort(a: number[]) {",
@@ -38,6 +39,7 @@ export const bubbleSort: Algorithm<number[], ArrayState> = {
       vars: {},
       highlights: [],
       counters: counters(),
+      action: act("start", []),
     };
 
     for (let i = 0; i < n - 1; i++) {
@@ -56,6 +58,7 @@ export const bubbleSort: Algorithm<number[], ArrayState> = {
             ...mark(settled(i), "done"),
           ],
           counters: counters(),
+          action: compared([j, j + 1], x, y),
         };
         if (x > y) {
           a[j] = y;
@@ -68,6 +71,7 @@ export const bubbleSort: Algorithm<number[], ArrayState> = {
             vars: { i, j },
             highlights: [...mark([j, j + 1], "change"), ...mark(settled(i), "done")],
             counters: counters(),
+            action: act("swap", [j, j + 1]),
           };
         }
       }
@@ -78,6 +82,7 @@ export const bubbleSort: Algorithm<number[], ArrayState> = {
         vars: { i },
         highlights: mark(settled(i + 1), "done"),
         counters: counters(),
+        action: act("settle", [n - 1 - i]),
       };
     }
 
@@ -88,6 +93,7 @@ export const bubbleSort: Algorithm<number[], ArrayState> = {
       vars: {},
       highlights: mark(range(0, n - 1), "done"),
       counters: counters(),
+      action: act("finish", []),
     };
   },
 };

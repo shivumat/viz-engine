@@ -3,6 +3,7 @@
 - **Decision:** D47 (owner, 26 Nov 2026). Specimen: https://claude.ai/artifact/X9AUVeV1fsXabMDVK3uMWQ
 - **Zones:** the frame functions in `packages/viz-core/src/player/` are owner-reviewed (D38). Every phase that touches them ships with tests first and owner review.
 - **Status:** plan. Nothing in the app changes until phase 1 lands.
+- **Correction (phase 1):** `Step` lives in `viz-core/src/types.ts` and `schema.ts`, outside the owner-reviewed `trace/` and `player/`. The recorder keeps fields it doesn't intern (`...rest`), so `action` passes through it unchanged. Phase 1 therefore needs no change in an owner-reviewed path; the frame functions change from phase 2.
 
 ## The problem
 
@@ -45,15 +46,15 @@ Any engineer would draw it the same way, so it doesn't show the engine's real st
 
 ## Phases
 
-| #   | Repo                                  | What                                                                                                              | Done when                                                                   |
-| --- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| 0   | design-tokens                         | `choreo` module, mood physics, projection helpers; tokens 0.3.0                                                   | the commit rule holds for every primitive × every mood in tests             |
-| 1   | viz-engine (viz-core, owner-reviewed) | optional `Step.action` in the contract; sorting generators emit it                                                | a property test: every action names indices that exist in that step's state |
-| 2   | viz-engine                            | sorting family in the new language (balance, exchange, shelf)                                                     | 6 sorts render it; e2e and axe pass; reduced motion snaps                   |
-| 3   | viz-engine                            | recursion layers (2.5D): merge sort, quicksort, then backtracking and call-stack cards                            | layers match recursion depth in a test                                      |
-| 4   | viz-engine                            | graphs (relax pulse, frontier, queue tray) and heaps (threaded twin, invariant marks)                             | Dijkstra and heap pages render it; e2e pass                                 |
-| 5   | viz-engine                            | WebGL surfaces for DP tables and Big-O, three.js loaded only on those pages, **numbers projected as HTML labels** | the 2D text alternative matches; a page without WebGL falls back to flat    |
-| 6   | viz-engine                            | predict-lite (D46) in the new language                                                                            | a keyboard-only run can answer, reveal and skip                             |
+| #   | Repo                                           | What                                                                                                              | Done when                                                                                                             |
+| --- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 0   | design-tokens                                  | `choreo` module, mood physics, projection helpers; tokens 0.3.0                                                   | the commit rule holds for every primitive × every mood in tests                                                       |
+| 1   | viz-engine (viz-core contract, viz-algorithms) | optional `Step.action` in the contract; the six sorts emit it                                                     | a property test: every action is true to the states (a `swap` really swapped, a `settle` index holds its final value) |
+| 2   | viz-engine                                     | sorting family in the new language (balance, exchange, shelf)                                                     | 6 sorts render it; e2e and axe pass; reduced motion snaps                                                             |
+| 3   | viz-engine                                     | recursion layers (2.5D): merge sort, quicksort, then backtracking and call-stack cards                            | layers match recursion depth in a test                                                                                |
+| 4   | viz-engine                                     | graphs (relax pulse, frontier, queue tray) and heaps (threaded twin, invariant marks)                             | Dijkstra and heap pages render it; e2e pass                                                                           |
+| 5   | viz-engine                                     | WebGL surfaces for DP tables and Big-O, three.js loaded only on those pages, **numbers projected as HTML labels** | the 2D text alternative matches; a page without WebGL falls back to flat                                              |
+| 6   | viz-engine                                     | predict-lite (D46) in the new language                                                                            | a keyboard-only run can answer, reveal and skip                                                                       |
 
 Phases 2–6 each land per family, so the site never mixes half a family.
 

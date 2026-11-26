@@ -38,6 +38,10 @@
       "counters": {
         "comparisons": 0,
         "swaps": 0
+      },
+      "action": {
+        "verb": "start",
+        "targets": []
       }
     },
     {
@@ -71,6 +75,15 @@
         "choices": ["They swap", "Nothing; move on to the next pair"],
         "answer": 0,
         "explanation": "Bubble sort swaps a pair whenever the left value is larger."
+      },
+      "action": {
+        "verb": "compare",
+        "targets": ["array[0]", "array[1]"],
+        "detail": {
+          "left": 3,
+          "right": 1,
+          "relation": ">"
+        }
       }
     },
     {
@@ -97,6 +110,10 @@
       "counters": {
         "comparisons": 1,
         "swaps": 1
+      },
+      "action": {
+        "verb": "swap",
+        "targets": ["array[0]", "array[1]"]
       }
     },
     {
@@ -124,6 +141,15 @@
       "counters": {
         "comparisons": 2,
         "swaps": 1
+      },
+      "action": {
+        "verb": "compare",
+        "targets": ["array[1]", "array[2]"],
+        "detail": {
+          "left": 3,
+          "right": 2,
+          "relation": ">"
+        }
       }
     },
     {
@@ -150,6 +176,10 @@
       "counters": {
         "comparisons": 2,
         "swaps": 2
+      },
+      "action": {
+        "verb": "swap",
+        "targets": ["array[1]", "array[2]"]
       }
     },
     {
@@ -171,6 +201,10 @@
       "counters": {
         "comparisons": 2,
         "swaps": 2
+      },
+      "action": {
+        "verb": "settle",
+        "targets": ["array[2]"]
       }
     },
     {
@@ -202,6 +236,15 @@
       "counters": {
         "comparisons": 3,
         "swaps": 2
+      },
+      "action": {
+        "verb": "compare",
+        "targets": ["array[0]", "array[1]"],
+        "detail": {
+          "left": 1,
+          "right": 2,
+          "relation": "<"
+        }
       }
     },
     {
@@ -227,6 +270,10 @@
       "counters": {
         "comparisons": 3,
         "swaps": 2
+      },
+      "action": {
+        "verb": "settle",
+        "targets": ["array[1]"]
       }
     },
     {
@@ -254,6 +301,10 @@
       "counters": {
         "comparisons": 3,
         "swaps": 2
+      },
+      "action": {
+        "verb": "finish",
+        "targets": []
       }
     }
   ]

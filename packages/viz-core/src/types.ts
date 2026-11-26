@@ -35,6 +35,21 @@ export interface Predict {
   explanation?: string | undefined;
 }
 
+/**
+ * What the algorithm did to reach this step from the previous one, in its own vocabulary
+ * ("compare", "swap", "relax", "siftUp"). Views map verbs to motion (D47); a view that doesn't
+ * know a verb falls back to its default transition. Generators must keep it true to the state:
+ * producers test that a "swap" really swapped those two targets.
+ */
+export interface StepAction {
+  /** kebab-case verb from the algorithm family's vocabulary. */
+  verb: string;
+  /** What it acted on, addressed like `Highlight.target`: `array[3]`, `graph.n7`. */
+  targets: string[];
+  /** Small facts a view may show: the two compared values, the value written, an outcome. */
+  detail?: Record<string, Json> | undefined;
+}
+
 /** One frame of an algorithm run. Immutable once recorded. */
 export interface Step<S extends Json = Json> {
   /** Position in the trace, from 0 with no gaps. */
@@ -51,6 +66,8 @@ export interface Step<S extends Json = Json> {
   /** Running cost counters (comparisons, swaps, reads...). Never decrease. */
   counters: Record<string, number>;
   predict?: Predict | undefined;
+  /** What the algorithm did to get here. Optional: steps without it use the default transition. */
+  action?: StepAction | undefined;
 }
 
 /** What an algorithm generator yields; the recorder assigns `index`. */

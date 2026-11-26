@@ -1,5 +1,6 @@
 import type { Algorithm, StepYield } from "@shivumat/viz-core";
 import { list, mark, range, type ArrayState } from "./shared.js";
+import { act } from "./actions.js";
 
 const code = [
   "function mergeSort(a: number[], lo = 0, hi = a.length - 1) {",
@@ -56,6 +57,7 @@ export const mergeSort: Algorithm<number[], ArrayState> = {
         vars: vars(lo),
         highlights: [...mark(range(lo, mid), "compare"), ...mark(range(mid + 1, hi), "compare")],
         counters: counters(),
+        action: act("merge", [lo, hi], { mid }),
       };
       let k = lo;
       while (i < left.length && j < right.length) {
@@ -77,6 +79,7 @@ export const mergeSort: Algorithm<number[], ArrayState> = {
           vars: vars(k),
           highlights: mark([k], "change", "k"),
           counters: counters(),
+          action: act("write", [k], { value, from: takeLeft ? "left" : "right" }),
         };
         k++;
       }
@@ -92,6 +95,7 @@ export const mergeSort: Algorithm<number[], ArrayState> = {
           vars: vars(k),
           highlights: mark([k], "change", "k"),
           counters: counters(),
+          action: act("write", [k], { value, from: "left" }),
         };
         k++;
       }
@@ -107,6 +111,7 @@ export const mergeSort: Algorithm<number[], ArrayState> = {
           vars: vars(k),
           highlights: mark([k], "change", "k"),
           counters: counters(),
+          action: act("write", [k], { value, from: "right" }),
         };
         k++;
       }
@@ -122,6 +127,7 @@ export const mergeSort: Algorithm<number[], ArrayState> = {
         vars: { lo, mid, hi },
         highlights: mark(range(lo, hi), "active"),
         counters: counters(),
+        action: act("split", [lo, hi], { mid }),
       };
       yield* sort(lo, mid);
       yield* sort(mid + 1, hi);
@@ -135,6 +141,7 @@ export const mergeSort: Algorithm<number[], ArrayState> = {
       vars: {},
       highlights: [],
       counters: counters(),
+      action: act("start", []),
     };
     yield* sort(0, n - 1);
     yield {
@@ -144,6 +151,7 @@ export const mergeSort: Algorithm<number[], ArrayState> = {
       vars: {},
       highlights: mark(range(0, n - 1), "done"),
       counters: counters(),
+      action: act("finish", []),
     };
   },
 };
