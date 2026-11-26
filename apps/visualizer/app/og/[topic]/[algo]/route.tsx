@@ -23,26 +23,39 @@ export async function GET(
 
   if (!share.ok || !takeRender(clientIp(request.headers))) {
     if (!share.def) return new Response("Not found", { status: 404 });
-    // The static preview, built at deploy time. Not cached: a rate-limited request may succeed
-    // later, and an invalid one costs only this redirect.
-    return new Response(null, {
-      status: 307,
-      headers: {
-        location: `/${topic}/${algo}/opengraph-image`,
-        "cache-control": "no-store",
-        "x-share-fallback": share.ok ? "rate-limited" : share.reason,
-      },
-    });
+    return fallback(topic, algo, share.ok ? "rate-limited" : share.reason);
   }
 
   const { def, current, step, steps } = share;
-  const image = await ogImage({
-    context: `DSA Visualizer · ${TOPICS[topic]?.title ?? topic}`,
-    title: `${def.meta.title}, step ${step} of ${steps}`,
-    summary: current.narration,
-    meta: `${def.meta.complexity.time} time`,
-    bars: isArray(current.state) ? current.state.array : undefined,
+  try {
+    const image = await ogImage({
+      context: `DSA Visualizer · ${TOPICS[topic]?.title ?? topic}`,
+      title: `${def.meta.title}, step ${step} of ${steps}`,
+      summary: current.narration,
+      meta: `${def.meta.complexity.time} time`,
+      bars: isArray(current.state) ? current.state.array : undefined,
+    });
+    // Draw the whole image here, so a rendering failure is caught below, not mid-stream.
+    const png = await image.arrayBuffer();
+    return new Response(png, {
+      headers: { "content-type": "image/png", "cache-control": FOREVER },
+    });
+  } catch (error) {
+    // A link preview with the generic card beats a broken image.
+    console.error("share preview failed to draw", error);
+    return fallback(topic, algo, "render-error");
+  }
+}
+
+function fallback(topic: string, algo: string, reason: string) {
+  // The static preview, built at deploy time. Not cached: a rate-limited request may succeed
+  // later, and an invalid one costs only this redirect.
+  return new Response(null, {
+    status: 307,
+    headers: {
+      location: `/${topic}/${algo}/opengraph-image`,
+      "cache-control": "no-store",
+      "x-share-fallback": reason,
+    },
   });
-  image.headers.set("cache-control", FOREVER);
-  return image;
 }
