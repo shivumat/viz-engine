@@ -516,7 +516,7 @@ test.describe("analytics (PM W1 spec)", () => {
     await page.getByRole("button", { name: "Copy link to this step" }).click();
     await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(
-      /\/sorting\/bubble-sort\?step=3$/,
+      /\/s\/sorting\/bubble-sort\?step=3$/,
     );
     await page.getByRole("button", { name: "Explain this step" }).click();
     const names = await page.evaluate(events);
