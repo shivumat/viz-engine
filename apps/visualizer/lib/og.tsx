@@ -12,12 +12,18 @@ export const OG_SIZE = { width: 1200, height: 630 } as const;
 const c = colors.dark;
 const hex = (v: Parameters<typeof toHex>[0]) => toHex(v);
 
+/**
+ * The three faces the card uses, copied into the app (OFL, see assets/og-fonts/OFL.txt). Reading
+ * them from node_modules worked at build time but not in a Vercel function, where pnpm's
+ * symlinked path isn't part of the bundle; next.config.ts traces this folder into the
+ * /og/ function explicitly.
+ */
 async function fonts() {
-  const dir = (pkg: string) => join(process.cwd(), "node_modules", "@fontsource", pkg, "files");
+  const file = (name: string) => readFile(join(process.cwd(), "assets", "og-fonts", name));
   const [sans, sansBold, mono] = await Promise.all([
-    readFile(join(dir("ibm-plex-sans"), "ibm-plex-sans-latin-400-normal.woff")),
-    readFile(join(dir("ibm-plex-sans"), "ibm-plex-sans-latin-600-normal.woff")),
-    readFile(join(dir("ibm-plex-mono"), "ibm-plex-mono-latin-500-normal.woff")),
+    file("ibm-plex-sans-latin-400-normal.woff"),
+    file("ibm-plex-sans-latin-600-normal.woff"),
+    file("ibm-plex-mono-latin-500-normal.woff"),
   ]);
   return [
     { name: "Plex Sans", data: sans, weight: 400 as const },
