@@ -440,6 +440,68 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Recursion layers (D47) --------------------------------------------------- */
+
+.vr-layer-plate {
+  fill: var(--tk-line);
+}
+
+.vr-layer-plate[data-status="merging"] {
+  fill: color-mix(in oklab, var(--tk-viz-change) 22%, var(--tk-line));
+}
+
+.vr-layer-slot {
+  fill: none;
+  stroke: var(--tk-muted);
+  stroke-dasharray: 3 3;
+}
+
+.vr-prism-front,
+.vr-prism-top,
+.vr-prism-side {
+  fill: var(--tk-raised);
+  stroke: var(--tk-line-strong);
+  stroke-width: 1px;
+}
+
+.vr-prism-top {
+  fill: color-mix(in oklab, var(--tk-raised) 70%, white);
+}
+
+.vr-prism-side {
+  fill: color-mix(in oklab, var(--tk-raised) 78%, black);
+}
+
+.vr-layer-body.is-sorted .vr-prism-front {
+  stroke: var(--tk-viz-done);
+  stroke-width: 2px;
+}
+
+.vr-layer-body.is-feeding .vr-prism-front {
+  stroke: var(--tk-viz-compare);
+  stroke-dasharray: 6 4;
+  stroke-width: 2px;
+}
+
+.vr-layer-body.is-moving .vr-prism-front {
+  stroke: var(--tk-viz-change);
+  stroke-dasharray: 12 3 2 3;
+  stroke-width: 2px;
+}
+
+.vr-layer-value,
+.vr-layer-depth {
+  fill: var(--tk-fg);
+  font-family: var(--tk-font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vr-layer-depth {
+  fill: var(--tk-muted);
+  font-size: 11px;
+}
+
 /* Trace strip ----------------------------------------------------------- */
 
 .vr-strip-wrap {

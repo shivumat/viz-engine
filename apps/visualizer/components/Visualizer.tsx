@@ -12,6 +12,8 @@ import {
   CodePanel,
   CostMeter,
   LanesView,
+  LayersView,
+  recursionLayouts,
   Narration,
   ChartView,
   SceneView,
@@ -61,6 +63,23 @@ export function Visualizer({
   const sonifier = useMemo(() => createSonifier(), []);
   useLabEffects(stageRef, sparkRef, state.index, state.mode === "scrubbing", sonifier, ready);
   useBenchAnalytics(state, ready);
+  // Divide-and-conquer runs (their steps split ranges) can be shown as recursion layers (D47).
+  const layouts = useMemo(() => {
+    if (!trace.steps.some((s) => s.action?.verb === "split")) return undefined;
+    const first = trace.steps[0]?.state;
+    const n = first && "array" in first ? first.array.length : 0;
+    return recursionLayouts(
+      trace.steps.map((s) => s.action),
+      n,
+    );
+  }, [trace]);
+  const [view, setView] = useState<"layers" | "bars">("layers");
+  // One height scale for the whole run, so layers never resize mid-merge.
+  const domain = useMemo((): [number, number] | undefined => {
+    const first = trace.steps[0]?.state;
+    if (!first || !("array" in first) || first.array.length === 0) return undefined;
+    return [Math.min(...first.array), Math.max(...first.array)];
+  }, [trace]);
 
   useEffect(() => {
     const fromUrl = Number(new URLSearchParams(window.location.search).get("step"));
@@ -85,6 +104,28 @@ export function Visualizer({
     <div className="vz-bench" data-mood="lab" data-ready={ready || undefined}>
       <section className="vz-bench-main" aria-label="Current step">
         <Narration step={step} />
+        {layouts ? (
+          <fieldset className="vz-view">
+            <legend>View</legend>
+            {(
+              [
+                ["layers", "Layers"],
+                ["bars", "Bars"],
+              ] as const
+            ).map(([key, name]) => (
+              <label key={key}>
+                <input
+                  type="radio"
+                  name="stage-view"
+                  value={key}
+                  checked={view === key}
+                  onChange={() => setView(key)}
+                />
+                {name}
+              </label>
+            ))}
+          </fieldset>
+        ) : null}
         <div className="vz-stage" ref={stageRef}>
           <canvas ref={sparkRef} className="vz-sparks" aria-hidden="true" />
           {isChart(step.state) ? (
@@ -108,6 +149,26 @@ export function Visualizer({
                   : undefined
               }
               reducedMotion={reducedMotion}
+            />
+          ) : layouts && view === "layers" && "array" in step.state ? (
+            <LayersView
+              layouts={layouts}
+              index={state.index}
+              values={step.state.array}
+              lanes={step.state.lanes}
+              next={
+                following && "array" in following.state
+                  ? {
+                      values: following.state.array,
+                      lanes: following.state.lanes,
+                      action: following.action,
+                      t: state.progress,
+                    }
+                  : undefined
+              }
+              reducedMotion={reducedMotion}
+              physics={BENCH_PHYSICS}
+              domain={domain}
             />
           ) : (
             <ArrayStage
