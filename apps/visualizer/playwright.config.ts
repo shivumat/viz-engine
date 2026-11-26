@@ -4,6 +4,8 @@ export default defineConfig({
   testDir: "tests",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
+  // One retry on CI: a test that passes on retry is reported as flaky, not hidden.
+  retries: process.env.CI ? 1 : 0,
   reporter: "list",
   use: { baseURL: "http://localhost:4175" },
   projects: [
