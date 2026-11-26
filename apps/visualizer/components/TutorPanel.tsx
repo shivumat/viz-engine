@@ -10,6 +10,9 @@ import { routeOf, vizEvent } from "../lib/analytics";
 import { traceFingerprint, type TutorFile } from "@shivumat/viz-tutor";
 import { useEffect, useId, useMemo, useState } from "react";
 
+/** The published eval behind the panel's accuracy claim (D21). */
+const EVAL_URL = "https://www.shivumat.me/evals/step-tutor";
+
 type Load =
   | { kind: "idle" }
   | { kind: "loading" }
@@ -108,7 +111,9 @@ export function TutorPanel({
             "No explanation for this step: the one written didn’t pass the check against the step’s data."}
         </p>
         <p className="vz-tutor-provenance">
-          Written ahead of time for this input and checked against the step’s data.
+          Written ahead of time for this input and checked against the step’s data. In 100
+          hand-checked steps, none contradicted the step.{" "}
+          <a href={EVAL_URL}>How this was measured</a>
         </p>
       </>
     );

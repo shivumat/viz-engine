@@ -362,6 +362,11 @@ test.describe("Step Tutor panel", () => {
     await expect(panel).toContainText("didn’t pass the check");
     await page.keyboard.press("ArrowRight");
     await expect(panel).toContainText("Step 2 Fixture explanation 2.");
+    // The accuracy claim links to the published eval (D21).
+    await expect(panel.getByRole("link", { name: "How this was measured" })).toHaveAttribute(
+      "href",
+      "https://www.shivumat.me/evals/step-tutor",
+    );
     const results = await new AxeBuilder({ page }).include(".vz-tutor").analyze();
     expect(
       results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"),

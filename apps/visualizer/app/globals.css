@@ -78,7 +78,8 @@ body {
 }
 
 .vz-lede a,
-.vz-crumbs a {
+.vz-crumbs a,
+.vz-tutor-provenance a {
   color: var(--tk-accent);
 }
 
