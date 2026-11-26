@@ -1,8 +1,10 @@
-import { arrayFrame, type Highlight, type VizState } from "@shivumat/viz-core";
+import { arrayFrame, type Highlight, type StepAction, type VizState } from "@shivumat/viz-core";
 import { viz } from "@shivumat/tokens";
+import { physicsFor, type Physics } from "@shivumat/tokens/choreo";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { ArrayTransition } from "./ArrayView.js";
 import { cellHighlights, describeArray } from "./describe.js";
+import { arrayMarks } from "./semantics/array.js";
 
 const GAP = 10;
 const TOP = 56; // headroom for arcs and the compare bracket
@@ -21,6 +23,10 @@ export interface BarsViewProps {
   inPlay?: readonly [number, number] | undefined;
   reducedMotion?: boolean;
   label?: string;
+  /** What the shown step did to get here (D47): its marks are drawn finished at rest. */
+  action?: StepAction | undefined;
+  /** How bodies move, from the surface's mood (`physicsFor`). Default: notebook. */
+  physics?: Physics | undefined;
 }
 
 /** 1 inside the window (or with no window), DIM outside it. */
@@ -112,6 +118,8 @@ export function BarsView({
   inPlay,
   reducedMotion = false,
   label = "Array",
+  action,
+  physics = physicsFor("notebook"),
 }: BarsViewProps) {
   const descriptionId = useId();
   const [scrollRef, available] = useWidth<HTMLDivElement>();
@@ -124,6 +132,17 @@ export function BarsView({
   }
   const toValues = next?.values ?? values;
   const frame = arrayFrame(values, toValues, next?.t ?? 0, { reducedMotion });
+  // The step's meaning (compare, swap…) on top of the generic tween; see semantics/array.ts.
+  const marks = arrayMarks({
+    values,
+    toValues,
+    current: action,
+    next: next?.action,
+    t: next?.t ?? 0,
+    physics,
+    reducedMotion,
+  });
+  const ex = marks.exchange;
   const e = frame.t;
   const moving = next !== undefined && e > 0 && e < 1;
   const showingNext = next !== undefined && frame.showing === "to";
@@ -171,7 +190,7 @@ export function BarsView({
   const compared = cells.filter((c) => c.state === "compare").map((c) => c.index);
   const shownValues = showingNext ? toValues : values;
   const bracket =
-    compared.length === 2
+    compared.length === 2 && marks.beams.length === 0
       ? (() => {
           const [a, b] = compared as [number, number];
           const top =
@@ -239,8 +258,19 @@ export function BarsView({
               : (item.fromIndex ?? item.toIndex);
             const state = slot === null ? undefined : cells[slot]?.state;
             const h = heightOf(item.value);
-            const tx = item.x * step;
-            const ty = item.lift * LIFT;
+            const from = item.fromIndex;
+            const exchanging = ex && from !== null && (from === ex.a || from === ex.b);
+            const slotX =
+              exchanging && from === ex.a
+                ? ex.a + ex.dxA
+                : exchanging && ex
+                  ? ex.b + ex.dxB
+                  : item.x;
+            const tx = slotX * step;
+            const ty =
+              (exchanging && ex ? (from === ex.a ? ex.dyA : ex.dyB) : item.lift * LIFT) +
+              (from !== null ? (marks.lift[from] ?? 0) : 0);
+            const squash = exchanging && ex ? ex.squash : 1;
             const lockingIn =
               showingNext && slot !== null && state === "done" && !doneBefore.has(slot);
             const pop =
@@ -257,7 +287,7 @@ export function BarsView({
                 key={item.key}
                 className="vr-bar"
                 data-viz={state}
-                transform={`translate(${tx} ${baseY + ty}) translate(${w / 2} 0) scale(${pop}) translate(${-w / 2} 0)`}
+                transform={`translate(${tx} ${baseY + ty}) translate(${w / 2} 0) scale(${pop * (2 - squash)} ${pop * squash}) translate(${-w / 2} 0)`}
                 opacity={opacity === 1 ? undefined : opacity}
               >
                 <rect className="vr-bar-fill" x={0} y={-h} width={w} height={h} rx={4} />
@@ -269,6 +299,47 @@ export function BarsView({
                 <text className="vr-bar-value" x={w / 2} y={18} textAnchor="middle">
                   {item.value}
                 </text>
+              </g>
+            );
+          })}
+
+          {/* The balance: a compared pair lifts onto a beam that tips toward the larger value. */}
+          {marks.beams.map((beam, k) => {
+            const ha = heightOf(shownValues[beam.a] ?? lo) - (marks.lift[beam.a] ?? 0);
+            const hb = heightOf(shownValues[beam.b] ?? lo) - (marks.lift[beam.b] ?? 0);
+            const x1 = beam.a * step + w / 2;
+            const x2 = beam.b * step + w / 2;
+            const mid = (x1 + x2) / 2;
+            const y = baseY - Math.max(ha, hb) - 30;
+            const half = Math.max(w * 0.6, Math.abs(x2 - x1) / 2 + w * 0.35);
+            return (
+              <g key={`beam:${k}`} className="vr-beam" opacity={beam.opacity}>
+                {beam.a !== beam.b ? (
+                  <>
+                    <line
+                      className="vr-beam-bar"
+                      x1={mid - half}
+                      x2={mid + half}
+                      y1={y}
+                      y2={y}
+                      transform={`rotate(${beam.angle} ${mid} ${y})`}
+                    />
+                    <path
+                      className="vr-beam-fulcrum"
+                      d={`M${mid - 8} ${y + 14} L${mid} ${y + 2} L${mid + 8} ${y + 14} Z`}
+                    />
+                  </>
+                ) : null}
+                <g
+                  className="vr-beam-chip"
+                  opacity={beam.chipOpacity}
+                  transform={`translate(${mid} ${y - 22}) scale(${beam.chipScale})`}
+                >
+                  <rect x={-40} y={-13} width={80} height={24} rx={12} />
+                  <text y={4} textAnchor="middle">
+                    {beam.text}
+                  </text>
+                </g>
               </g>
             );
           })}

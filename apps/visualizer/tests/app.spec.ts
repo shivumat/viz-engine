@@ -556,3 +556,14 @@ test.describe("analytics (PM W1 spec)", () => {
     );
   });
 });
+
+test("a compare step shows the balance: the beam and the relation as text (D47)", async ({
+  page,
+}) => {
+  await page.goto("/sorting/bubble-sort?step=2");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await expect(page.locator(".vr-beam-chip text")).toHaveText("5 > 1");
+  await expect(page.locator(".vr-beam-bar")).toHaveCount(1);
+  // The old bracket gives way to the beam.
+  await expect(page.locator(".vr-bracket")).toHaveCount(0);
+});

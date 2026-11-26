@@ -23,6 +23,7 @@ import {
   VariablesPanel,
   type CostBound,
 } from "@shivumat/viz-react";
+import { physicsFor } from "@shivumat/tokens/choreo";
 import { createSonifier } from "@shivumat/tokens/moods";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { StageState } from "../lib/catalog";
@@ -112,9 +113,14 @@ export function Visualizer({
             <ArrayStage
               state={step.state}
               highlights={step.highlights}
+              action={step.action}
               following={
                 following && !isScene(following.state) && !isChart(following.state)
-                  ? { state: following.state, highlights: following.highlights }
+                  ? {
+                      state: following.state,
+                      highlights: following.highlights,
+                      action: following.action,
+                    }
                   : undefined
               }
               t={state.progress}
@@ -178,17 +184,27 @@ export function Visualizer({
   );
 }
 
+/** The bench is in the lab mood (D40), so bodies move with lab's physics (D47). */
+const BENCH_PHYSICS = physicsFor("lab");
+
 export function ArrayStage({
   state,
   highlights,
+  action,
   following,
   t,
   reducedMotion,
 }: {
   state: ArrayState;
   highlights: Trace<ArrayState>["steps"][number]["highlights"];
+  action?: Trace<ArrayState>["steps"][number]["action"];
   following:
-    { state: ArrayState; highlights: Trace<ArrayState>["steps"][number]["highlights"] } | undefined;
+    | {
+        state: ArrayState;
+        highlights: Trace<ArrayState>["steps"][number]["highlights"];
+        action?: Trace<ArrayState>["steps"][number]["action"];
+      }
+    | undefined;
   t: number;
   reducedMotion: boolean;
 }) {
@@ -204,10 +220,13 @@ export function ArrayStage({
                 highlights: following.highlights,
                 t,
                 inPlay: following.state.window,
+                action: following.action,
               }
             : undefined
         }
         inPlay={state.window}
+        action={action}
+        physics={BENCH_PHYSICS}
         reducedMotion={reducedMotion}
       />
       <LanesView lanes={state.lanes} />

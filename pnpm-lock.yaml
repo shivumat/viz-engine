@@ -42,8 +42,8 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       '@shivumat/tokens':
-        specifier: ^0.2.0
-        version: 0.2.0
+        specifier: ^0.3.0
+        version: 0.3.0
       '@shivumat/viz-algorithms':
         specifier: workspace:*
         version: link:../../packages/viz-algorithms
@@ -120,8 +120,8 @@ importers:
   packages/viz-react:
     dependencies:
       '@shivumat/tokens':
-        specifier: ^0.2.0
-        version: 0.2.0
+        specifier: ^0.3.0
+        version: 0.3.0
       '@shivumat/viz-core':
         specifier: workspace:*
         version: link:../viz-core
@@ -153,6 +153,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: 6.3.0
         version: 6.3.0(vite@8.3.8(@types/node@24.19.2)(yaml@2.9.1))
+      fast-check:
+        specifier: 4.10.2
+        version: 4.10.2
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -758,8 +761,8 @@ packages:
       '@opentelemetry/api':
         optional: true
 
-  '@shivumat/tokens@0.2.0':
-    resolution: {integrity: sha512-zejTmfp4w78cNeQYK5gcC5UdTlbna3tNfkJnpuvqGodf34CzTrho91+jbmHeQJ2eJy89+zsOYx3qtDKjqhuEjA==}
+  '@shivumat/tokens@0.3.0':
+    resolution: {integrity: sha512-3rTCWUIS0317XTiwhmKBA8HiSO3KikR/xhtK1WQ4LwQSHsVz3iwJTLu+1i+k9Fv9R5PY8x7/5PjoCSIt7GDA1A==}
     engines: {node: '>=24'}
 
   '@stablelib/base64@1.0.1':
@@ -2109,7 +2112,7 @@ snapshots:
       - undici
       - ws
 
-  '@shivumat/tokens@0.2.0': {}
+  '@shivumat/tokens@0.3.0': {}
 
   '@stablelib/base64@1.0.1': {}
 

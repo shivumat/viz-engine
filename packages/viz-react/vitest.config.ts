@@ -9,6 +9,10 @@ export default defineConfig({
     alias: [
       { find: /^@shivumat\/viz-core\/schema$/, replacement: core("schema.ts") },
       { find: /^@shivumat\/viz-core$/, replacement: core("index.ts") },
+      {
+        find: /^@shivumat\/viz-algorithms$/,
+        replacement: fileURLToPath(new URL("../viz-algorithms/src/index.ts", import.meta.url)),
+      },
     ],
   },
   test: { include: ["src/**/*.test.{ts,tsx}"] },
