@@ -75,6 +75,9 @@ importers:
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
+      '@shivumat/eval-kit':
+        specifier: 0.3.0
+        version: 0.3.0
       '@types/node':
         specifier: 24.19.2
         version: 24.19.2
@@ -740,6 +743,11 @@ packages:
       eslint: ^10.0.0
       prettier: ^3.10.0
       typescript: ~6.0.3
+
+  '@shivumat/eval-kit@0.3.0':
+    resolution: {integrity: sha512-j7t4YWtmbDKfwMuQ11UVgmdEVSOeuSPnvIg0TuqYU7N95oUkxvMKVjTSW1EXgt6eLsCqpP9miURidxSwvK81qQ==}
+    engines: {node: '>=24'}
+    hasBin: true
 
   '@shivumat/llm-client@0.3.1':
     resolution: {integrity: sha512-qoufmHMgciCezLm3ZkGJcn1mwO4dWs0UTrrsndvHEWDzJpKRj+wjk88V/kJNZ04MuUo+GsDC85w5UdEMqe4xJA==}
@@ -2081,6 +2089,10 @@ snapshots:
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
+
+  '@shivumat/eval-kit@0.3.0':
+    dependencies:
+      zod: 4.6.7
 
   '@shivumat/llm-client@0.3.1(@opentelemetry/api@1.10.0)':
     dependencies:
