@@ -6,6 +6,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   // One retry on CI: a test that passes on retry is reported as flaky, not hidden.
   retries: process.env.CI ? 1 : 0,
+  // GitHub's runners have 4 vCPUs; Playwright's CI default of 1 worker took 5.7 min for the suite.
+  workers: process.env.CI ? 3 : undefined,
   reporter: "list",
   use: { baseURL: "http://localhost:4175" },
   projects: [
