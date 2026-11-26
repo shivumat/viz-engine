@@ -65,8 +65,15 @@ function Side({
         <ArrayStage
           state={step.state}
           highlights={step.highlights}
+          action={step.action}
           following={
-            following ? { state: following.state, highlights: following.highlights } : undefined
+            following
+              ? {
+                  state: following.state,
+                  highlights: following.highlights,
+                  action: following.action,
+                }
+              : undefined
           }
           t={progress}
           reducedMotion={reducedMotion}

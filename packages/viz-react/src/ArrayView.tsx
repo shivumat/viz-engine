@@ -1,4 +1,4 @@
-import { arrayFrame, type Highlight, type VizState } from "@shivumat/viz-core";
+import { arrayFrame, type Highlight, type StepAction, type VizState } from "@shivumat/viz-core";
 import { viz } from "@shivumat/tokens";
 import { useId, type ReactNode } from "react";
 import { cellHighlights, describeArray } from "./describe.js";
@@ -23,6 +23,8 @@ export interface ArrayTransition {
   t: number;
   /** The next step's range still in play, if the algorithm narrows one. */
   inPlay?: readonly [number, number] | undefined;
+  /** What the next step does (D47); views that know the verb animate its meaning. */
+  action?: StepAction | undefined;
 }
 
 export interface ArrayViewProps {

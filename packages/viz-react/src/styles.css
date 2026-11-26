@@ -416,6 +416,30 @@
   stroke-linejoin: round;
 }
 
+.vr-beam-bar {
+  stroke: var(--tk-viz-compare);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-dasharray: 6 4; /* compare's non-colour signal */
+}
+
+.vr-beam-fulcrum {
+  fill: var(--tk-viz-compare);
+}
+
+.vr-beam-chip rect {
+  fill: var(--tk-bg);
+  stroke: var(--tk-viz-compare);
+  stroke-width: 1.5px;
+}
+
+.vr-beam-chip text {
+  fill: var(--tk-fg);
+  font-family: var(--tk-font-mono);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Trace strip ----------------------------------------------------------- */
 
 .vr-strip-wrap {
