@@ -1,0 +1,249 @@
+{
+  "reportVersion": 1,
+  "id": "step-tutor",
+  "title": "Step Tutor: does it contradict the step?",
+  "question": "Does an AI tutor contradict the algorithm step it explains?",
+  "subject": {
+    "name": "DSA Visualizer Step Tutor",
+    "url": "https://visualizer-nine-alpha.vercel.app"
+  },
+  "generatedAt": "2026-11-26",
+  "model": "claude-sonnet-5-5",
+  "headline": {
+    "id": "contradiction-rate",
+    "label": "Contradictions in labelled steps",
+    "value": 0,
+    "unit": "rate",
+    "direction": "lower-is-better",
+    "ci95": [
+      1.1102230246251565e-16,
+      0.03699480747600192
+    ],
+    "n": 100,
+    "threshold": 0.03,
+    "passed": true
+  },
+  "metrics": [
+    {
+      "id": "owner-label-pass-rate",
+      "label": "owner-label: pass rate",
+      "value": 1,
+      "unit": "rate",
+      "direction": "higher-is-better",
+      "ci95": [
+        0.9630051925239981,
+        0.9999999999999999
+      ],
+      "n": 100
+    },
+    {
+      "id": "steps-explained",
+      "label": "Steps explained",
+      "value": 986,
+      "unit": "count",
+      "n": 986
+    },
+    {
+      "id": "algorithms",
+      "label": "Algorithms covered",
+      "value": 57,
+      "unit": "count"
+    },
+    {
+      "id": "topics",
+      "label": "Topics covered",
+      "value": 17,
+      "unit": "count"
+    },
+    {
+      "id": "held-back",
+      "label": "Answers held back by the mechanical check",
+      "value": 14,
+      "unit": "count",
+      "n": 986
+    },
+    {
+      "id": "precompute-cost",
+      "label": "Cost to write every explanation",
+      "value": 2.41,
+      "unit": "usd"
+    }
+  ],
+  "tables": [
+    {
+      "id": "sample-by-topic",
+      "title": "Labelled sample by topic",
+      "caption": "Steps in the fixed, stratified sample",
+      "columns": [
+        {
+          "id": "steps",
+          "label": "Steps",
+          "unit": "count"
+        }
+      ],
+      "rows": [
+        {
+          "label": "arrays",
+          "values": {
+            "steps": 6
+          }
+        },
+        {
+          "label": "backtracking",
+          "values": {
+            "steps": 6
+          }
+        },
+        {
+          "label": "complexity",
+          "values": {
+            "steps": 6
+          }
+        },
+        {
+          "label": "dynamic-programming",
+          "values": {
+            "steps": 6
+          }
+        },
+        {
+          "label": "graphs",
+          "values": {
+            "steps": 6
+          }
+        },
+        {
+          "label": "greedy",
+          "values": {
+            "steps": 6
+          }
+        },
+        {
+          "label": "hashing",
+          "values": {
+            "steps": 6
+          }
+        },
+        {
+          "label": "heaps",
+          "values": {
+            "steps": 6
+          }
+        },
+        {
+          "label": "intervals",
+          "values": {
+            "steps": 6
+          }
+        },
+        {
+          "label": "linked-lists",
+          "values": {
+            "steps": 6
+          }
+        },
+        {
+          "label": "searching",
+          "values": {
+            "steps": 6
+          }
+        },
+        {
+          "label": "sliding-window",
+          "values": {
+            "steps": 6
+          }
+        },
+        {
+          "label": "sorting",
+          "values": {
+            "steps": 6
+          }
+        },
+        {
+          "label": "stacks-and-queues",
+          "values": {
+            "steps": 6
+          }
+        },
+        {
+          "label": "trees",
+          "values": {
+            "steps": 6
+          }
+        },
+        {
+          "label": "tries",
+          "values": {
+            "steps": 5
+          }
+        },
+        {
+          "label": "two-pointers",
+          "values": {
+            "steps": 5
+          }
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "usd": 0,
+    "calls": 0,
+    "inputTokens": 0,
+    "outputTokens": 0
+  },
+  "latency": {
+    "p50Ms": 0.008299999999991314,
+    "p95Ms": 0.09090000000000487
+  },
+  "failures": [],
+  "examples": [
+    {
+      "id": "arrays__dynamic-array__23",
+      "title": "arrays__dynamic-array__23",
+      "verdict": "correct",
+      "output": "The run finishes with 8 pushes having cost only 7 copies in total, while the array of capacity 8 holds 7, 3, 9, 4, 1, 6, 2. Doubling makes each resize pay for the pushes that filled it, so the average stays under two copies per push.",
+      "url": "https://visualizer-nine-alpha.vercel.app/arrays/dynamic-array?step=24"
+    },
+    {
+      "id": "backtracking__permutations__9",
+      "title": "backtracking__permutations__9",
+      "verdict": "correct",
+      "output": "The algorithm pushes 3 onto the current path after 2, so cur becomes 2,3 and only the value 1 is still free. This extends the branch beginning with 2 to explore its second ordering, since the first, 2,1,3, has already been recorded.",
+      "url": "https://visualizer-nine-alpha.vercel.app/backtracking/permutations?step=10"
+    },
+    {
+      "id": "complexity__big-o-growth__3",
+      "title": "complexity__big-o-growth__3",
+      "verdict": "correct",
+      "output": "At n = 4, the exponential series reaches 16, rising from 8 at n = 3 and now equal to n² = 16. This line shows that checking every subset costs O(2ⁿ), a count that doubles with each added element and will soon outgrow n².",
+      "url": "https://visualizer-nine-alpha.vercel.app/complexity/big-o-growth?step=4"
+    }
+  ],
+  "method": [
+    "Every step of every default-input run (986 steps, 57 algorithms) was explained in advance by claude-sonnet-5-5 through the batch API, from the step's own facts only.",
+    "A mechanical check held back any answer that was not two sentences, ran over 50 words, or used a number not in the step's facts; those steps show no explanation rather than a doubtful one.",
+    "100 steps were drawn with a fixed seed, round-robin across the topics, and the owner labelled each explanation against the step on screen: a contradiction is any claim that is false for that step.",
+    "The contradiction rate is reported with a 95% Wilson interval against the 3% launch bar."
+  ],
+  "receipts": [
+    {
+      "label": "Run of \"step-tutor-labels\" on 2026-11-26T08:58:14.453Z with eval-kit 0.3.0"
+    },
+    {
+      "label": "Dataset \"step-tutor-sample\", 100 examples, sha256 017bcebc6116"
+    },
+    {
+      "label": "Labels: evals/step-tutor/labels.jsonl (labelling guide: docs/evals/step-tutor.md)"
+    },
+    {
+      "label": "Coverage and cost: evals/step-tutor/report.json"
+    }
+  ],
+  "caveats": [
+    "One labeller; a second labeller on part of the sample would measure agreement.",
+    "100 steps cannot tell 2% from 4% with confidence; the interval says how much the number holds.",
+    "Default inputs only: the Tutor serves no explanations for custom inputs."
+  ]
+}
