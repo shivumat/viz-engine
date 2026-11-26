@@ -1,15 +1,33 @@
 /**
- * Message Batches for precomputing explanations (decision D15: the public Tutor is static
- * JSON). Batch requests cost half the normal price and most finish within an hour.
+ * Batches for precomputing explanations (decision D15: the public Tutor is static JSON). Batch
+ * requests cost half the normal price and most finish within an hour.
+ *
+ * Calls go through `@shivumat/llm-client` (pinned), its batch primitives and its typed errors, the
+ * same client every project uses. The settings match the run that produced the published
+ * explanations and the Tutor eval: Sonnet 5.5, low effort, 4,000 output tokens at most, no prompt
+ * cache breakpoint and no server-side refusal fallback (a refusal stays a refusal, never another
+ * model's answer).
  */
-import Anthropic from "@anthropic-ai/sdk";
+import {
+  AnthropicProvider,
+  createLlmClient,
+  type CompletionRequest,
+  type CompletionResult,
+  type LlmClient,
+} from "@shivumat/llm-client";
 import { SYSTEM_PROMPT } from "./prompt.js";
 
 /** Sonnet 5.5: the plan's choice for this job (cost); low effort, since each answer is short. */
 export const TUTOR_MODEL = "claude-sonnet-5-5";
+export const TUTOR_TASK = "viz-tutor.explain";
 
-/** A client reading ANTHROPIC_API_KEY from the environment (never from a file in the repo). */
-export const createClient = () => new Anthropic();
+/** A client whose provider reads ANTHROPIC_API_KEY from the environment (never from a file). */
+export const createClient = (): LlmClient =>
+  createLlmClient({
+    provider: new AnthropicProvider({ cacheSystemPrompt: false, refusalFallback: false }),
+    defaultModel: TUTOR_MODEL,
+  });
+
 /** Batch prices per million tokens for TUTOR_MODEL: half of $2 input / $10 output. */
 export const BATCH_PRICE = { inputPerMTok: 1, outputPerMTok: 5 } as const;
 
@@ -18,16 +36,17 @@ export interface TutorRequest {
   user: string;
 }
 
-export function batchParams(r: TutorRequest) {
+/** The llm-client request for one step's explanation. */
+export function tutorRequest(user: string): CompletionRequest {
   return {
-    custom_id: r.custom_id,
-    params: {
-      model: TUTOR_MODEL,
-      max_tokens: 4000,
-      output_config: { effort: "low" as const },
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user" as const, content: r.user }],
-    },
+    task: TUTOR_TASK,
+    model: TUTOR_MODEL,
+    messages: [
+      { role: "system", content: SYSTEM_PROMPT },
+      { role: "user", content: user },
+    ],
+    maxOutputTokens: 4000,
+    effort: "low",
   };
 }
 
@@ -46,8 +65,13 @@ export function estimateCost(requests: readonly TutorRequest[]): {
   return { inputTokens, outputTokens, usd };
 }
 
-export async function submitBatch(client: Anthropic, requests: readonly TutorRequest[]) {
-  return client.messages.batches.create({ requests: requests.map(batchParams) });
+export async function submitBatch(
+  client: LlmClient,
+  requests: readonly TutorRequest[],
+): Promise<{ id: string }> {
+  return client.submitBatch(
+    requests.map((r) => ({ customId: r.custom_id, request: tutorRequest(r.user) })),
+  );
 }
 
 export interface BatchOutcome {
@@ -58,34 +82,35 @@ export interface BatchOutcome {
   outputTokens: number;
 }
 
+/** The explanation in a result, or null for a refusal or an empty answer. */
+function textOf(result: CompletionResult): { text: string | null; error?: string } {
+  if (result.stopReason === "refusal") return { text: null, error: "refusal" };
+  const text = typeof result.output === "string" ? result.output.trim() : "";
+  return { text: text || null };
+}
+
 /** Status of a batch, and its results once it has ended. */
 export async function collectBatch(
-  client: Anthropic,
+  client: LlmClient,
   id: string,
 ): Promise<{ status: string; counts: Record<string, number>; outcomes?: BatchOutcome[] }> {
-  const batch = await client.messages.batches.retrieve(id);
-  const counts = { ...batch.request_counts } as unknown as Record<string, number>;
-  if (batch.processing_status !== "ended") return { status: batch.processing_status, counts };
+  const batch = await client.pollBatch(id);
+  const counts: Record<string, number> = { ...batch.counts };
+  if (batch.state !== "ended") return { status: batch.state, counts };
   const outcomes: BatchOutcome[] = [];
-  for await (const r of await client.messages.batches.results(id)) {
-    if (r.result.type === "succeeded") {
-      const m = r.result.message;
-      const text = m.content
-        .flatMap((b) => (b.type === "text" ? [b.text] : []))
-        .join(" ")
-        .trim();
+  for await (const r of client.batchResults(id, { task: TUTOR_TASK })) {
+    if (r.type === "succeeded") {
       outcomes.push({
-        custom_id: r.custom_id,
-        text: m.stop_reason === "refusal" ? null : text || null,
-        ...(m.stop_reason === "refusal" ? { error: "refusal" } : {}),
-        inputTokens: m.usage.input_tokens,
-        outputTokens: m.usage.output_tokens,
+        custom_id: r.customId,
+        ...textOf(r.result),
+        inputTokens: r.result.usage.inputTokens,
+        outputTokens: r.result.usage.outputTokens,
       });
     } else {
       outcomes.push({
-        custom_id: r.custom_id,
+        custom_id: r.customId,
         text: null,
-        error: r.result.type,
+        error: r.type,
         inputTokens: 0,
         outputTokens: 0,
       });
@@ -96,19 +121,14 @@ export async function collectBatch(
 
 /** One explanation, asked directly (full price, seconds): for filling the few steps a batch missed. */
 export async function explainOne(
-  client: Anthropic,
+  client: LlmClient,
   user: string,
 ): Promise<{ text: string | null; inputTokens: number; outputTokens: number }> {
-  const { params } = batchParams({ custom_id: "single", user });
-  const m = await client.messages.create(params);
-  const text = m.content
-    .flatMap((b) => (b.type === "text" ? [b.text] : []))
-    .join(" ")
-    .trim();
+  const result = await client.complete(tutorRequest(user));
   return {
-    text: m.stop_reason === "refusal" ? null : text || null,
-    inputTokens: m.usage.input_tokens,
-    outputTokens: m.usage.output_tokens,
+    text: textOf(result).text,
+    inputTokens: result.usage.inputTokens,
+    outputTokens: result.usage.outputTokens,
   };
 }
 

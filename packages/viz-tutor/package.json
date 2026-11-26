@@ -2,7 +2,7 @@
   "name": "@shivumat/viz-tutor",
   "version": "0.0.0",
   "private": true,
-  "description": "Step Tutor for the Visualizer: grounded prompts per step, a deterministic grounding check, and Message Batch helpers for precomputing explanations.",
+  "description": "Step Tutor for the Visualizer: grounded prompts per step, a deterministic grounding check, and batch helpers on llm-client for precomputing explanations.",
   "license": "MIT",
   "type": "module",
   "exports": {
@@ -29,7 +29,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.10.0",
+    "@shivumat/llm-client": "0.3.1",
     "@shivumat/viz-core": "workspace:*"
   },
   "devDependencies": {

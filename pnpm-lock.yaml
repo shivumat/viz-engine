@@ -162,9 +162,9 @@ importers:
 
   packages/viz-tutor:
     dependencies:
-      '@anthropic-ai/sdk':
-        specifier: 1.10.0
-        version: 1.10.0(zod@4.6.7)
+      '@shivumat/llm-client':
+        specifier: 0.3.1
+        version: 0.3.1(@opentelemetry/api@1.10.0)
       '@shivumat/viz-core':
         specifier: workspace:*
         version: link:../viz-core
@@ -741,6 +741,15 @@ packages:
       prettier: ^3.10.0
       typescript: ~6.0.3
 
+  '@shivumat/llm-client@0.3.1':
+    resolution: {integrity: sha512-qoufmHMgciCezLm3ZkGJcn1mwO4dWs0UTrrsndvHEWDzJpKRj+wjk88V/kJNZ04MuUo+GsDC85w5UdEMqe4xJA==}
+    engines: {node: '>=24'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.9.0
+    peerDependenciesMeta:
+      '@opentelemetry/api':
+        optional: true
+
   '@shivumat/tokens@0.2.0':
     resolution: {integrity: sha512-zejTmfp4w78cNeQYK5gcC5UdTlbna3tNfkJnpuvqGodf34CzTrho91+jbmHeQJ2eJy89+zsOYx3qtDKjqhuEjA==}
     engines: {node: '>=24'}
@@ -1278,6 +1287,33 @@ packages:
   obug@3.0.0:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
+
+  openai@7.59.0:
+    resolution: {integrity: sha512-wPYKJkLPFEdNJ2tThSg4jE1Ptsv4X3u8g8LIvu0Qz/UIhsKeCzl73rl48PtQsDVrJL/ku0liXOsbyd2TsRsPJw==}
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      '@aws-sdk/credential-provider-node': '>=3.972.0 <4'
+      '@smithy/hash-node': '>=4.3.0 <5'
+      '@smithy/signature-v4': '>=5.4.0 <6'
+      google-auth-library: '>=9.15.1 <12'
+      undici: '>=5 <9'
+      ws: ^8.21.0
+      zod: ^3.25 || ^4.0
+    peerDependenciesMeta:
+      '@aws-sdk/credential-provider-node':
+        optional: true
+      '@smithy/hash-node':
+        optional: true
+      '@smithy/signature-v4':
+        optional: true
+      google-auth-library:
+        optional: true
+      undici:
+        optional: true
+      ws:
+        optional: true
+      zod:
+        optional: true
 
   optionator@0.9.4:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
@@ -2046,6 +2082,21 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
+  '@shivumat/llm-client@0.3.1(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@anthropic-ai/sdk': 1.10.0(zod@4.6.7)
+      openai: 7.59.0(zod@4.6.7)
+      zod: 4.6.7
+    optionalDependencies:
+      '@opentelemetry/api': 1.10.0
+    transitivePeerDependencies:
+      - '@aws-sdk/credential-provider-node'
+      - '@smithy/hash-node'
+      - '@smithy/signature-v4'
+      - google-auth-library
+      - undici
+      - ws
+
   '@shivumat/tokens@0.2.0': {}
 
   '@stablelib/base64@1.0.1': {}
@@ -2532,6 +2583,10 @@ snapshots:
       - babel-plugin-macros
 
   obug@3.0.0: {}
+
+  openai@7.59.0(zod@4.6.7):
+    optionalDependencies:
+      zod: 4.6.7
 
   optionator@0.9.4:
     dependencies:
