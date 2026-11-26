@@ -62,7 +62,7 @@ Phases 2–6 each land per family, so the site never mixes half a family.
 - **Frame cost:** each frame is still O(elements). The new marks (beam, pulse, chips) are O(1) per step.
 - **INP under 200 ms:** stepping redraws one stage. WebGL renders only on a frame change, never in a loop.
 - **Bundle:**
-  - `choreo` is about 2 KB gzipped;
+  - `choreo` is 2.8 KB gzipped unminified (7.1 KB raw), less after minifying;
   - three.js (about 150 KB) loads only on the DP and Big-O pages, behind a dynamic import.
 
 ## Trade-offs and alternatives rejected
