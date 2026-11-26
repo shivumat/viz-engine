@@ -1,5 +1,6 @@
 import type { Algorithm, StepYield } from "@shivumat/viz-core";
 import { list, mark, range, type ArrayState } from "./shared.js";
+import { act, compared } from "./actions.js";
 
 const code = [
   "function insertionSort(a: number[]) {",
@@ -38,6 +39,7 @@ export const insertionSort: Algorithm<number[], ArrayState> = {
       vars: {},
       highlights: [],
       counters: counters(),
+      action: act("start", []),
     };
 
     for (let i = 1; i < n; i++) {
@@ -49,6 +51,7 @@ export const insertionSort: Algorithm<number[], ArrayState> = {
         vars: { i, key },
         highlights: mark([i], "active", "key"),
         counters: counters(),
+        action: act("pick", [i], { value: key }),
       };
       let j = i - 1;
       while (j >= 0) {
@@ -61,6 +64,7 @@ export const insertionSort: Algorithm<number[], ArrayState> = {
           vars: { i, key, j },
           highlights: mark([j], "compare", "j"),
           counters: counters(),
+          action: compared([j], value, key),
         };
         if (value <= key) break;
         a[j + 1] = value;
@@ -72,6 +76,7 @@ export const insertionSort: Algorithm<number[], ArrayState> = {
           vars: { i, key, j },
           highlights: mark([j + 1], "change"),
           counters: counters(),
+          action: act("shift", [j, j + 1], { value }),
         };
         j--;
       }
@@ -84,6 +89,7 @@ export const insertionSort: Algorithm<number[], ArrayState> = {
         vars: { i, key, j },
         highlights: mark([j + 1], "change"),
         counters: counters(),
+        action: act("place", [j + 1], { value: key }),
       };
     }
 
@@ -94,6 +100,7 @@ export const insertionSort: Algorithm<number[], ArrayState> = {
       vars: {},
       highlights: mark(range(0, n - 1), "done"),
       counters: counters(),
+      action: act("finish", []),
     };
   },
 };

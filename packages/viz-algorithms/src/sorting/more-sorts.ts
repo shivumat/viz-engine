@@ -1,5 +1,6 @@
 import type { Algorithm, StepYield } from "@shivumat/viz-core";
 import { list, mark, range, type ArrayState } from "./shared.js";
+import { act, compared } from "./actions.js";
 
 type Yield = StepYield<ArrayState>;
 
@@ -38,6 +39,7 @@ export const selectionSort: Algorithm<number[], ArrayState> = {
       vars: {},
       highlights: [],
       counters: c(),
+      action: act("start", []),
     };
     for (let i = 0; i < n - 1; i++) {
       let min = i;
@@ -48,9 +50,11 @@ export const selectionSort: Algorithm<number[], ArrayState> = {
         vars: { i, min },
         highlights: [...mark(range(0, i - 1), "done"), ...mark([i], "active", "min")],
         counters: c(),
+        action: act("candidate", [i]),
       };
       for (let j = i + 1; j < n; j++) {
         comparisons++;
+        const best = min;
         const smaller = (a[j] ?? 0) < (a[min] ?? 0);
         if (smaller) min = j;
         yield {
@@ -66,6 +70,7 @@ export const selectionSort: Algorithm<number[], ArrayState> = {
             ...(j !== min ? mark([j], "compare", "j") : []),
           ],
           counters: c(),
+          action: compared([j, best], a[j] ?? 0, a[best] ?? 0),
         };
       }
       if (min !== i) {
@@ -83,6 +88,7 @@ export const selectionSort: Algorithm<number[], ArrayState> = {
           ...mark(min !== i ? [i, min] : [i], "change"),
         ],
         counters: c(),
+        action: min !== i ? act("swap", [i, min], { settles: i }) : act("settle", [i]),
       };
     }
     yield {
@@ -92,6 +98,7 @@ export const selectionSort: Algorithm<number[], ArrayState> = {
       vars: {},
       highlights: mark(range(0, n - 1), "done"),
       counters: c(),
+      action: act("finish", []),
     };
   },
 };
@@ -139,6 +146,7 @@ export const quickSort: Algorithm<number[], ArrayState> = {
           vars: { lo, hi },
           highlights: done(),
           counters: c(),
+          action: act("settle", [lo]),
         };
         return;
       }
@@ -151,10 +159,13 @@ export const quickSort: Algorithm<number[], ArrayState> = {
         vars: { lo, hi, pivot, i },
         highlights: [...done(), ...mark([hi], "active", "pivot"), ...mark([i], "evidence", "i")],
         counters: c(),
+        action: act("partition", [lo, hi], { pivot }),
       };
       for (let j = lo; j < hi; j++) {
         comparisons++;
-        const less = (a[j] ?? 0) < pivot;
+        const value = a[j] ?? 0;
+        const before = i;
+        const less = value < pivot;
         if (less) {
           if (i !== j) {
             [a[i], a[j]] = [a[j] ?? 0, a[i] ?? 0];
@@ -176,6 +187,10 @@ export const quickSort: Algorithm<number[], ArrayState> = {
             ...(i <= hi ? mark([i], "evidence", "i") : []),
           ],
           counters: c(),
+          action:
+            less && before !== j
+              ? act("swap", [before, j], { left: value, right: pivot, relation: "<" })
+              : compared([j, hi], value, pivot),
         };
       }
       if (i !== hi) {
@@ -183,6 +198,7 @@ export const quickSort: Algorithm<number[], ArrayState> = {
         swaps++;
       }
       settled.add(i);
+      const pivotMoved = i !== hi;
       yield {
         line: 8,
         narration: `Put the pivot ${pivot} between the parts: index ${i} is its final place.`,
@@ -190,6 +206,7 @@ export const quickSort: Algorithm<number[], ArrayState> = {
         vars: { lo, hi, pivot, i },
         highlights: done(),
         counters: c(),
+        action: pivotMoved ? act("swap", [i, hi], { settles: i }) : act("settle", [i]),
       };
       yield* sort(lo, i - 1);
       yield* sort(i + 1, hi);
@@ -202,6 +219,7 @@ export const quickSort: Algorithm<number[], ArrayState> = {
       vars: {},
       highlights: [],
       counters: c(),
+      action: act("start", []),
     };
     yield* sort(0, n - 1);
     yield {
@@ -211,6 +229,7 @@ export const quickSort: Algorithm<number[], ArrayState> = {
       vars: {},
       highlights: mark(range(0, n - 1), "done"),
       counters: c(),
+      action: act("finish", []),
     };
   },
 };
@@ -277,6 +296,7 @@ export const heapSort: Algorithm<number[], ArrayState> = {
             ...mark(kids, "compare"),
           ],
           counters: c(),
+          action: compared([i, big], a[i] ?? 0, a[big] ?? 0),
         };
         [a[i], a[big]] = [a[big] ?? 0, a[i] ?? 0];
         swaps++;
@@ -287,6 +307,7 @@ export const heapSort: Algorithm<number[], ArrayState> = {
           vars: { i, big, size },
           highlights: [...mark(range(size, n - 1), "done"), ...mark([i, big], "change")],
           counters: c(),
+          action: act("swap", [i, big]),
         };
         i = big;
       }
@@ -299,6 +320,7 @@ export const heapSort: Algorithm<number[], ArrayState> = {
       vars: {},
       highlights: [],
       counters: c(),
+      action: act("start", []),
     };
     for (let i = (n >> 1) - 1; i >= 0; i--) yield* siftDown(i, n);
     yield {
@@ -308,6 +330,7 @@ export const heapSort: Algorithm<number[], ArrayState> = {
       vars: {},
       highlights: mark([0], "active", "max"),
       counters: c(),
+      action: act("milestone", n > 0 ? [0] : []),
     };
     for (let end = n - 1; end > 0; end--) {
       [a[0], a[end]] = [a[end] ?? 0, a[0] ?? 0];
@@ -319,6 +342,7 @@ export const heapSort: Algorithm<number[], ArrayState> = {
         vars: { end },
         highlights: mark(range(end, n - 1), "done"),
         counters: c(),
+        action: act("swap", [0, end], { settles: end }),
       };
       yield* siftDown(0, end);
     }
@@ -329,6 +353,7 @@ export const heapSort: Algorithm<number[], ArrayState> = {
       vars: {},
       highlights: mark(range(0, n - 1), "done"),
       counters: c(),
+      action: act("finish", []),
     };
   },
 };
