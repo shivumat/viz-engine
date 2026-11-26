@@ -9,6 +9,7 @@
 import type { PlayerState } from "@shivumat/viz-core";
 import { useEffect, useRef, useState } from "react";
 import { routeOf, vizEvent } from "../lib/analytics";
+import { shareUrl } from "../lib/share";
 
 export function useBenchAnalytics(state: Pick<PlayerState, "mode" | "index">, ready: boolean) {
   const prev = useRef<number | null>(null);
@@ -37,7 +38,7 @@ export function useBenchAnalytics(state: Pick<PlayerState, "mode" | "index">, re
   }, [ready, state.index, state.mode]);
 }
 
-/** Copies a link to the current step (the URL already carries ?step=). */
+/** Copies a share link to the current step: its preview shows this step (lib/share.ts). */
 export function ShareStep({ index }: { index: number }) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   useEffect(() => {
@@ -51,7 +52,8 @@ export function ShareStep({ index }: { index: number }) {
     if (index === 0) url.searchParams.delete("step");
     else url.searchParams.set("step", String(index + 1));
     try {
-      await navigator.clipboard.writeText(url.toString());
+      // The share route (/s/…) gives link previews an image of this exact step.
+      await navigator.clipboard.writeText(shareUrl(url));
       setStatus("copied");
       vizEvent("share_created", { algo: routeOf(url.pathname), step: index + 1 });
     } catch {
