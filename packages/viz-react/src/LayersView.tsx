@@ -1,5 +1,6 @@
 import type { StepAction } from "@shivumat/viz-core";
 import {
+  exchange,
   mix,
   phase,
   physicsFor,
@@ -38,6 +39,8 @@ export interface LayersViewProps {
   reducedMotion?: boolean;
   physics?: Physics | undefined;
   label?: string;
+  /** What the shown step did; a compare outlines the values compared. */
+  action?: StepAction | undefined;
   /** The run's smallest and largest value, so heights keep one scale for the whole run. */
   domain?: readonly [number, number] | undefined;
 }
@@ -73,6 +76,7 @@ export function LayersView({
   physics = physicsFor("notebook"),
   label = "Recursion layers",
   domain,
+  action,
 }: LayersViewProps) {
   const descId = useId();
   const current = layouts[index] ?? [];
@@ -134,6 +138,36 @@ export function LayersView({
     const value = (side === 0 ? lanes.left : lanes.right)[offset];
     if (to !== undefined && parent && kid && value !== undefined) {
       flight = { value, from: kid.lo + offset, fromDepth: kid.depth, to, toDepth: parent.depth };
+    }
+  }
+
+  // A swap in flight inside one layer (quicksort's partition): the larger value goes over the top.
+  let swapFlight:
+    | {
+        depth: number;
+        slots: number[];
+        bodies: { from: number; value: number; dx: number; dy: number }[];
+      }
+    | undefined;
+  if (next?.action?.verb === "swap" && moving && !reducedMotion) {
+    const [i, j] = next.action.targets.map(slotOf);
+    const home =
+      i === undefined || j === undefined
+        ? undefined
+        : current
+            .filter((r) => r.lo <= Math.min(i, j) && r.hi >= Math.max(i, j))
+            .sort((a, b) => b.depth - a.depth)[0];
+    if (home && i !== undefined && j !== undefined && i !== j) {
+      const [a, b] = (values[i] ?? 0) >= (values[j] ?? 0) ? [i, j] : [j, i];
+      const ex = exchange(t, (x(b, home.depth) - x(a, home.depth)) / CW, physics);
+      swapFlight = {
+        depth: home.depth,
+        slots: [i, j],
+        bodies: [
+          { from: a, value: values[a] ?? 0, dx: ex.a.dx, dy: ex.a.dy },
+          { from: b, value: values[b] ?? 0, dx: ex.b.dx, dy: ex.b.dy },
+        ],
+      };
     }
   }
 
@@ -203,7 +237,19 @@ export function LayersView({
       let value: number | null = shownValues[i] ?? null;
       let opacity = fade;
       let style = r.status === "sorted" ? "is-sorted" : "";
-      if (r.status === "split") opacity *= 0.28;
+      const isPivot = r.pivot !== undefined && i === r.pivot;
+      if (r.status === "split" && !isPivot) opacity *= 0.28;
+      if (isPivot && r.status === "split") style = "is-sorted";
+      if (isPivot && r.status === "partitioning") style = "is-pivot";
+      // The value compared with the pivot, while that compare is the step shown.
+      const shownAction = next && late ? next.action : action;
+      if (
+        r.status === "partitioning" &&
+        !isPivot &&
+        shownAction?.verb === "compare" &&
+        shownAction.targets.includes(`array[${i}]`)
+      )
+        style = "is-feeding";
       if (r.status === "spent") {
         value = null;
         opacity *= 0.5;
@@ -217,6 +263,7 @@ export function LayersView({
         value = k >= used ? (lane[k] ?? null) : null;
         style = "is-feeding";
       }
+      if (swapFlight && r.depth === swapFlight.depth && swapFlight.slots.includes(i)) value = null;
       // The value in flight is drawn once, travelling; its slots stay empty meanwhile.
       if (
         flight &&
@@ -226,6 +273,10 @@ export function LayersView({
         value = null;
       nodes.push(body(`${keyOf(r)}:${i}`, value, px, yb, style, opacity));
     }
+  }
+  for (const b of swapFlight?.bodies ?? []) {
+    const d = swapFlight?.depth ?? 0;
+    nodes.push(body(`swap:${b.from}`, b.value, x(b.from, d) + b.dx * CW, y(d) + b.dy, "is-moving"));
   }
   if (flight) {
     const [fx, fy] = travel(
@@ -241,9 +292,12 @@ export function LayersView({
 
   // Describes what is drawn: the next step once the transition has passed half way.
   const merging = shown.find((r) => r.status === "merging");
+  const part = shown.find((r) => r.status === "partitioning");
   const description = merging
     ? `Merging indices ${merging.lo} to ${merging.hi} at depth ${merging.depth}: ${merging.written} of ${merging.hi - merging.lo + 1} slots filled from its two halves.`
-    : `${shown.length} ranges across ${maxDepth + 1} layers of recursion; the deepest layer in use is ${Math.max(0, ...shown.map((r) => r.depth))}.`;
+    : part
+      ? `Partitioning indices ${part.lo} to ${part.hi} at depth ${part.depth} around the pivot ${shownValues[part.pivot ?? part.hi]}.`
+      : `${shown.length} ranges across ${maxDepth + 1} layers of recursion; the deepest layer in use is ${Math.max(0, ...shown.map((r) => r.depth))}.`;
 
   return (
     <figure className="vr-layers" aria-label={label} aria-describedby={descId}>

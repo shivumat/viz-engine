@@ -3,7 +3,7 @@
  * It must be true to the run: depths are real recursion depths, halves exactly cover their
  * parent, and a range shown as sorted is sorted in the array at that step.
  */
-import { mergeSort } from "@shivumat/viz-algorithms";
+import { mergeSort, quickSort } from "@shivumat/viz-algorithms";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { recursionLayouts, type RangeNode } from "./recursion.js";
@@ -97,5 +97,86 @@ describe("merge sort recursion layout", () => {
     expect(at(5, 0, 1)).toMatchObject({ status: "sorted", written: 2 });
     expect(at(5, 0, 0)?.status).toBe("spent");
     expect(at(15, 0, 3)?.status).toBe("sorted");
+  });
+});
+
+describe("quicksort recursion layout", () => {
+  const runQ = (input: number[]) => {
+    const steps = [...quickSort.run(input)];
+    return {
+      steps,
+      layouts: recursionLayouts(
+        steps.map((s) => s.action),
+        input.length,
+      ),
+    };
+  };
+
+  it("depths are recursion depths; a split's sides plus its pivot exactly cover it", () => {
+    fc.assert(
+      fc.property(inputs, (input) => {
+        const { layouts } = runQ(input);
+        for (const layout of layouts) {
+          const byKey = new Map(layout.map((r) => [key(r), r]));
+          for (const r of layout) {
+            if (r.parent === null) continue;
+            const p = byKey.get(r.parent);
+            expect(p).toBeDefined();
+            if (!p) continue;
+            expect(r.depth).toBe(p.depth + 1);
+            expect(p.pivot).toBeDefined();
+            expect(r.hi < (p.pivot ?? -1) || r.lo > (p.pivot ?? Infinity)).toBe(true);
+          }
+          for (const p of layout.filter(
+            (r) => r.pivot !== undefined && r.status !== "partitioning",
+          )) {
+            const covered = new Set([p.pivot]);
+            for (const c of layout.filter((r) => r.parent === key(p)))
+              for (let i = c.lo; i <= c.hi; i++) covered.add(i);
+            // Every slot of the range is the pivot or in a side (sides appear when the pivot lands).
+            for (let i = p.lo; i <= p.hi; i++)
+              expect(covered.has(i), `slot ${i} of ${key(p)}`).toBe(true);
+          }
+        }
+      }),
+      { numRuns: 150 },
+    );
+  });
+
+  it("a range shown as sorted holds its final values, and a placed pivot is final", () => {
+    fc.assert(
+      fc.property(inputs, (input) => {
+        const { steps, layouts } = runQ(input);
+        const final = [...input].sort((x, y) => x - y);
+        layouts.forEach((layout, k) => {
+          const a = steps[k]?.state.array ?? [];
+          for (const r of layout) {
+            if (r.status === "sorted")
+              expect(a.slice(r.lo, r.hi + 1), `step ${k} ${key(r)}`).toEqual(
+                final.slice(r.lo, r.hi + 1),
+              );
+            if (r.pivot !== undefined && r.status !== "partitioning")
+              expect(a[r.pivot]).toBe(final[r.pivot]);
+          }
+        });
+        expect(layouts.at(-1)?.[0]?.status).toBe("sorted");
+      }),
+      { numRuns: 150 },
+    );
+  });
+
+  it("follows the run: partition, the pivot lands, the sides descend, then the range is sorted", () => {
+    const { layouts } = runQ([3, 6, 1, 5, 2, 4]);
+    const at = (k: number, lo: number, hi: number) =>
+      layouts[k]?.find((r) => r.lo === lo && r.hi === hi);
+    expect(at(1, 0, 5)).toMatchObject({ status: "partitioning", pivot: 5 });
+    expect(at(7, 0, 5)).toMatchObject({ status: "split", pivot: 3 });
+    expect(at(7, 0, 2)).toMatchObject({ status: "open", depth: 1 });
+    expect(at(7, 4, 5)).toMatchObject({ status: "open", depth: 1 });
+    expect(at(11, 0, 2)).toMatchObject({ status: "split", pivot: 1 });
+    expect(at(11, 0, 0)?.status).toBe("open"); // a one-value side waits for its own step
+    expect(at(12, 0, 0)?.status).toBe("sorted");
+    expect(at(13, 0, 2)?.status).toBe("sorted"); // both sides and the pivot are final
+    expect(at(17, 0, 5)?.status).toBe("sorted");
   });
 });

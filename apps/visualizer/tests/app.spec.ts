@@ -595,3 +595,18 @@ test("merge sort shows its recursion as layers, and can switch to bars (D47)", a
   await page.locator(".vz-bench[data-ready]").waitFor();
   await expect(page.getByRole("radio", { name: "Layers" })).toHaveCount(0);
 });
+
+test("quicksort shows its partitions as layers, with the pivot named (D47)", async ({ page }) => {
+  await page.goto("/sorting/quick-sort?step=14");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  const layers = page.getByRole("figure", { name: "Recursion layers" });
+  await expect(layers).toBeVisible();
+  await expect(layers.locator(".vr-layer-body.is-pivot")).toHaveCount(1);
+  await expect(layers.locator("figcaption")).toHaveText(
+    /Partitioning indices \d+ to \d+ at depth \d around the pivot \d+\./,
+  );
+  const results = await new AxeBuilder({ page }).include(".vz-stage").analyze();
+  expect(
+    results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"),
+  ).toEqual([]);
+});
