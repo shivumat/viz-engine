@@ -11,3 +11,21 @@ permissions:
 jobs:
   ci:
     uses: shivumat/config/.github/workflows/node-ci.yml@v0.2.0
+
+  # The Visualizer's Playwright suite against a production build (`next start`): pages, a11y,
+  # security headers and share previews. The shared workflow above runs unit tests only.
+  e2e:
+    name: visualizer e2e (playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter "@shivumat/visualizer..." run build
+      - run: pnpm -C apps/visualizer exec playwright install --with-deps chromium
+      - run: pnpm -C apps/visualizer run test:e2e
