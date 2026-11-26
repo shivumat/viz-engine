@@ -42,3 +42,5 @@ export {
   formatValue,
   STATE_PRIORITY,
 } from "./describe.js";
+export { LayersView, type LayersViewProps, type MergeLanes } from "./LayersView.js";
+export { recursionLayouts, type RangeNode, type RangeStatus } from "./semantics/recursion.js";

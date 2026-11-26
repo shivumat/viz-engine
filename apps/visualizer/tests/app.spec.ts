@@ -161,6 +161,8 @@ test("merge lanes appear during a merge and binary search dims the ruled-out ran
 }) => {
   await page.goto("/sorting/merge-sort?step=12");
   await page.locator(".vz-bench[data-ready]").waitFor();
+  // Merge sort opens in the layers view (D47); the lanes belong to the bars view.
+  await page.getByRole("radio", { name: "Bars" }).check();
   await expect(page.getByRole("group", { name: "Merge lanes" })).toBeVisible();
   await page.goto("/searching/binary-search?step=3");
   await page.locator(".vz-bench[data-ready]").waitFor();
@@ -566,4 +568,30 @@ test("a compare step shows the balance: the beam and the relation as text (D47)"
   await expect(page.locator(".vr-beam-bar")).toHaveCount(1);
   // The old bracket gives way to the beam.
   await expect(page.locator(".vr-bracket")).toHaveCount(0);
+});
+
+test("merge sort shows its recursion as layers, and can switch to bars (D47)", async ({ page }) => {
+  await page.goto("/sorting/merge-sort?step=8");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  const layers = page.getByRole("figure", { name: "Recursion layers" });
+  await expect(layers).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Layers" })).toBeChecked();
+  // The default input has 7 values: depths 0 to 3.
+  await expect(layers.locator(".vr-layer-depth")).toHaveText([
+    "depth 0",
+    "depth 1",
+    "depth 2",
+    "depth 3",
+  ]);
+  const results = await new AxeBuilder({ page }).include(".vz-stage").analyze();
+  expect(
+    results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"),
+  ).toEqual([]);
+  await page.getByRole("radio", { name: "Bars" }).check();
+  await expect(layers).toHaveCount(0);
+  await expect(page.locator("g.vr-bar").first()).toBeVisible();
+  // Algorithms without recursion have no view switch.
+  await page.goto("/sorting/bubble-sort");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await expect(page.getByRole("radio", { name: "Layers" })).toHaveCount(0);
 });

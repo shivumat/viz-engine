@@ -230,6 +230,38 @@ body {
   letter-spacing: -0.015em;
 }
 
+.vz-view {
+  display: flex;
+  gap: var(--tk-space-2);
+  align-items: center;
+  border: 0;
+  margin: 0 0 var(--tk-space-2);
+  padding: 0;
+  font-size: var(--tk-text-body-sm);
+}
+
+.vz-view legend {
+  float: left;
+  margin-right: var(--tk-space-2);
+  color: var(--tk-muted);
+}
+
+.vz-view label {
+  display: inline-flex;
+  gap: var(--tk-space-1);
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--tk-space-2);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-sm);
+  cursor: pointer;
+}
+
+.vz-view label:has(input:checked) {
+  border-color: var(--tk-accent);
+  box-shadow: inset 0 0 0 1px var(--tk-accent);
+}
+
 .vz-stage {
   position: relative;
   min-width: 0;
