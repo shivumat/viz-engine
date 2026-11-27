@@ -63,9 +63,10 @@ export function Visualizer({
   const sonifier = useMemo(() => createSonifier(), []);
   useLabEffects(stageRef, sparkRef, state.index, state.mode === "scrubbing", sonifier, ready);
   useBenchAnalytics(state, ready);
-  // Divide-and-conquer runs (their steps split ranges) can be shown as recursion layers (D47).
+  // Divide-and-conquer runs (merge sort splits, quicksort partitions) can be shown as layers (D47).
   const layouts = useMemo(() => {
-    if (!trace.steps.some((s) => s.action?.verb === "split")) return undefined;
+    const recursive = (verb: string | undefined) => verb === "split" || verb === "partition";
+    if (!trace.steps.some((s) => recursive(s.action?.verb))) return undefined;
     const first = trace.steps[0]?.state;
     const n = first && "array" in first ? first.array.length : 0;
     return recursionLayouts(
@@ -169,6 +170,7 @@ export function Visualizer({
               reducedMotion={reducedMotion}
               physics={BENCH_PHYSICS}
               domain={domain}
+              action={step.action}
             />
           ) : (
             <ArrayStage

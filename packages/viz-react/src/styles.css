@@ -483,6 +483,11 @@
   stroke-width: 2px;
 }
 
+.vr-layer-body.is-pivot .vr-prism-front {
+  stroke: var(--tk-viz-active);
+  stroke-width: 3px;
+}
+
 .vr-layer-body.is-moving .vr-prism-front {
   stroke: var(--tk-viz-change);
   stroke-dasharray: 12 3 2 3;
