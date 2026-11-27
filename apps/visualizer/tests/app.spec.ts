@@ -626,3 +626,41 @@ test("Dijkstra explains a relaxation, and the heap shows its rule and index arit
     results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"),
   ).toEqual([]);
 });
+
+test("predict-lite: a keyboard-only reader can answer, reveal and skip (D46)", async ({ page }) => {
+  await page.goto("/searching/binary-search");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await page.locator("body").press("Space");
+  const card = page.getByRole("region", { name: /Which index is mid\?/ });
+  await expect(card).toBeVisible();
+  await expect(page.locator(".vz-predict-choice").first()).toBeFocused();
+  // Arrows move between choices; they don't step the player out of the question.
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".vz-predict-choice").nth(1)).toBeFocused();
+  await expect(card).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(card.locator(".vz-predict-verdict")).toContainText("Right.");
+  await expect(card.getByRole("button", { name: "Show the step" })).toBeFocused();
+  const axe = await new AxeBuilder({ page }).include(".vz-predict").analyze();
+  expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual(
+    [],
+  );
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".vr-narration")).toContainText("mid is index 4");
+  // The next question arrives while playing; Escape skips it.
+  await expect(page.locator(".vz-predict")).toBeVisible({ timeout: 5000 });
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".vz-predict")).toBeHidden();
+  // Switching predictions off plays straight through.
+  await page.getByRole("button", { name: "Predictions on" }).click();
+  await expect(page.getByRole("button", { name: "Predictions off" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  // Space on the focused toggle would press it again; play from the page instead.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Space");
+  await expect(page.locator(".vr-narration")).toContainText("found at index", { timeout: 8000 });
+  await expect(page.locator(".vz-predict")).toHaveCount(0);
+});

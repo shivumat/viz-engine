@@ -31,6 +31,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { StageState } from "../lib/catalog";
 import { ShareStep, useBenchAnalytics } from "./BenchAnalytics";
 import { SoundToggle, useLabEffects } from "./LabEffects";
+import { PredictCard, PredictToggle, usePredictPreference } from "./PredictCard";
 import { TutorPanel, type TutorTarget } from "./TutorPanel";
 
 type Sheet = "code" | "tutor" | "vars" | "cost";
@@ -53,7 +54,17 @@ export function Visualizer({
   bounds: Record<string, CostBound>;
   tutor?: TutorTarget | undefined;
 }) {
-  const [state, player] = usePlayer(trace.steps.length, { stepMs: 650 });
+  // Predict-lite (D46): while playing, pause before a step that asks a question. The player
+  // keeps the options it was made with, so the check reads the latest preference through refs.
+  const [predicting, setPredicting] = usePredictPreference();
+  const askRef = useRef({ on: predicting, trace });
+  askRef.current = { on: predicting, trace };
+  const [state, player] = usePlayer(trace.steps.length, {
+    stepMs: 650,
+    asksBefore: (i) => askRef.current.on && !!askRef.current.trace.steps[i]?.predict,
+  });
+  const hasQuestions = useMemo(() => trace.steps.some((s) => s.predict), [trace]);
+  const question = state.mode === "predicting" ? trace.steps[state.index + 1]?.predict : undefined;
   usePlayerKeys(player);
   const reducedMotion = usePrefersReducedMotion();
   const [ready, setReady] = useState(false);
@@ -105,6 +116,15 @@ export function Visualizer({
     <div className="vz-bench" data-mood="lab" data-ready={ready || undefined}>
       <section className="vz-bench-main" aria-label="Current step">
         <Narration step={step} />
+        {question ? (
+          <PredictCard
+            key={state.index}
+            predict={question}
+            algo={trace.algorithm.id}
+            step={state.index + 2}
+            onReveal={() => player.answer()}
+          />
+        ) : null}
         {layouts ? (
           <fieldset className="vz-view">
             <legend>View</legend>
@@ -243,6 +263,16 @@ export function Visualizer({
         <Transport state={state} player={player} />
         <div className="vz-bench-extras">
           <SoundToggle sonifier={sonifier} />
+          {hasQuestions ? (
+            <PredictToggle
+              on={predicting}
+              algo={trace.algorithm.id}
+              onChange={(on) => {
+                setPredicting(on);
+                if (!on && state.mode === "predicting") player.answer();
+              }}
+            />
+          ) : null}
           <ShareStep index={state.index} />
         </div>
         <p className="vz-hint">

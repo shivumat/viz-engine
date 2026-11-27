@@ -713,6 +713,7 @@ export const gridBfs: Algorithm<GridInput, SceneState> = {
       counters: { visits },
     };
     let found = false;
+    let lastExpanded: number | null = null;
     while (queue.length) {
       const [x, y] = queue.shift() ?? [0, 0];
       visits++;
@@ -737,7 +738,20 @@ export const gridBfs: Algorithm<GridInput, SceneState> = {
         fresh.push([nx, ny]);
       }
       if (fresh.length) {
+        const d = dist.get(key(x, y)) ?? 0;
+        const ask =
+          lastExpanded === null
+            ? undefined
+            : {
+                question: `BFS just expanded a cell at distance ${lastExpanded}. The next cell it expands is at distance…`,
+                choices: [`${lastExpanded} (the same wave)`, `${lastExpanded + 1} (the next wave)`],
+                answer: d === lastExpanded ? 0 : 1,
+                explanation:
+                  "The queue is first in, first out: every cell at one distance leaves it before any cell one step further.",
+              };
+        lastExpanded = d;
         yield {
+          predict: ask,
           line: 7,
           narration: `From the cell at distance ${dist.get(key(x, y))}, reach ${fresh.length} new cell${fresh.length === 1 ? "" : "s"} at distance ${(dist.get(key(x, y)) ?? 0) + 1}.`,
           state: scene(),

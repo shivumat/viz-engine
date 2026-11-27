@@ -262,6 +262,115 @@ body {
   box-shadow: inset 0 0 0 1px var(--tk-accent);
 }
 
+/* Predict-lite (D46): the question sits between the narration and the stage it is about. */
+.vz-predict {
+  display: grid;
+  gap: var(--tk-space-3);
+  margin: 0 0 var(--tk-space-3);
+  padding: var(--tk-space-4);
+  border: 1px solid var(--tk-accent);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-raised);
+  max-inline-size: var(--tk-measure-ui);
+}
+
+.vz-predict-question {
+  margin: 0;
+  font-size: var(--tk-text-title-sm);
+  line-height: var(--tk-text-title-sm-leading);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.vz-predict-label {
+  margin-right: var(--tk-space-1);
+  color: var(--tk-accent);
+  font-size: var(--tk-text-body-sm);
+  font-weight: 600;
+}
+
+.vz-predict-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-space-2);
+}
+
+.vz-predict-choice,
+.vz-predict-reveal,
+.vz-predict-skip {
+  min-height: 44px;
+  padding: 0 var(--tk-space-3);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-bg);
+  color: var(--tk-fg);
+  font: inherit;
+  font-size: var(--tk-text-body-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    border-color var(--tk-duration-fast) var(--tk-ease-out),
+    background-color var(--tk-duration-fast) var(--tk-ease-out);
+}
+
+.vz-predict-choice:hover:not([aria-disabled]) {
+  border-color: var(--tk-accent);
+}
+
+.vz-predict-choice[aria-disabled] {
+  cursor: default;
+}
+
+/* State is told by the mark (✓ ✗) as well as colour. */
+.vz-predict-choice[data-state="answer"] {
+  border-color: var(--tk-good);
+  box-shadow: inset 0 0 0 1px var(--tk-good);
+}
+
+.vz-predict-choice[data-state="wrong"] {
+  border-color: var(--tk-critical);
+  box-shadow: inset 0 0 0 1px var(--tk-critical);
+}
+
+.vz-predict-choice[data-state="other"] {
+  color: var(--tk-muted);
+}
+
+.vz-predict-after {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-space-3);
+  align-items: center;
+}
+
+.vz-predict-hint,
+.vz-predict-verdict {
+  margin: 0;
+  font-size: var(--tk-text-body-sm);
+  line-height: var(--tk-text-body-sm-leading);
+  text-wrap: pretty;
+}
+
+.vz-predict-hint {
+  color: var(--tk-muted);
+}
+
+.vz-predict-reveal {
+  border-color: var(--tk-accent);
+  background: var(--tk-accent);
+  color: var(--tk-bg);
+}
+
+.vz-predict-skip {
+  justify-self: start;
+  border-color: transparent;
+  background: transparent;
+  color: var(--tk-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .vz-stage {
   position: relative;
   min-width: 0;
