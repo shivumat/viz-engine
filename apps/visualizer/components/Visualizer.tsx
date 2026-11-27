@@ -144,9 +144,16 @@ export function Visualizer({
             <SceneView
               scene={step.state}
               highlights={step.highlights}
+              action={step.action}
+              physics={BENCH_PHYSICS}
               next={
                 following && isScene(following.state)
-                  ? { scene: following.state, highlights: following.highlights, t: state.progress }
+                  ? {
+                      scene: following.state,
+                      highlights: following.highlights,
+                      t: state.progress,
+                      action: following.action,
+                    }
                   : undefined
               }
               reducedMotion={reducedMotion}

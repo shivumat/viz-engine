@@ -1,5 +1,13 @@
-import { sceneFrame, type Highlight, type SceneState, type VizState } from "@shivumat/viz-core";
+import {
+  sceneFrame,
+  type Highlight,
+  type SceneState,
+  type StepAction,
+  type VizState,
+} from "@shivumat/viz-core";
+import { physicsFor, type Physics } from "@shivumat/tokens/choreo";
 import { useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { sceneMarks } from "./semantics/scene.js";
 
 const NODE_W = 52;
 const NODE_H = 40;
@@ -20,6 +28,8 @@ export interface SceneTransition {
   scene: SceneState;
   highlights: readonly Highlight[];
   t: number;
+  /** What the next step does (D47); known verbs draw their explanation. */
+  action?: StepAction | undefined;
 }
 
 export interface SceneViewProps {
@@ -28,6 +38,9 @@ export interface SceneViewProps {
   next?: SceneTransition | undefined;
   reducedMotion?: boolean;
   label?: string;
+  /** What the shown step did (D47): its explanation is drawn finished at rest. */
+  action?: StepAction | undefined;
+  physics?: Physics | undefined;
 }
 
 function useWidth<T extends HTMLElement>(): [RefObject<T | null>, number] {
@@ -77,6 +90,8 @@ export function SceneView({
   next,
   reducedMotion = false,
   label = "Structure",
+  action,
+  physics = physicsFor("notebook"),
 }: SceneViewProps) {
   const descriptionId = useId();
   const arrowId = useId().replace(/:/g, "");
@@ -143,6 +158,17 @@ export function SceneView({
             >
               <path className="vr-arrowhead" d="M0 0 L10 5 L0 10 z" />
             </marker>
+            <marker
+              id={`${arrowId}-why`}
+              viewBox="0 0 10 10"
+              refX="8"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path className="vr-why-head" d="M0 0 L10 5 L0 10 z" />
+            </marker>
           </defs>
 
           {frame.edges.map((ed) => {
@@ -182,6 +208,80 @@ export function SceneView({
               </g>
             );
           })}
+
+          {(() => {
+            // The step's reasoning on top (semantics/scene.ts): pulses, verdict chips, index arcs.
+            const why = sceneMarks({
+              current: action,
+              next: next?.action,
+              t: next?.t ?? 0,
+              physics,
+              reducedMotion,
+            });
+            const at = new Map(frame.nodes.map((n) => [n.id, [px(n.x), py(n.y)] as const]));
+            return (
+              <g className="vr-why">
+                {why.arcs.map((a, k) => {
+                  const f = at.get(a.from);
+                  const t = at.get(a.to);
+                  if (!f || !t) return null;
+                  const y = Math.min(f[1], t[1]) - NODE_H / 2 - 4;
+                  const mx = (f[0] + t[0]) / 2;
+                  return (
+                    <g key={`arc:${k}`} className="vr-why-arc" opacity={a.opacity}>
+                      <path
+                        d={`M${f[0]} ${y} Q${mx} ${y - 46} ${t[0]} ${y}`}
+                        markerEnd={`url(#${arrowId}-why)`}
+                      />
+                      <text x={mx} y={y - 30} textAnchor="middle">
+                        {a.text}
+                      </text>
+                    </g>
+                  );
+                })}
+                {why.pulses.map((p, k) => {
+                  const f = at.get(p.from);
+                  const t = at.get(p.to);
+                  if (!f || !t) return null;
+                  const x = f[0] + (t[0] - f[0]) * p.along;
+                  const y = f[1] + (t[1] - f[1]) * p.along;
+                  return (
+                    <g key={`pulse:${k}`} className="vr-why-pulse">
+                      <circle cx={x} cy={y} r={7} />
+                      <text x={x} y={y - 14} textAnchor="middle">
+                        {p.text}
+                      </text>
+                    </g>
+                  );
+                })}
+                {why.chips.map((c, k) => {
+                  const a = c.at ? at.get(c.at) : undefined;
+                  const e1 = c.edge ? at.get(c.edge[0]) : undefined;
+                  const e2 = c.edge ? at.get(c.edge[1]) : undefined;
+                  const pos = a
+                    ? ([a[0] + NODE_W / 2 + 46, a[1] - NODE_H / 2 - 10] as const)
+                    : e1 && e2
+                      ? ([(e1[0] + e2[0]) / 2 + 40, (e1[1] + e2[1]) / 2 - 6] as const)
+                      : undefined;
+                  if (!pos) return null;
+                  return (
+                    <g
+                      key={`chip:${k}`}
+                      className="vr-why-chip"
+                      data-tone={c.tone}
+                      opacity={c.opacity}
+                      transform={`translate(${pos[0]} ${pos[1]}) scale(${c.scale})`}
+                    >
+                      <rect x={-44} y={-13} width={88} height={24} rx={12} />
+                      <text y={4} textAnchor="middle">
+                        {c.text}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })()}
 
           {frame.nodes.map((n) => {
             const mark = marks.get(n.id);

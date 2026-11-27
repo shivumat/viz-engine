@@ -62,6 +62,22 @@ export const minHeap: Algorithm<OpsInput, SceneState> = {
       hl(`arr-${id}`, state),
     ];
     const c = () => ({ comparisons, swaps });
+    /** The heap rule on one edge: parent at index p, child at index i (D47). */
+    const check = (
+      parent: { id: string; value: number },
+      child: { id: string; value: number },
+      p: number,
+      i: number,
+    ) => ({
+      verb: "check",
+      targets: [
+        `node.${parent.id}`,
+        `node.${child.id}`,
+        `node.arr-${parent.id}`,
+        `node.arr-${child.id}`,
+      ],
+      detail: { parent: parent.value, child: child.value, p, i, ok: parent.value <= child.value },
+    });
 
     yield {
       line: 2,
@@ -98,6 +114,7 @@ export const minHeap: Algorithm<OpsInput, SceneState> = {
               vars: { size: heap.length, i, parent: p },
               highlights: [...both(parent.id, "compare"), ...both(child.id, "active")],
               counters: c(),
+              action: check(parent, child, p, i),
             };
             break;
           }
@@ -108,6 +125,7 @@ export const minHeap: Algorithm<OpsInput, SceneState> = {
             vars: { size: heap.length, i, parent: p },
             highlights: [...both(parent.id, "compare"), ...both(child.id, "active")],
             counters: c(),
+            action: check(parent, child, p, i),
           };
           heap[p] = child;
           heap[i] = parent;
@@ -188,6 +206,7 @@ export const minHeap: Algorithm<OpsInput, SceneState> = {
               vars: { size: heap.length, i, child: small },
               highlights: [...both(cur.id, "active"), ...both(kid.id, "compare")],
               counters: c(),
+              action: check(cur, kid, i, small),
             };
             heap[i] = kid;
             heap[small] = cur;

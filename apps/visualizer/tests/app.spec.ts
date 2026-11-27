@@ -610,3 +610,19 @@ test("quicksort shows its partitions as layers, with the pivot named (D47)", asy
     results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"),
   ).toEqual([]);
 });
+
+test("Dijkstra explains a relaxation, and the heap shows its rule and index arithmetic (D47)", async ({
+  page,
+}) => {
+  await page.goto("/graphs/dijkstra?step=6");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await expect(page.locator(".vr-why-chip text")).toHaveText("3 < 4");
+  await page.goto("/heaps/min-heap?step=4");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await expect(page.locator(".vr-why-chip text")).toHaveText("50 ≤ 20 ✗");
+  await expect(page.locator(".vr-why-arc text")).toHaveText("parent = ⌊(1−1)/2⌋ = 0");
+  const results = await new AxeBuilder({ page }).include(".vz-stage").analyze();
+  expect(
+    results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"),
+  ).toEqual([]);
+});

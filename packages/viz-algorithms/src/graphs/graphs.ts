@@ -449,6 +449,7 @@ export const dijkstra: Algorithm<GraphInput, SceneState> = {
       vars: { start },
       highlights: [hl(`g-${start}`, "active", "start")],
       counters: { relaxations },
+      action: { verb: "start", targets: [`node.g-${start}`] },
     };
     for (;;) {
       const candidates = nodes.filter((n) => !settled.includes(n) && dist.has(n));
@@ -464,6 +465,11 @@ export const dijkstra: Algorithm<GraphInput, SceneState> = {
         vars: { u, distance: dist.get(u) ?? 0 },
         highlights: [...base(), hl(`g-${u}`, "active", "u")],
         counters: { relaxations },
+        action: {
+          verb: "settle",
+          targets: [`node.g-${u}`],
+          detail: { distance: dist.get(u) ?? 0 },
+        },
       };
       for (const { to, w, id } of adj.get(u) ?? []) {
         if (settled.includes(to)) continue;
@@ -471,6 +477,7 @@ export const dijkstra: Algorithm<GraphInput, SceneState> = {
         const through = (dist.get(u) ?? 0) + w;
         const better = through < (dist.get(to) ?? Infinity);
         const old = dist.has(to) ? String(dist.get(to)) : "∞";
+        const oldValue = dist.get(to) ?? null;
         if (better) {
           dist.set(to, through);
           via.set(to, id);
@@ -489,6 +496,11 @@ export const dijkstra: Algorithm<GraphInput, SceneState> = {
             eh(id, better ? "change" : "compare"),
           ],
           counters: { relaxations },
+          action: {
+            verb: "relax",
+            targets: [`node.g-${u}`, `node.g-${to}`, `edge.${id}`],
+            detail: { from: dist.get(u) ?? 0, weight: w, through, old: oldValue, better },
+          },
         };
       }
     }
@@ -499,6 +511,7 @@ export const dijkstra: Algorithm<GraphInput, SceneState> = {
       vars: { settled: settled.length },
       highlights: base(),
       counters: { relaxations },
+      action: { verb: "finish", targets: [] },
     };
   },
 };
