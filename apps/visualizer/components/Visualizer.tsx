@@ -14,6 +14,10 @@ import {
   LanesView,
   LayersView,
   recursionLayouts,
+  formulaOf,
+  isTableRun,
+  surfaceMax,
+  valueSurface,
   Narration,
   ChartView,
   SceneView,
@@ -31,6 +35,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { StageState } from "../lib/catalog";
 import { ShareStep, useBenchAnalytics } from "./BenchAnalytics";
 import { SoundToggle, useLabEffects } from "./LabEffects";
+import { SurfaceView } from "./SurfaceView";
 import { PredictCard, PredictToggle, usePredictPreference } from "./PredictCard";
 import { TutorPanel, type TutorTarget } from "./TutorPanel";
 
@@ -85,7 +90,27 @@ export function Visualizer({
       n,
     );
   }, [trace]);
-  const [view, setView] = useState<"layers" | "bars">("layers");
+  // DP tables can be shown as a value surface in WebGL (D47 phase 5).
+  const tableMax = useMemo(
+    () =>
+      isTableRun(trace.steps.map((s) => s.action))
+        ? surfaceMax(trace.steps.map((s) => s.state).filter(isScene))
+        : undefined,
+    [trace],
+  );
+  const views = layouts
+    ? ([
+        ["layers", "Layers"],
+        ["bars", "Bars"],
+      ] as const)
+    : tableMax !== undefined
+      ? ([
+          ["surface", "Surface"],
+          ["table", "Table"],
+        ] as const)
+      : undefined;
+  const [chosen, setView] = useState<string | undefined>(undefined);
+  const view = views?.some(([key]) => key === chosen) ? chosen : views?.[0][0];
   // One height scale for the whole run, so layers never resize mid-merge.
   const domain = useMemo((): [number, number] | undefined => {
     const first = trace.steps[0]?.state;
@@ -125,15 +150,10 @@ export function Visualizer({
             onReveal={() => player.answer()}
           />
         ) : null}
-        {layouts ? (
+        {views ? (
           <fieldset className="vz-view">
             <legend>View</legend>
-            {(
-              [
-                ["layers", "Layers"],
-                ["bars", "Bars"],
-              ] as const
-            ).map(([key, name]) => (
+            {views.map(([key, name]) => (
               <label key={key}>
                 <input
                   type="radio"
@@ -159,6 +179,40 @@ export function Visualizer({
                   : undefined
               }
               reducedMotion={reducedMotion}
+            />
+          ) : isScene(step.state) && tableMax !== undefined && view === "surface" ? (
+            <SurfaceView
+              surface={valueSurface({
+                state: step.state,
+                action: step.action,
+                next:
+                  following && isScene(following.state)
+                    ? { state: following.state, action: following.action, t: state.progress }
+                    : undefined,
+                max: tableMax,
+                physics: BENCH_PHYSICS,
+                reducedMotion,
+              })}
+              description={`${step.state.alt ?? ""} ${formulaOf(step.action) ?? ""}`.trim()}
+              fallback={
+                <SceneView
+                  scene={step.state}
+                  highlights={step.highlights}
+                  action={step.action}
+                  physics={BENCH_PHYSICS}
+                  next={
+                    following && isScene(following.state)
+                      ? {
+                          scene: following.state,
+                          highlights: following.highlights,
+                          t: state.progress,
+                          action: following.action,
+                        }
+                      : undefined
+                  }
+                  reducedMotion={reducedMotion}
+                />
+              }
             />
           ) : isScene(step.state) ? (
             <SceneView

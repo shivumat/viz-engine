@@ -664,3 +664,39 @@ test("predict-lite: a keyboard-only reader can answer, reveal and skip (D46)", a
   await expect(page.locator(".vr-narration")).toContainText("found at index", { timeout: 8000 });
   await expect(page.locator(".vz-predict")).toHaveCount(0);
 });
+
+test("DP tables rise as a value surface with the rule on the cell, and fall back to 2D (D47)", async ({
+  page,
+}) => {
+  await page.goto("/dynamic-programming/knapsack?step=14");
+  await expect(page.locator(".vz-surface[data-status=ready]")).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('.vz-surface-label[data-kind="formula"]')).toHaveText(
+    "max(1, 1+4) = 5",
+  );
+  await expect(page.locator(".vz-surface .vr-sr-only")).toContainText("max(1, 1+4) = 5");
+  const axe = await new AxeBuilder({ page }).include(".vz-bench-main").analyze();
+  expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual(
+    [],
+  );
+  await page.getByLabel("Table").check();
+  await expect(page.locator(".vz-surface")).toHaveCount(0);
+  await expect(page.locator(".vz-stage svg").first()).toBeVisible();
+});
+
+test("without WebGL the DP page shows the 2D table", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      kind: string,
+      ...rest: unknown[]
+    ) {
+      if (kind.startsWith("webgl")) return null;
+      return (original as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+    } as typeof original;
+  });
+  await page.goto("/dynamic-programming/longest-common-subsequence?step=10");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await expect(page.locator(".vz-surface")).toHaveCount(0);
+  await expect(page.locator(".vz-stage svg").first()).toBeVisible();
+});

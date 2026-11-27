@@ -280,6 +280,11 @@ export const fibTable: Algorithm<number, SceneState> = {
           hl(`d${i}`, "change", "i"),
         ],
         counters: { additions },
+        action: {
+          verb: "fill",
+          targets: [`node.d${i}`, `node.d${i - 1}`, `node.d${i - 2}`],
+          detail: { value: dp[i] ?? 0, terms: [dp[i - 1] ?? 0, dp[i - 2] ?? 0], rule: "sum" },
+        },
       };
     }
     yield {
@@ -313,6 +318,9 @@ const coinCode = [
 ];
 
 /** Fewest coins for every amount up to the target, each built from a smaller amount. */
+/** JSON has no ∞: an unreachable amount travels as null. */
+const fin = (v: number | undefined) => (v === undefined || v === Infinity ? null : v);
+
 export const coinChange: Algorithm<CoinInput, SceneState> = {
   meta: {
     id: "coin-change",
@@ -370,6 +378,19 @@ export const coinChange: Algorithm<CoinInput, SceneState> = {
             hl(`d${a}`, better ? "change" : "active", "a"),
           ],
           counters: { checks },
+          action: {
+            verb: "fill",
+            targets: [`node.d${a}`, `node.d${a - c}`],
+            detail: {
+              value: fin(dp[a]),
+              terms: [fin(dp[a - c])],
+              candidate: fin(via),
+              before: fin(before),
+              changed: better,
+              coin: c,
+              rule: "coin",
+            },
+          },
         };
       }
     }
@@ -486,6 +507,13 @@ export const lcs: Algorithm<LcsInput, SceneState> = {
             hl(id(i, j), "change"),
           ],
           counters: { cells },
+          action: {
+            verb: "fill",
+            targets: [`node.${id(i, j)}`, ...from.map((f) => `node.${f}`)],
+            detail: same
+              ? { value: row[j] ?? 0, terms: [up[j - 1] ?? 0], rule: "diagonal" }
+              : { value: row[j] ?? 0, terms: [up[j] ?? 0, row[j - 1] ?? 0], rule: "max" },
+          },
         };
       }
     }
@@ -610,6 +638,22 @@ export const knapsack: Algorithm<KnapsackInput, SceneState> = {
             hl(id(i, c), "change"),
           ],
           counters: { cells },
+          action: {
+            verb: "fill",
+            targets: [
+              `node.${id(i, c)}`,
+              `node.${id(i - 1, c)}`,
+              ...(w <= c ? [`node.${id(i - 1, c - w)}`] : []),
+            ],
+            detail: {
+              value: row[c] ?? 0,
+              terms: w <= c ? [leave, up[c - w] ?? 0] : [leave],
+              candidate: w <= c ? take : null,
+              changed: take > leave,
+              rule: "knapsack",
+              add: v,
+            },
+          },
         };
       }
     }
