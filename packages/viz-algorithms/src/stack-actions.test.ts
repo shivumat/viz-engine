@@ -8,7 +8,11 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { nQueens, permutations, subsets } from "./index.js";
 
-type Frame = { key: string; name: string; doing: string };
+interface Frame {
+  key: string;
+  name: string;
+  doing: string;
+}
 const stackOf = (s: StepYield<SceneState>) => (s.action?.detail?.stack ?? []) as Frame[];
 
 describe("backtracking stack actions", () => {
