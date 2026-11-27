@@ -48,6 +48,7 @@ export {
   formulaOf,
   growthSurface,
   isTableRun,
+  pageSurface,
   surfaceMax,
   valueSurface,
   type Beam,

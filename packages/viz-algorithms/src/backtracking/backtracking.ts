@@ -78,24 +78,24 @@ export interface StackFrame {
 }
 
 /** A step's action carrying the stack it ran under, bottom (the first call) first. */
-const onStack = (verb: string, target: string, stack: StackFrame[]) => ({
+export const onStack = (verb: string, target: string, stack: StackFrame[]) => ({
   verb,
   targets: target ? [target] : [],
   detail: { stack, depth: stack.length },
 });
 
 /** The frames of a recursion-tree path: each ancestor is busy with the branch the path took. */
-function framesOf(
+export function framesOf(
   path: readonly CallNode[],
   here: CallNode,
-  name: (depth: number) => string,
+  name: (depth: number, node: CallNode) => string,
   busy: (child: CallNode, depth: number) => string,
   now: string,
 ): StackFrame[] {
   const all = [...path, here];
   return all.map((n, d) => ({
     key: n.id,
-    name: name(d),
+    name: name(d, n),
     doing: d === all.length - 1 ? now : busy(all[d + 1] as CallNode, d),
   }));
 }

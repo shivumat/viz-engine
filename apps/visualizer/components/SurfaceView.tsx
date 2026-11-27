@@ -11,7 +11,7 @@
  *   player's time does (D37), and a frame is drawn only when the surface changes.
  * - Without WebGL, or until three.js arrives, the 2D table (`fallback`) is shown instead.
  */
-import type { Surface } from "@shivumat/viz-react";
+import { pageSurface, type Surface } from "@shivumat/viz-react";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type * as Three from "three";
 
@@ -95,7 +95,13 @@ export function SurfaceView({
       .then((three) => {
         const canvas = canvasRef.current;
         if (cancelled || !canvas) return;
-        const renderer = new three.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        // preserveDrawingBuffer keeps the last frame readable, so tests can check real pixels.
+        const renderer = new three.WebGLRenderer({
+          canvas,
+          antialias: true,
+          alpha: true,
+          preserveDrawingBuffer: true,
+        });
         renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
         const scene = new three.Scene();
         scene.add(new three.HemisphereLight(0xffffff, 0x404040, 1.6));
@@ -173,10 +179,12 @@ export function SurfaceView({
   );
 }
 
-function drawFrame(rig: Rig, wrap: HTMLDivElement, s: Surface): Label[] {
+function drawFrame(rig: Rig, wrap: HTMLDivElement, full: Surface): Label[] {
   const { three, renderer, scene, camera } = rig;
   const width = wrap.clientWidth;
   const height = wrap.clientHeight;
+  // A phone shows ten columns at a time (Big-O's twenty don't fit), turning the page as n grows.
+  const s = width < 600 ? pageSurface(full, 10) : full;
   if (width === 0 || height === 0) return [];
   renderer.setSize(width, height, false);
 
@@ -251,7 +259,8 @@ function drawFrame(rig: Rig, wrap: HTMLDivElement, s: Surface): Label[] {
   camera.updateMatrixWorld();
   // Frame the field: project its box (full height, plus room for the row and column names) and
   // zoom into that window. It depends only on the table's shape, so it never moves mid-run.
-  const [x0, , z0] = top(s, -0.6, -2.2, 0);
+  // Row names need more room on a narrow stage, where the field is drawn smaller.
+  const [x0, , z0] = top(s, -0.6, width < 600 ? -3.6 : -2.2, 0);
   const [x1, , z1] = top(s, s.rows + 0.4, s.cols - 0.4, 0);
   let minX = Infinity,
     maxX = -Infinity,

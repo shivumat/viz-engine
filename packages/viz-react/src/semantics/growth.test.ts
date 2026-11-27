@@ -6,7 +6,7 @@ import type { ChartState } from "@shivumat/viz-core";
 import { physicsFor } from "@shivumat/tokens/choreo";
 import { bigOGrowth } from "@shivumat/viz-algorithms";
 import { describe, expect, it } from "vitest";
-import { growthSurface } from "./surface.js";
+import { growthSurface, pageSurface } from "./surface.js";
 
 const physics = physicsFor("lab");
 const steps = [...bigOGrowth.run(12)];
@@ -53,5 +53,21 @@ describe("growth surface", () => {
     expect(front?.label).toBe("O(1)");
     expect(s.columns.find((c) => c.tone === "kept")?.id).toMatch(/^exp-/);
     expect(s.formula?.text).toMatch(/off the chart/);
+  });
+
+  it("a narrow page shows 10 columns holding the newest n, and turns over once per 10 steps", () => {
+    const pages = steps.map((_, k) => pageSurface(at(k), 10));
+    for (const [k, p] of pages.entries()) {
+      const n = (steps[k]?.state as ChartState).chart.n;
+      expect(p.cols).toBe(10);
+      const first = Number(p.headers.find((h) => h.axis === "col" && h.at === 0)?.label);
+      expect(n).toBeGreaterThanOrEqual(first);
+      expect(n).toBeLessThan(first + 10);
+      expect(p.columns.every((c) => c.col >= 0 && c.col < 10)).toBe(true);
+      if (p.formula) expect(p.columns.some((c) => c.id === p.formula?.at)).toBe(true);
+    }
+    const firsts = new Set(pages.map((p) => p.headers.find((h) => h.axis === "col")?.label));
+    // 12 columns: the last page stays a full 10 wide, so it starts at n = 3.
+    expect([...firsts]).toEqual(["1", "3"]);
   });
 });

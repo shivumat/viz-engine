@@ -6,7 +6,14 @@ import type { Json, Step, StepYield } from "@shivumat/viz-core";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { gridBfs } from "./graphs/graphs.js";
-import { binarySearch, insertionSort } from "./index.js";
+import {
+  binarySearch,
+  bstInsert,
+  bubbleSort,
+  insertionSort,
+  minHeap,
+  selectionSort,
+} from "./index.js";
 
 const steps = <S extends Json>(gen: Iterable<StepYield<S>>): Step<S>[] =>
   [...gen].map((s, index) => ({ index, ...s }));
@@ -104,6 +111,71 @@ describe("predict answers match the step they reveal", () => {
         }
       }),
       { numRuns: 300 },
+    );
+  });
+});
+
+describe("more predict answers match their step (bubble, selection, BST, heap)", () => {
+  const arrays = fc.array(fc.integer({ min: 0, max: 20 }), { maxLength: 9 });
+
+  it("bubble sort: Swap exactly when the step swaps", () => {
+    fc.assert(
+      fc.property(arrays, (input) => {
+        for (const step of steps(bubbleSort.run(input))) {
+          wellFormed(step);
+          if (step.predict) expect(step.predict.answer === 0).toBe(step.action?.verb === "swap");
+        }
+      }),
+      { numRuns: 200 },
+    );
+  });
+
+  it("selection sort: the answer is the value now at index i, the smallest of the rest", () => {
+    fc.assert(
+      fc.property(arrays, (input) => {
+        for (const step of steps(selectionSort.run(input))) {
+          wellFormed(step);
+          const p = step.predict;
+          if (!p) continue;
+          const i = step.vars.i as number;
+          expect(p.choices[p.answer]).toBe(String(step.state.array[i]));
+          expect(step.state.array[i]).toBe(Math.min(...step.state.array.slice(i)));
+        }
+      }),
+      { numRuns: 200 },
+    );
+  });
+
+  it("BST insert: left exactly when the value is smaller than the node", () => {
+    fc.assert(
+      fc.property(fc.array(fc.integer({ min: 0, max: 30 }), { maxLength: 8 }), (values) => {
+        for (const step of steps(bstInsert.run(values))) {
+          wellFormed(step);
+          const p = step.predict;
+          if (!p) continue;
+          expect(p.answer === 0).toBe((step.vars.inserting as number) < (step.vars.at as number));
+          expect(step.narration).toContain(p.answer === 0 ? "go left" : "go right");
+        }
+      }),
+      { numRuns: 200 },
+    );
+  });
+
+  it("heap: swap exactly when the step swaps (sift up and sift down)", () => {
+    const ops = fc.array(
+      fc.oneof(fc.integer({ min: 0, max: 40 }).map(String), fc.constant("pop")),
+      { maxLength: 14 },
+    );
+    fc.assert(
+      fc.property(ops, (list) => {
+        for (const step of steps(minHeap.run({ ops: list }))) {
+          wellFormed(step);
+          const p = step.predict;
+          if (!p) continue;
+          expect(p.answer === 0).toBe(/swap/i.test(step.narration));
+        }
+      }),
+      { numRuns: 200 },
     );
   });
 });

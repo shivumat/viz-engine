@@ -2,7 +2,7 @@
 
 - **Decision:** D47 (owner, 26 Nov 2026). Specimen: https://claude.ai/artifact/X9AUVeV1fsXabMDVK3uMWQ
 - **Zones:** the frame functions in `packages/viz-core/src/player/` are owner-reviewed (D38). Every phase that touches them ships with tests first and owner review.
-- **Status:** phases 0–6 landed (27 Nov 2026), with the gaps listed under "What each phase covers".
+- **Status:** phases 0–6 landed (27 Nov 2026), covering every family named below.
 - **Correction (phase 1):** `Step` lives in `viz-core/src/types.ts` and `schema.ts`, outside the owner-reviewed `trace/` and `player/`. The recorder keeps fields it doesn't intern (`...rest`), so `action` passes through it unchanged. Phase 1 therefore needs no change in an owner-reviewed path; the frame functions change from phase 2.
 
 ## The problem
@@ -60,10 +60,21 @@ Phases 2–6 each land per family, so the site never mixes half a family.
 
 ## What each phase covers
 
-- **Phase 3c, backtracking:** subsets, permutations and N-Queens carry their call stack on every step (`detail.stack`, bottom first, one key per call). `StackView` draws it as fanned 2.5D cards under the tree or board; a returning call lifts off and a new one drops on. Truth tests: the stack is the recursion path (subsets, permutations), and every frame below the top holds the queen the board shows (N-Queens).
-- **Phase 4, graphs and heaps:** Dijkstra (relax pulse, verdict chip) and the min-heap (rule on the edge, index arithmetic). BFS, DFS, topological sort and union-find keep today's rendering.
-- **Phase 5, value surfaces:** Fibonacci table, coin change, LCS and knapsack emit `fill` actions (target, sources, the rule) and render as a WebGL value surface: column height is the cell's value, beams run from the sources, and the rule is written on the cell. Big-O growth renders as a surface too, one row per class with the cheapest in front. A Surface/Table (or Surface/Chart) switch keeps the 2D view one tap away; without WebGL the page shows the 2D view. The memoised and recursive Fibonacci pages are trees, not tables, and are unchanged.
-- **Phase 6, predict-lite (D46):** binary search (where mid lands), insertion sort (shift or insert) and grid BFS (same wave or the next). The answer to each question is checked against the step it reveals, on random inputs. Answers and skips are counted (`predict_answered`, `predict_skipped`), with no free text.
+- **Phase 3c, recursion as call-stack cards:** subsets, permutations, N-Queens and both Fibonacci call trees (plain and memoised) carry their call stack on every step (`detail.stack`, bottom first, one key per call). `StackView` draws it as fanned 2.5D cards under the tree or board; a returning call lifts off and a new one drops on. Truth tests: the stack is the recursion path, and every N-Queens frame below the top holds the queen the board shows.
+- **Phase 4, graphs and heaps:** the whole graph family explains its steps on the graph.
+  - Dijkstra: relax pulse and verdict chip.
+  - BFS: a pulse along each explored edge, then "d = 2, queued" or "seen already ✗".
+  - DFS: visit numbers, a pulse going deeper and one returning.
+  - Kahn: a "−1" pulse and the new in-degree, "in-degree 0 ✓" when ready.
+  - Union-find: one pulse climbing the parent path to the root, the compressed nodes, and the root that now points to the other root.
+  - Min-heap: the rule on an edge and the index arithmetic.
+  - Chips size to their text, and move above the node when the right side is out of room.
+- **Phase 5, value surfaces:** Fibonacci table, coin change, LCS, knapsack and Big-O as a WebGL value surface (heights are values, beams from sources, the rule on the cell). On a narrow stage a wide surface shows ten columns at a time and turns the page as n grows (`pageSurface`), so Big-O stays legible on a phone. Without WebGL the page shows the 2D view. An e2e test reads the WebGL canvas back and checks that the filled column is drawn in the accent colour and that the canvas isn't blank (the renderer keeps its drawing buffer for this).
+- **Phase 6, predict-lite (D46):** questions wherever the next step is a real decision:
+  - binary search (where mid lands), insertion sort (shift or insert), bubble sort (swap or leave), selection sort (which value lands in the slot);
+  - BST insert (left or right), the heap (swap up or stay, swap down or stop);
+  - BFS (which node leaves the queue), DFS (deeper or return), Dijkstra (which node settles), grid BFS (same wave or the next).
+  - Every answer is checked against the step it reveals, on random inputs. Answers and skips are counted (`predict_answered`, `predict_skipped`), with no free text.
 
 ## Complexity and budgets
 

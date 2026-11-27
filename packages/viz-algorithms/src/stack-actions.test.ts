@@ -6,7 +6,7 @@
 import type { SceneState, StepYield } from "@shivumat/viz-core";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { nQueens, permutations, subsets } from "./index.js";
+import { fibMemo, fibRecursion, nQueens, permutations, subsets } from "./index.js";
 
 interface Frame {
   key: string;
@@ -92,6 +92,31 @@ describe("backtracking stack actions", () => {
         expect(stack.map((f) => f.key)).toEqual(before.slice(0, stack.length).map((f) => f.key));
       });
       expect(undos).toBeGreaterThan(0); // 4 and 6 both backtrack (5 does not)
+    }
+  });
+
+  it("Fibonacci (plain and memo): frames are the call path, each named for its argument", () => {
+    for (const algo of [fibRecursion, fibMemo]) {
+      for (let n = 0; n <= 8; n++) {
+        for (const step of algo.run(n)) {
+          const stack = stackOf(step);
+          if (step.action?.verb === "finish") {
+            expect(stack).toEqual([]);
+            continue;
+          }
+          const path = step.highlights
+            .filter((h) => h.state === "evidence")
+            .map((h) => h.target.replace(/^node\./, ""));
+          const top = step.action?.targets[0]?.replace(/^node\./, "");
+          expect(stack.map((f) => f.key)).toEqual([...path, top]);
+          stack.forEach((f, d) => {
+            const node = step.state.nodes.find((x) => x.id === f.key);
+            expect(node?.label?.startsWith(f.name.replace("fib", "f"))).toBe(true);
+            const child = stack[d + 1];
+            if (child) expect(f.doing).toBe(`waiting for ${child.name}`);
+          });
+        }
+      }
     }
   });
 });

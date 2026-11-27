@@ -1,5 +1,11 @@
 import type { Algorithm, Highlight, SceneNode, SceneState, StepYield } from "@shivumat/viz-core";
-import { callScene, layoutCalls, type CallNode } from "../backtracking/backtracking.js";
+import {
+  callScene,
+  framesOf,
+  layoutCalls,
+  onStack,
+  type CallNode,
+} from "../backtracking/backtracking.js";
 import { caption, hl } from "../structures/common.js";
 
 type Yield = StepYield<SceneState>;
@@ -45,12 +51,21 @@ export const fibRecursion: Algorithm<number, SceneState> = {
     let calls = 0;
     const scene = () =>
       callScene(root, shown, pos, labels, `Call tree for fib(${n}): ${shown.size} calls so far.`);
-    const go = function* (node: CallNode, path: string[]): Generator<Yield> {
+    const go = function* (node: CallNode, path: CallNode[]): Generator<Yield> {
       shown.add(node.id);
       calls++;
       const m = k.get(node.id) ?? 0;
       const again = doneIds.filter((id) => k.get(id) === m);
-      const trail = path.map((id) => hl(id, "evidence"));
+      const trail = path.map((x) => hl(x.id, "evidence"));
+      const stack = (now: string) =>
+        framesOf(
+          path,
+          node,
+          (_d, x) => `fib(${k.get(x.id) ?? 0})`,
+          (child) => `waiting for fib(${k.get(child.id) ?? 0})`,
+          now,
+        );
+
       const back = doneIds.map((id) => hl(id, "done"));
       yield {
         line: m < 2 ? 2 : 3,
@@ -69,8 +84,13 @@ export const fibRecursion: Algorithm<number, SceneState> = {
           hl(node.id, m < 2 ? "change" : "active"),
         ],
         counters: { calls },
+        action: onStack(
+          "call",
+          `node.${node.id}`,
+          stack(m < 2 ? `base case: ${m}` : `needs fib(${m - 1}) + fib(${m - 2})`),
+        ),
       };
-      for (const c of node.children) yield* go(c, [...path, node.id]);
+      for (const c of node.children) yield* go(c, [...path, node]);
       labels.set(node.id, `f(${m})=${f[m]}`);
       doneIds.push(node.id);
       if (node.children.length) {
@@ -86,6 +106,11 @@ export const fibRecursion: Algorithm<number, SceneState> = {
             hl(node.id, "change"),
           ],
           counters: { calls },
+          action: onStack(
+            "return",
+            `node.${node.id}`,
+            stack(`${f[m - 1]} + ${f[m - 2]} = ${f[m]}`),
+          ),
         };
       }
     };
@@ -97,6 +122,7 @@ export const fibRecursion: Algorithm<number, SceneState> = {
       vars: { answer: f[n] ?? 0, calls },
       highlights: doneIds.map((id) => hl(id, "done")),
       counters: { calls },
+      action: onStack("finish", "", []),
     };
   },
 };
@@ -164,11 +190,20 @@ export const fibMemo: Algorithm<number, SceneState> = {
       };
     };
     const c = () => ({ calls, hits });
-    const go = function* (node: CallNode, path: string[]): Generator<Yield> {
+    const go = function* (node: CallNode, path: CallNode[]): Generator<Yield> {
       shown.add(node.id);
       calls++;
       const m = k.get(node.id) ?? 0;
-      const trail = path.map((id) => hl(id, "evidence"));
+      const trail = path.map((x) => hl(x.id, "evidence"));
+      const stack = (now: string) =>
+        framesOf(
+          path,
+          node,
+          (_d, x) => `fib(${k.get(x.id) ?? 0})`,
+          (child) => `waiting for fib(${k.get(child.id) ?? 0})`,
+          now,
+        );
+
       if (hitIds.has(node.id)) {
         hits++;
         labels.set(node.id, `f(${m})=${f[m]}`);
@@ -180,6 +215,7 @@ export const fibMemo: Algorithm<number, SceneState> = {
           vars: { n: m, calls, hits },
           highlights: [...trail, hl(`m${m}`, "compare", "hit"), hl(node.id, "change", "memo")],
           counters: c(),
+          action: onStack("record", `node.${node.id}`, stack(`memo hit: ${f[m]}`)),
         };
         return;
       }
@@ -195,8 +231,13 @@ export const fibMemo: Algorithm<number, SceneState> = {
           hl(node.id, m < 2 ? "change" : "active"),
         ],
         counters: c(),
+        action: onStack(
+          "call",
+          `node.${node.id}`,
+          stack(m < 2 ? `base case: ${m}` : "not in the memo: recurse"),
+        ),
       };
-      for (const ch of node.children) yield* go(ch, [...path, node.id]);
+      for (const ch of node.children) yield* go(ch, [...path, node]);
       labels.set(node.id, `f(${m})=${f[m]}`);
       doneIds.push(node.id);
       if (m >= 2) {
@@ -208,6 +249,11 @@ export const fibMemo: Algorithm<number, SceneState> = {
           vars: { n: m, calls, hits },
           highlights: [...trail, hl(node.id, "change"), hl(`m${m}`, "change", "saved")],
           counters: c(),
+          action: onStack(
+            "return",
+            `node.${node.id}`,
+            stack(`${f[m - 1]} + ${f[m - 2]} = ${f[m]}, saved`),
+          ),
         };
       }
     };
@@ -219,6 +265,7 @@ export const fibMemo: Algorithm<number, SceneState> = {
       vars: { answer: f[n] ?? 0, calls, hits },
       highlights: doneIds.map((id) => hl(id, "done")),
       counters: c(),
+      action: onStack("finish", "", []),
     };
   },
 };

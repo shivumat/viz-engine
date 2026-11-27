@@ -288,3 +288,27 @@ export function growthSurface(input: GrowthInput): Surface {
     formula: formula && formula.opacity > 0 ? formula : null,
   };
 }
+
+/**
+ * A page of a wide surface for a narrow screen: `size` columns at a time, the page holding the
+ * newest filled column. Pages switch once per `size` steps, so the field never slides every step.
+ */
+export function pageSurface(s: Surface, size: number): Surface {
+  if (s.cols <= size) return s;
+  const filled = s.columns.filter((c) => c.value !== null).map((c) => c.col);
+  const newest = filled.length ? Math.max(...filled) : 0;
+  const from = Math.min(Math.floor(newest / size) * size, s.cols - size);
+  const inPage = (col: number) => col >= from && col < from + size;
+  const columns = s.columns.filter((c) => inPage(c.col)).map((c) => ({ ...c, col: c.col - from }));
+  const kept = new Set(columns.map((c) => c.id));
+  return {
+    ...s,
+    cols: size,
+    columns,
+    beams: s.beams.filter((b) => kept.has(b.from) && kept.has(b.to)),
+    headers: s.headers
+      .filter((h) => h.axis === "row" || inPage(h.at))
+      .map((h) => (h.axis === "col" ? { ...h, at: h.at - from } : h)),
+    formula: s.formula && kept.has(s.formula.at) ? s.formula : null,
+  };
+}

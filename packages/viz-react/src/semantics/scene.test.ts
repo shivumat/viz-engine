@@ -4,7 +4,7 @@
  */
 import type { StepAction } from "@shivumat/viz-core";
 import { physicsFor } from "@shivumat/tokens/choreo";
-import { dijkstra, minHeap } from "@shivumat/viz-algorithms";
+import { bfs, dfs, dijkstra, minHeap, topoSort, unionFind } from "@shivumat/viz-algorithms";
 import { describe, expect, it } from "vitest";
 import { sceneMarks, type SceneMarkInput } from "./scene.js";
 
@@ -28,6 +28,29 @@ const runs: (StepAction | undefined)[][] = [
   [...minHeap.run({ ops: ["5", "3", "8", "1", "pop", "9", "2", "pop", "pop"] })].map(
     (s) => s.action,
   ),
+  ...[bfs, dfs].map((algo) =>
+    [...algo.run({ edges: ["A-B", "A-C", "B-D", "C-D", "D-E", "C-F"], start: "A" })].map(
+      (s) => s.action,
+    ),
+  ),
+  [...topoSort.run({ edges: ["A-C", "B-C", "C-D", "B-E", "E-D"], start: "A" })].map(
+    (s) => s.action,
+  ),
+  [
+    ...unionFind.run({
+      size: 8,
+      unions: [
+        [0, 1],
+        [2, 3],
+        [1, 3],
+        [4, 5],
+        [6, 7],
+        [5, 7],
+        [3, 7],
+        [0, 6],
+      ],
+    }),
+  ].map((s) => s.action),
 ];
 
 describe("scene marks", () => {
@@ -82,5 +105,40 @@ describe("scene marks", () => {
     const m = sceneMarks(base({ next: relax(true), t: 0.7, reducedMotion: true }));
     expect(m.pulses).toEqual([]);
     expect(m.chips[0]).toMatchObject({ opacity: 1, scale: 1 });
+  });
+
+  it("a find sends one pulse up the whole parent path and names the root", () => {
+    const find: StepAction = {
+      verb: "find",
+      targets: ["node.u3", "node.u1", "node.u0"],
+      detail: { x: 3, root: 0, path: [3, 1, 0] },
+    };
+    const mid = sceneMarks(base({ next: find, t: 0.3 }));
+    expect(mid.pulses).toEqual([
+      expect.objectContaining({ path: ["u3", "u1", "u0"], text: "find" }),
+    ]);
+    expect(sceneMarks(base({ current: find })).chips[0]).toMatchObject({
+      at: "u0",
+      text: "root 0",
+    });
+  });
+
+  it("BFS says whether a neighbour is new or seen; Kahn says when a node is ready", () => {
+    const explore = (fresh: boolean): StepAction => ({
+      verb: "explore",
+      targets: ["node.g-A", "node.g-B", "edge.A-B"],
+      detail: { fresh, distance: 1 },
+    });
+    expect(sceneMarks(base({ current: explore(true) })).chips[0]?.text).toBe("d = 1, queued");
+    expect(sceneMarks(base({ current: explore(false) })).chips[0]).toMatchObject({ tone: "fail" });
+    const removed: StepAction = {
+      verb: "remove-edge",
+      targets: ["node.g-A", "node.g-C", "edge.A-C"],
+      detail: { indegree: 0, ready: true },
+    };
+    expect(sceneMarks(base({ current: removed })).chips[0]).toMatchObject({
+      text: "in-degree 0 ✓",
+      tone: "ok",
+    });
   });
 });

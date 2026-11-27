@@ -24,6 +24,8 @@ export interface Pulse {
   /** 0 at `from`, 1 at `to`. */
   along: number;
   text: string;
+  /** Node ids to travel through, from `from` to `to` (a find climbing to its root). */
+  path?: string[];
 }
 export interface Chip {
   /** Beside a node... */
@@ -109,6 +111,88 @@ function marksOf(
       });
       return;
     }
+    default:
+      graphMarks(action, local, weight, chip, reduced, moving, into);
+      return;
+  }
+}
+
+/**
+ * The rest of the graph family: BFS (explore, dequeue), DFS (visit, descend, back, return),
+ * Kahn (take, remove-edge) and union-find (find, compress, union). A pulse travels while the
+ * step is moving; a chip at rest says what the step concluded.
+ */
+function graphMarks(
+  action: StepAction,
+  local: number,
+  weight: number,
+  chip: { scale: number; opacity: number },
+  reduced: boolean,
+  moving: boolean,
+  into: SceneMarks,
+) {
+  const d = action.detail ?? {};
+  const t = action.targets.map(nodeId);
+  const along = phase(local, 0, 0.55);
+  const pulse = (
+    from: string | undefined,
+    to: string | undefined,
+    text: string,
+    path?: string[],
+  ) => {
+    if (!from || !to || !moving || reduced || along <= 0 || along >= 1) return;
+    into.pulses.push({ from, to, along, text, ...(path ? { path } : {}) });
+  };
+  const say = (at: string | undefined, text: string, tone: Chip["tone"]) => {
+    if (!at || chip.opacity * weight <= 0) return;
+    into.chips.push({ at, text, tone, scale: chip.scale, opacity: chip.opacity * weight });
+  };
+  switch (action.verb) {
+    case "explore":
+      pulse(t[0], t[1], "+1");
+      if (d.fresh) say(t[1], `d = ${fmt(d.distance)}, queued`, "change");
+      else say(t[1], "seen already ✗", "fail");
+      return;
+    case "dequeue":
+      say(t[0], `next out, d = ${fmt(d.distance)}`, "ok");
+      return;
+    case "visit":
+      say(t[0], `visit #${fmt(d.order)}`, "change");
+      return;
+    case "descend":
+      pulse(t[0], t[1], "deeper");
+      say(t[1], "unvisited", "change");
+      return;
+    case "back":
+      pulse(t[0], t[1], "return");
+      return;
+    case "return":
+      say(t[0], "done, return", "ok");
+      return;
+    case "take":
+      say(t[0], `#${fmt(d.position)} in order`, "change");
+      return;
+    case "remove-edge":
+      pulse(t[0], t[1], "−1");
+      say(
+        t[1],
+        d.ready ? "in-degree 0 ✓" : `in-degree ${fmt(d.indegree)}`,
+        d.ready ? "ok" : "change",
+      );
+      return;
+    case "find": {
+      const path = t;
+      pulse(path[0], path.at(-1), "find", path.length > 1 ? path : undefined);
+      say(path.at(-1), `root ${fmt(d.root)}`, "ok");
+      return;
+    }
+    case "compress":
+      for (const m of t) say(m, `→ ${fmt(d.root)}`, "change");
+      return;
+    case "union":
+      if (d.joined) say(t[0], `→ root ${fmt(d.ra)}`, "change");
+      else say(t[0], "same set ✗", "fail");
+      return;
     default:
       return;
   }

@@ -97,6 +97,14 @@ export const bstInsert: Algorithm<number[], SceneState> = {
         comparisons++;
         const goLeft = value < at.value;
         yield {
+          predict: {
+            question: `Inserting ${value}, at the node ${at.value}. Which way?`,
+            choices: ["Go left", "Go right"],
+            answer: goLeft ? 0 : 1,
+            explanation: goLeft
+              ? `${value} < ${at.value}: smaller values live in the left subtree.`
+              : `${value} ≥ ${at.value}: equal or larger values live in the right subtree.`,
+          },
           line: goLeft ? 3 : 4,
           narration: `${value} ${goLeft ? "<" : "≥"} ${at.value}, so go ${goLeft ? "left" : "right"}.`,
           state: layout(root),
