@@ -2,7 +2,7 @@
 
 - **Decision:** D47 (owner, 26 Nov 2026). Specimen: https://claude.ai/artifact/X9AUVeV1fsXabMDVK3uMWQ
 - **Zones:** the frame functions in `packages/viz-core/src/player/` are owner-reviewed (D38). Every phase that touches them ships with tests first and owner review.
-- **Status:** plan. Nothing in the app changes until phase 1 lands.
+- **Status:** phases 0–6 landed (27 Nov 2026), with the gaps listed under "What each phase covers".
 - **Correction (phase 1):** `Step` lives in `viz-core/src/types.ts` and `schema.ts`, outside the owner-reviewed `trace/` and `player/`. The recorder keeps fields it doesn't intern (`...rest`), so `action` passes through it unchanged. Phase 1 therefore needs no change in an owner-reviewed path; the frame functions change from phase 2.
 
 ## The problem
@@ -58,13 +58,20 @@ Any engineer would draw it the same way, so it doesn't show the engine's real st
 
 Phases 2–6 each land per family, so the site never mixes half a family.
 
+## What each phase covers
+
+- **Phase 3c, backtracking:** subsets, permutations and N-Queens carry their call stack on every step (`detail.stack`, bottom first, one key per call). `StackView` draws it as fanned 2.5D cards under the tree or board; a returning call lifts off and a new one drops on. Truth tests: the stack is the recursion path (subsets, permutations), and every frame below the top holds the queen the board shows (N-Queens).
+- **Phase 4, graphs and heaps:** Dijkstra (relax pulse, verdict chip) and the min-heap (rule on the edge, index arithmetic). BFS, DFS, topological sort and union-find keep today's rendering.
+- **Phase 5, value surfaces:** Fibonacci table, coin change, LCS and knapsack emit `fill` actions (target, sources, the rule) and render as a WebGL value surface: column height is the cell's value, beams run from the sources, and the rule is written on the cell. Big-O growth renders as a surface too, one row per class with the cheapest in front. A Surface/Table (or Surface/Chart) switch keeps the 2D view one tap away; without WebGL the page shows the 2D view. The memoised and recursive Fibonacci pages are trees, not tables, and are unchanged.
+- **Phase 6, predict-lite (D46):** binary search (where mid lands), insertion sort (shift or insert) and grid BFS (same wave or the next). The answer to each question is checked against the step it reveals, on random inputs. Answers and skips are counted (`predict_answered`, `predict_skipped`), with no free text.
+
 ## Complexity and budgets
 
 - **Frame cost:** each frame is still O(elements). The new marks (beam, pulse, chips) are O(1) per step.
 - **INP under 200 ms:** stepping redraws one stage. WebGL renders only on a frame change, never in a loop.
 - **Bundle:**
   - `choreo` is 2.8 KB gzipped unminified (7.1 KB raw), less after minifying;
-  - three.js (about 150 KB) loads only on the DP and Big-O pages, behind a dynamic import.
+  - three.js 0.187 (185 KB gzipped, measured) loads only on the DP and Big-O pages, behind a dynamic import. No page's HTML references its chunk.
 
 ## Trade-offs and alternatives rejected
 

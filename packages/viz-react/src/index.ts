@@ -58,3 +58,11 @@ export {
   type Surface,
   type SurfaceInput,
 } from "./semantics/surface.js";
+export { StackView, type StackViewProps } from "./StackView.js";
+export {
+  framesOf,
+  isStackRun,
+  stackCards,
+  type StackCard,
+  type StackFrame,
+} from "./semantics/stack.js";

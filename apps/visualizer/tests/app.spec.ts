@@ -713,3 +713,18 @@ test("without WebGL the DP page shows the 2D table", async ({ page }) => {
   await expect(page.locator(".vz-surface")).toHaveCount(0);
   await expect(page.locator(".vz-stage svg").first()).toBeVisible();
 });
+
+test("backtracking shows its call stack as cards, the newest call current (D47)", async ({
+  page,
+}) => {
+  await page.goto("/backtracking/n-queens?step=12");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  const stack = page.getByRole("region", { name: "Call stack" });
+  await expect(stack.locator(".vr-stack-card")).toHaveCount(3);
+  await expect(stack.locator('[aria-current="step"]')).toHaveText(/place\(3\).*col 1 attacked/);
+  await expect(stack.locator(".vr-stack-card").first()).toHaveText(/place\(1\).*queen at col 1/);
+  const axe = await new AxeBuilder({ page }).include(".vr-stack").analyze();
+  expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual(
+    [],
+  );
+});

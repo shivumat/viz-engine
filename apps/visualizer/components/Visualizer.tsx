@@ -15,6 +15,9 @@ import {
   LayersView,
   recursionLayouts,
   formulaOf,
+  framesOf,
+  isStackRun,
+  StackView,
   growthSurface,
   isTableRun,
   surfaceMax,
@@ -118,6 +121,11 @@ export function Visualizer({
             ["chart", "Chart"],
           ] as const)
         : undefined;
+  // Backtracking runs carry their call stack (D47 phase 3c); size the view for the deepest one.
+  const stackDepth = useMemo(() => {
+    if (!isStackRun(trace.steps.map((s) => s.action))) return undefined;
+    return Math.max(1, ...trace.steps.map((s) => framesOf(s.action)?.length ?? 0));
+  }, [trace]);
   const [chosen, setView] = useState<string | undefined>(undefined);
   const view = views?.some(([key]) => key === chosen) ? chosen : views?.[0][0];
   // One height scale for the whole run, so layers never resize mid-merge.
@@ -254,23 +262,34 @@ export function Visualizer({
               }
             />
           ) : isScene(step.state) ? (
-            <SceneView
-              scene={step.state}
-              highlights={step.highlights}
-              action={step.action}
-              physics={BENCH_PHYSICS}
-              next={
-                following && isScene(following.state)
-                  ? {
-                      scene: following.state,
-                      highlights: following.highlights,
-                      t: state.progress,
-                      action: following.action,
-                    }
-                  : undefined
-              }
-              reducedMotion={reducedMotion}
-            />
+            <>
+              <SceneView
+                scene={step.state}
+                highlights={step.highlights}
+                action={step.action}
+                physics={BENCH_PHYSICS}
+                next={
+                  following && isScene(following.state)
+                    ? {
+                        scene: following.state,
+                        highlights: following.highlights,
+                        t: state.progress,
+                        action: following.action,
+                      }
+                    : undefined
+                }
+                reducedMotion={reducedMotion}
+              />
+              {stackDepth !== undefined ? (
+                <StackView
+                  action={step.action}
+                  next={following ? { action: following.action, t: state.progress } : undefined}
+                  maxDepth={stackDepth}
+                  physics={BENCH_PHYSICS}
+                  reducedMotion={reducedMotion}
+                />
+              ) : null}
+            </>
           ) : layouts && view === "layers" && "array" in step.state ? (
             <LayersView
               layouts={layouts}
