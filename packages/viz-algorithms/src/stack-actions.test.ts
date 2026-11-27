@@ -13,7 +13,7 @@ interface Frame {
   name: string;
   doing: string;
 }
-const stackOf = (s: StepYield<SceneState>) => (s.action?.detail?.stack ?? []) as Frame[];
+const stackOf = (s: StepYield<SceneState>) => (s.action?.detail?.stack ?? []) as unknown as Frame[];
 
 describe("backtracking stack actions", () => {
   it("subsets and permutations: the stack is the path to the call, top frame = the call", () => {
