@@ -683,6 +683,19 @@ test("DP tables rise as a value surface with the rule on the cell, and fall back
   await expect(page.locator(".vz-stage svg").first()).toBeVisible();
 });
 
+test("Big-O growth rises as a surface, a class leaving the chart marked, with the chart one tap away", async ({
+  page,
+}) => {
+  await page.goto("/complexity/big-o-growth?step=9");
+  await expect(page.locator(".vz-surface[data-status=ready]")).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('.vz-surface-label[data-kind="formula"]')).toHaveText(
+    "O(2ⁿ) at n = 9: 512 (off the chart)",
+  );
+  await expect(page.locator('.vz-surface-label[data-kind="kept"]')).toHaveText("512");
+  await page.getByLabel("Chart").check();
+  await expect(page.locator(".vz-surface")).toHaveCount(0);
+});
+
 test("without WebGL the DP page shows the 2D table", async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;

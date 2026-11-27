@@ -10,7 +10,7 @@
  *   transition they fade while the next step's come in, and the column grows to its new height.
  *   The end of a transition is exactly the next step at rest. Reduced motion snaps half way.
  */
-import type { SceneState, StepAction } from "@shivumat/viz-core";
+import type { ChartState, SceneState, StepAction } from "@shivumat/viz-core";
 import { grow, mix, phase, snap, type Physics } from "@shivumat/tokens/choreo";
 
 export type ColumnTone = "empty" | "filled" | "source" | "change" | "kept";
@@ -207,3 +207,84 @@ export function surfaceMax(states: readonly SceneState[]): number {
 /** True when a run is a DP table a surface can draw: it fills cells. */
 export const isTableRun = (actions: readonly (StepAction | undefined)[]) =>
   actions.some((a) => a?.verb === "fill");
+
+export interface GrowthInput {
+  state: ChartState;
+  /** The series the step is about (from its `series.<id>` highlight). */
+  focus: string | undefined;
+  next?: { state: ChartState; focus: string | undefined; t: number } | undefined;
+  physics: Physics;
+  reducedMotion: boolean;
+}
+
+/**
+ * Big-O growth as a surface: one row of columns per growth class (cheapest in front, so the steep
+ * ones never hide them), n across, height = steps, capped at the chart's top. The newest n grows
+ * in; a value past the top is marked as leaving the chart.
+ */
+export function growthSurface(input: GrowthInput): Surface {
+  const { state, focus, next, physics, reducedMotion: reduced } = input;
+  const { series, yMax } = state.chart;
+  const t = next ? next.t : 0;
+  const going = t > 0;
+  const late = going && (reduced ? snap(t) === 1 : t >= 0.5);
+  const lift = !going ? 0 : reduced ? snap(t) : grow(t, physics);
+  const nNow = state.chart.n;
+  const nTo = next ? next.state.chart.n : nNow;
+  const nShown = late ? nTo : nNow;
+  const focused = late && next ? next.focus : focus;
+  const rows = series.length;
+  const cols = Math.max(1, ...series.map((s) => s.values.length));
+  const h = (v: number | undefined) =>
+    v === undefined || yMax <= 0 ? 0 : Math.min(v, yMax) / yMax;
+  const fmt = (v: number) => v.toLocaleString("en");
+
+  const columns: Column[] = [];
+  series.forEach((s, k) => {
+    const row = rows - 1 - k;
+    s.values.forEach((v, i) => {
+      const n = i + 1;
+      const from = n <= nNow ? h(v) : 0;
+      const to = n <= nTo ? h(v) : 0;
+      const shown = n <= nShown;
+      const current = n === nShown && s.id === focused;
+      columns.push({
+        id: `${s.id}-${n}`,
+        row,
+        col: i,
+        value: shown ? v : null,
+        label: shown ? fmt(v) : "",
+        height: mix(from, to, lift),
+        tone: !shown ? "empty" : current ? (v > yMax ? "kept" : "change") : "filled",
+      });
+    });
+  });
+
+  const at = focused ? `${focused}-${nShown}` : undefined;
+  const fs = series.find((s) => s.id === focused);
+  const v = fs?.values[nShown - 1];
+  const formula =
+    at && fs && v !== undefined
+      ? {
+          at,
+          text: `${fs.label} at n = ${nShown}: ${fmt(v)}${v > yMax ? " (off the chart)" : ""}`,
+          opacity: !going ? 1 : late ? (reduced ? 1 : phase(t, 0.5, 0.8)) : 1 - phase(t, 0, 0.3),
+        }
+      : null;
+
+  return {
+    rows,
+    cols,
+    columns,
+    beams: [],
+    headers: [
+      ...series.map((s, k): Header => ({ axis: "row", at: rows - 1 - k, label: s.label })),
+      ...Array.from({ length: cols }, (_, i): Header => ({
+        axis: "col",
+        at: i,
+        label: String(i + 1),
+      })),
+    ],
+    formula: formula && formula.opacity > 0 ? formula : null,
+  };
+}

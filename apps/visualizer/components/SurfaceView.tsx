@@ -154,7 +154,13 @@ export function SurfaceView({
             className="vz-surface-label"
             data-kind={l.kind}
             style={{
-              transform: `translate(${l.x}px, ${l.y}px) translate(-50%, -100%)`,
+              transform: `translate(${l.x}px, ${l.y}px) ${
+                l.kind === "row-header"
+                  ? "translate(-100%, -50%)"
+                  : l.kind === "header"
+                    ? "translate(-50%, 0)"
+                    : "translate(-50%, -100%)"
+              }`,
               opacity: l.opacity,
             }}
           >
@@ -236,11 +242,42 @@ function drawFrame(rig: Rig, wrap: HTMLDivElement, s: Surface): Label[] {
   // Camera: oblique, from the front-left, far enough to fit the whole field.
   const span = Math.max(s.cols, s.rows * 1.3, 4) + 1.5;
   camera.aspect = width / height;
-  const fit = Math.max(1, 1.5 / camera.aspect); // narrow screens step back
-  camera.position.set(-span * 0.25, (peak(s) + span * 1.05) * fit, (s.rows / 2 + span * 0.9) * fit);
+  // Narrow screens look down more, so rows spread out vertically.
+  const above = camera.aspect < 1.3 ? 1.6 : 1;
+  camera.position.set(-span * 0.25, peak(s) + span * 1.05 * above, s.rows / 2 + span * 0.9);
   camera.lookAt(0, peak(s) * 0.25, 0.4);
+  camera.clearViewOffset();
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
+  // Frame the field: project its box (full height, plus room for the row and column names) and
+  // zoom into that window. It depends only on the table's shape, so it never moves mid-run.
+  const [x0, , z0] = top(s, -0.6, -2.2, 0);
+  const [x1, , z1] = top(s, s.rows + 0.4, s.cols - 0.4, 0);
+  let minX = Infinity,
+    maxX = -Infinity,
+    minY = Infinity,
+    maxY = -Infinity;
+  for (const x of [x0, x1])
+    for (const z of [z0, z1])
+      for (const y of [0, peak(s) + 0.4]) {
+        const v = new three.Vector3(x, y, z).project(camera);
+        minX = Math.min(minX, v.x);
+        maxX = Math.max(maxX, v.x);
+        minY = Math.min(minY, v.y);
+        maxY = Math.max(maxY, v.y);
+      }
+  const k = Math.min(1.9 / (maxX - minX), 1.8 / (maxY - minY));
+  const cx = (((minX + maxX) / 2 + 1) / 2) * width;
+  const cy = ((1 - (minY + maxY) / 2) / 2) * height;
+  camera.setViewOffset(
+    width,
+    height,
+    cx - width / k / 2,
+    cy - height / k / 2,
+    width / k,
+    height / k,
+  );
+  camera.updateProjectionMatrix();
   renderer.render(scene, camera);
 
   const place = (p: [number, number, number]) => {
@@ -262,16 +299,28 @@ function drawFrame(rig: Rig, wrap: HTMLDivElement, s: Surface): Label[] {
       kind: col.tone,
     });
   }
+  // On a narrow stage a long axis keeps every fifth number, so they never overlap.
+  const sparse = s.cols > 10 && width < 600;
   for (const h of s.headers) {
-    const p = h.axis === "col" ? top(s, -0.9, h.at, 0) : top(s, h.at, -1.1, 0);
-    out.push({ key: `h-${h.axis}-${h.at}`, ...place(p), text: h.label, kind: "header" });
+    if (sparse && h.axis === "col" && h.at !== 0 && (h.at + 1) % 5 !== 0) continue;
+    // Column names along the front edge (never hidden behind a tall column); row names to the
+    // left, right-aligned so a long one ("O(n log n)") never runs into the cells.
+    const p = h.axis === "col" ? top(s, s.rows - 0.1, h.at, 0) : top(s, h.at, -0.75, 0);
+    out.push({
+      key: `h-${h.axis}-${h.at}`,
+      ...place(p),
+      text: h.label,
+      kind: h.axis === "col" ? "header" : "row-header",
+    });
   }
   if (s.formula && s.formula.opacity > 0) {
     const at = byId.get(s.formula.at);
     if (at)
       out.push({
         key: "formula",
-        ...place(top(s, at.row, at.col, at.height + 0.22)),
+        ...((p) => ({ x: Math.min(Math.max(p.x, width * 0.32), width * 0.68), y: p.y }))(
+          place(top(s, at.row, at.col, at.height + 0.1)),
+        ),
         text: s.formula.text,
         kind: "formula",
         opacity: s.formula.opacity,

@@ -15,6 +15,7 @@ import {
   LayersView,
   recursionLayouts,
   formulaOf,
+  growthSurface,
   isTableRun,
   surfaceMax,
   valueSurface,
@@ -49,6 +50,9 @@ const SHEETS: readonly (readonly [Sheet, string])[] = [
 
 const isScene = (s: StageState): s is SceneState => "nodes" in s;
 const isChart = (s: StageState): s is ChartState => "chart" in s;
+/** The series a Big-O step is about, from its `series.<id>` highlight. */
+const focusOf = (highlights: readonly { target: string }[]) =>
+  highlights.find((h) => h.target.startsWith("series."))?.target.slice("series.".length);
 
 export function Visualizer({
   trace,
@@ -108,7 +112,12 @@ export function Visualizer({
           ["surface", "Surface"],
           ["table", "Table"],
         ] as const)
-      : undefined;
+      : trace.steps[0] && isChart(trace.steps[0].state)
+        ? ([
+            ["surface", "Surface"],
+            ["chart", "Chart"],
+          ] as const)
+        : undefined;
   const [chosen, setView] = useState<string | undefined>(undefined);
   const view = views?.some(([key]) => key === chosen) ? chosen : views?.[0][0];
   // One height scale for the whole run, so layers never resize mid-merge.
@@ -169,7 +178,37 @@ export function Visualizer({
         ) : null}
         <div className="vz-stage" ref={stageRef}>
           <canvas ref={sparkRef} className="vz-sparks" aria-hidden="true" />
-          {isChart(step.state) ? (
+          {isChart(step.state) && view === "surface" ? (
+            <SurfaceView
+              surface={growthSurface({
+                state: step.state,
+                focus: focusOf(step.highlights),
+                next:
+                  following && isChart(following.state)
+                    ? {
+                        state: following.state,
+                        focus: focusOf(following.highlights),
+                        t: state.progress,
+                      }
+                    : undefined,
+                physics: BENCH_PHYSICS,
+                reducedMotion,
+              })}
+              description={step.state.alt ?? ""}
+              fallback={
+                <ChartView
+                  state={step.state}
+                  highlights={step.highlights}
+                  next={
+                    following && isChart(following.state)
+                      ? { state: following.state, t: state.progress }
+                      : undefined
+                  }
+                  reducedMotion={reducedMotion}
+                />
+              }
+            />
+          ) : isChart(step.state) ? (
             <ChartView
               state={step.state}
               highlights={step.highlights}
