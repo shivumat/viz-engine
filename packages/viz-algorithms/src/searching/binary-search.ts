@@ -47,9 +47,20 @@ export const binarySearch: Algorithm<SearchInput, ArrayState> = {
     while (lo <= hi) {
       const mid = Math.floor((lo + hi) / 2);
       const value = a[mid] ?? 0;
+      // Floor vs ceiling is the usual slip, so the ceiling is always a choice when it differs.
+      const choices = [...new Set([lo, mid, Math.ceil((lo + hi) / 2), hi])].sort((x, y) => x - y);
       yield {
         line: 4,
         narration: `mid is index ${mid}, holding ${value}.`,
+        predict:
+          choices.length < 2
+            ? undefined
+            : {
+                question: `lo is ${lo} and hi is ${hi}. Which index is mid?`,
+                choices: choices.map((c) => `Index ${c}`),
+                answer: choices.indexOf(mid),
+                explanation: `mid = ⌊(${lo} + ${hi}) / 2⌋ = ${mid}. Integer division rounds down.`,
+              },
         state: state(),
         vars: { target, lo, hi, mid },
         highlights: [...ends(), ...mark([mid], "compare", "mid")],

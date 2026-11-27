@@ -66,6 +66,40 @@ export function callScene(
   return { nodes, edges, alt };
 }
 
+/**
+ * One frame of the call stack at a step (D47 phase 3c): which call it is, and what it is doing.
+ * `key` is unique per call, so a frame that returns and a new call at the same depth differ.
+ */
+export interface StackFrame {
+  [k: string]: string;
+  key: string;
+  name: string;
+  doing: string;
+}
+
+/** A step's action carrying the stack it ran under, bottom (the first call) first. */
+export const onStack = (verb: string, target: string, stack: StackFrame[]) => ({
+  verb,
+  targets: target ? [target] : [],
+  detail: { stack, depth: stack.length },
+});
+
+/** The frames of a recursion-tree path: each ancestor is busy with the branch the path took. */
+export function framesOf(
+  path: readonly CallNode[],
+  here: CallNode,
+  name: (depth: number, node: CallNode) => string,
+  busy: (child: CallNode, depth: number) => string,
+  now: string,
+): StackFrame[] {
+  const all = [...path, here];
+  return all.map((n, d) => ({
+    key: n.id,
+    name: name(d, n),
+    doing: d === all.length - 1 ? now : busy(all[d + 1] as CallNode, d),
+  }));
+}
+
 const show = (xs: readonly number[]) => (xs.length ? xs.join(",") : "∅");
 
 const subsetsCode = [
@@ -117,10 +151,19 @@ export const subsets: Algorithm<number[], SceneState> = {
         new Map(),
         `Decision tree for ${show(nums)}: ${shown.size} calls so far; subsets found: ${out.join(" | ") || "none"}.`,
       );
-    const go = function* (n: CallNode, depth: number, path: string[]): Generator<Yield> {
+    const go = function* (n: CallNode, depth: number, nodes: CallNode[]): Generator<Yield> {
       shown.add(n.id);
       calls++;
+      const path = nodes.map((x) => x.id);
       const trail = path.map((id) => hl(id, "evidence"));
+      const stack = (now: string) =>
+        framesOf(
+          nodes,
+          n,
+          (d) => `go(${d})`,
+          (child, d) => `${child.via === "skip" ? "skip" : "take"} ${nums[d] ?? ""}`,
+          now,
+        );
       if (n.children.length === 0) {
         found.push(n.id);
         out.push(n.label);
@@ -131,6 +174,11 @@ export const subsets: Algorithm<number[], SceneState> = {
           vars: { i: depth, cur: n.label, found: out.length },
           highlights: [...trail, ...found.map((id) => hl(id, "done")), hl(n.id, "change", "add")],
           counters: { calls },
+          action: onStack(
+            "record",
+            `node.${n.id}`,
+            stack(`record {${n.label === "∅" ? "" : n.label}}`),
+          ),
         };
         return;
       }
@@ -144,10 +192,11 @@ export const subsets: Algorithm<number[], SceneState> = {
         vars: { i: depth, cur: n.label, found: out.length },
         highlights: [...trail, ...found.map((id) => hl(id, "done")), hl(n.id, "active")],
         counters: { calls },
+        action: onStack("call", `node.${n.id}`, stack(`cur = {${n.label === "∅" ? "" : n.label}}`)),
       };
       const [take, skip] = n.children;
-      if (take) yield* go(take, depth + 1, [...path, n.id]);
-      if (skip) yield* go(skip, depth + 1, [...path, n.id]);
+      if (take) yield* go(take, depth + 1, [...nodes, n]);
+      if (skip) yield* go(skip, depth + 1, [...nodes, n]);
     };
     yield* go(root, 0, []);
     yield {
@@ -157,6 +206,7 @@ export const subsets: Algorithm<number[], SceneState> = {
       vars: { found: out.length },
       highlights: found.map((id) => hl(id, "done")),
       counters: { calls },
+      action: onStack("finish", "", []),
     };
   },
 };
@@ -210,11 +260,20 @@ export const permutations: Algorithm<number[], SceneState> = {
         new Map(),
         `Choice tree for ${show(nums)}: ${shown.size} calls so far; orderings found: ${out.join(" | ") || "none"}.`,
       );
-    const go = function* (n: CallNode, path: string[]): Generator<Yield> {
+    const go = function* (n: CallNode, nodes: CallNode[]): Generator<Yield> {
       shown.add(n.id);
       calls++;
+      const path = nodes.map((x) => x.id);
       const trail = path.map((id) => hl(id, "evidence"));
       const depth = path.length;
+      const stack = (now: string) =>
+        framesOf(
+          nodes,
+          n,
+          () => "go()",
+          (child) => `try ${child.via?.slice(1) ?? ""}`,
+          now,
+        );
       if (n.children.length === 0) {
         found.push(n.id);
         out.push(n.label);
@@ -225,6 +284,7 @@ export const permutations: Algorithm<number[], SceneState> = {
           vars: { cur: n.label, found: out.length },
           highlights: [...trail, ...found.map((id) => hl(id, "done")), hl(n.id, "change", "add")],
           counters: { calls },
+          action: onStack("record", `node.${n.id}`, stack(`record ${n.label}`)),
         };
         return;
       }
@@ -239,8 +299,9 @@ export const permutations: Algorithm<number[], SceneState> = {
         vars: { cur: depth === 0 ? "" : n.label, found: out.length },
         highlights: [...trail, ...found.map((id) => hl(id, "done")), hl(n.id, "active")],
         counters: { calls },
+        action: onStack("call", `node.${n.id}`, stack(`cur = [${depth === 0 ? "" : n.label}]`)),
       };
-      for (const c of n.children) yield* go(c, [...path, n.id]);
+      for (const c of n.children) yield* go(c, [...nodes, n]);
     };
     yield* go(root, []);
     yield {
@@ -250,6 +311,7 @@ export const permutations: Algorithm<number[], SceneState> = {
       vars: { found: out.length },
       highlights: found.map((id) => hl(id, "done")),
       counters: { calls },
+      action: onStack("finish", "", []),
     };
   },
 };
@@ -314,10 +376,19 @@ export const nQueens: Algorithm<number, SceneState> = {
       highlights: [],
       counters: counters(),
     };
+    // The live place(r) calls, bottom first; each knows what it is doing right now.
+    let callNo = 0;
+    const frames: StackFrame[] = [];
+    const doing = (r: number, what: string) => {
+      const f = frames[r];
+      if (f) f.doing = what;
+      return frames.map((x) => ({ ...x }));
+    };
     const attacker = (r: number, c: number) =>
       cols.findIndex((qc, qr) => qc === c || Math.abs(qc - c) === r - qr);
     const place = function* (r: number): Generator<Yield, boolean> {
       if (r === n) return true;
+      frames.push({ key: `r${r}#${callNo++}`, name: `place(${r + 1})`, doing: "" });
       for (let c = 0; c < n; c++) {
         tries++;
         const by = attacker(r, c);
@@ -330,6 +401,7 @@ export const nQueens: Algorithm<number, SceneState> = {
             vars: { row: r + 1, col: c + 1 },
             highlights: [...queens(), hl(cell(by, qc), "compare"), hl(cell(r, c), "fail", "×")],
             counters: counters(),
+            action: onStack("try", `node.${cell(r, c)}`, doing(r, `col ${c + 1} attacked`)),
           };
           continue;
         }
@@ -341,8 +413,10 @@ export const nQueens: Algorithm<number, SceneState> = {
           vars: { row: r + 1, col: c + 1 },
           highlights: [...queens(), hl(cell(r, c), "change")],
           counters: counters(),
+          action: onStack("place", `node.${cell(r, c)}`, doing(r, `queen at col ${c + 1}`)),
         };
         if (yield* place(r + 1)) return true;
+        frames.length = r + 1; // place(r + 1) returned false: its frame is gone
         cols.pop();
         backtracks++;
         yield {
@@ -352,8 +426,10 @@ export const nQueens: Algorithm<number, SceneState> = {
           vars: { row: r + 1, col: c + 1 },
           highlights: [...queens(), hl(cell(r, c), "fail", "undo")],
           counters: counters(),
+          action: onStack("undo", `node.${cell(r, c)}`, doing(r, `undo col ${c + 1}`)),
         };
       }
+      frames.pop();
       return false;
     };
     const solved = yield* place(0);
@@ -366,6 +442,7 @@ export const nQueens: Algorithm<number, SceneState> = {
       vars: { solution: solved ? cols.map((c) => c + 1).join(",") : "none" },
       highlights: queens(),
       counters: counters(),
+      action: onStack("finish", "", []),
     };
   },
 };

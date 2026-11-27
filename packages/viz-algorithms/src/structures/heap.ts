@@ -62,6 +62,22 @@ export const minHeap: Algorithm<OpsInput, SceneState> = {
       hl(`arr-${id}`, state),
     ];
     const c = () => ({ comparisons, swaps });
+    /** The heap rule on one edge: parent at index p, child at index i (D47). */
+    const check = (
+      parent: { id: string; value: number },
+      child: { id: string; value: number },
+      p: number,
+      i: number,
+    ) => ({
+      verb: "check",
+      targets: [
+        `node.${parent.id}`,
+        `node.${child.id}`,
+        `node.arr-${parent.id}`,
+        `node.arr-${child.id}`,
+      ],
+      detail: { parent: parent.value, child: child.value, p, i, ok: parent.value <= child.value },
+    });
 
     yield {
       line: 2,
@@ -90,24 +106,37 @@ export const minHeap: Algorithm<OpsInput, SceneState> = {
           const child = heap[i];
           if (!parent || !child) break;
           comparisons++;
+          const up = {
+            question: `${child.value} sits under ${parent.value}. Does it swap up?`,
+            choices: ["Swap up", "Stay"],
+            answer: parent.value > child.value ? 0 : 1,
+            explanation:
+              parent.value > child.value
+                ? `${parent.value} > ${child.value} breaks the rule "a parent is at most its children".`
+                : `${parent.value} ≤ ${child.value}: the rule holds, so sifting stops.`,
+          };
           if (parent.value <= child.value) {
             yield {
+              predict: up,
               line: 5,
               narration: `${parent.value} ≤ ${child.value}: the parent is not bigger, so ${child.value} stays.`,
               state: scene(),
               vars: { size: heap.length, i, parent: p },
               highlights: [...both(parent.id, "compare"), ...both(child.id, "active")],
               counters: c(),
+              action: check(parent, child, p, i),
             };
             break;
           }
           yield {
+            predict: up,
             line: 5,
             narration: `${parent.value} > ${child.value}: swap ${child.value} up.`,
             state: scene(),
             vars: { size: heap.length, i, parent: p },
             highlights: [...both(parent.id, "compare"), ...both(child.id, "active")],
             counters: c(),
+            action: check(parent, child, p, i),
           };
           heap[p] = child;
           heap[i] = parent;
@@ -169,9 +198,18 @@ export const minHeap: Algorithm<OpsInput, SceneState> = {
             }
             const cur = heap[i];
             const kid = heap[small];
+            const down = (swap: boolean) => ({
+              question: `Sifting ${cur?.value ?? ""} down. Swap it with a child, or stop?`,
+              choices: ["Swap with the smaller child", "Stop"],
+              answer: swap ? 0 : 1,
+              explanation: swap
+                ? `Its smaller child, ${kid?.value ?? ""}, is smaller than ${cur?.value ?? ""}, so they swap.`
+                : `No child is smaller than ${cur?.value ?? ""}: the heap rule holds again.`,
+            });
             if (small === i || !cur || !kid) {
               if (cur)
                 yield {
+                  predict: down(false),
                   line: 6,
                   narration: `${cur.value} is no bigger than its children: the heap is fixed.`,
                   state: scene(),
@@ -182,12 +220,14 @@ export const minHeap: Algorithm<OpsInput, SceneState> = {
               break;
             }
             yield {
+              predict: down(true),
               line: 6,
               narration: `${kid.value} is the smaller child and smaller than ${cur.value}: swap them.`,
               state: scene(),
               vars: { size: heap.length, i, child: small },
               highlights: [...both(cur.id, "active"), ...both(kid.id, "compare")],
               counters: c(),
+              action: check(cur, kid, i, small),
             };
             heap[i] = kid;
             heap[small] = cur;

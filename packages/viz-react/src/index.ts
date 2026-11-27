@@ -44,3 +44,26 @@ export {
 } from "./describe.js";
 export { LayersView, type LayersViewProps, type MergeLanes } from "./LayersView.js";
 export { recursionLayouts, type RangeNode, type RangeStatus } from "./semantics/recursion.js";
+export {
+  formulaOf,
+  growthSurface,
+  isTableRun,
+  pageSurface,
+  surfaceMax,
+  valueSurface,
+  type Beam,
+  type Column,
+  type GrowthInput,
+  type ColumnTone,
+  type Header,
+  type Surface,
+  type SurfaceInput,
+} from "./semantics/surface.js";
+export { StackView, type StackViewProps } from "./StackView.js";
+export {
+  framesOf,
+  isStackRun,
+  stackCards,
+  type StackCard,
+  type StackFrame,
+} from "./semantics/stack.js";

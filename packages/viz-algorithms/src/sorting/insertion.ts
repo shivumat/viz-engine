@@ -1,4 +1,4 @@
-import type { Algorithm, StepYield } from "@shivumat/viz-core";
+import type { Algorithm, Predict, StepYield } from "@shivumat/viz-core";
 import { list, mark, range, type ArrayState } from "./shared.js";
 import { act, compared } from "./actions.js";
 
@@ -54,6 +54,7 @@ export const insertionSort: Algorithm<number[], ArrayState> = {
         action: act("pick", [i], { value: key }),
       };
       let j = i - 1;
+      let pending: Predict | undefined;
       while (j >= 0) {
         const value = a[j] ?? 0;
         comparisons++;
@@ -66,7 +67,19 @@ export const insertionSort: Algorithm<number[], ArrayState> = {
           counters: counters(),
           action: compared([j], value, key),
         };
-        if (value <= key) break;
+        const ask = {
+          question: `${value} was compared with the key ${key}. What happens next?`,
+          choices: [`Shift ${value} one place right`, `Insert ${key} at index ${j + 1}`],
+          answer: value > key ? 0 : 1,
+          explanation:
+            value > key
+              ? `${value} > ${key}, so ${value} moves right to make room and the scan goes on.`
+              : `${value} ≤ ${key}, so the key belongs just after it, at index ${j + 1}.`,
+        };
+        if (value <= key) {
+          pending = ask;
+          break;
+        }
         a[j + 1] = value;
         writes++;
         yield {
@@ -77,6 +90,7 @@ export const insertionSort: Algorithm<number[], ArrayState> = {
           highlights: mark([j + 1], "change"),
           counters: counters(),
           action: act("shift", [j, j + 1], { value }),
+          predict: ask,
         };
         j--;
       }
@@ -90,6 +104,7 @@ export const insertionSort: Algorithm<number[], ArrayState> = {
         highlights: mark([j + 1], "change"),
         counters: counters(),
         action: act("place", [j + 1], { value: key }),
+        predict: pending,
       };
     }
 

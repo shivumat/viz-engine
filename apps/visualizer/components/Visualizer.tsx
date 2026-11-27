@@ -14,6 +14,14 @@ import {
   LanesView,
   LayersView,
   recursionLayouts,
+  formulaOf,
+  framesOf,
+  isStackRun,
+  StackView,
+  growthSurface,
+  isTableRun,
+  surfaceMax,
+  valueSurface,
   Narration,
   ChartView,
   SceneView,
@@ -31,6 +39,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { StageState } from "../lib/catalog";
 import { ShareStep, useBenchAnalytics } from "./BenchAnalytics";
 import { SoundToggle, useLabEffects } from "./LabEffects";
+import { SurfaceView } from "./SurfaceView";
+import { PredictCard, PredictToggle, usePredictPreference } from "./PredictCard";
 import { TutorPanel, type TutorTarget } from "./TutorPanel";
 
 type Sheet = "code" | "tutor" | "vars" | "cost";
@@ -43,6 +53,9 @@ const SHEETS: readonly (readonly [Sheet, string])[] = [
 
 const isScene = (s: StageState): s is SceneState => "nodes" in s;
 const isChart = (s: StageState): s is ChartState => "chart" in s;
+/** The series a Big-O step is about, from its `series.<id>` highlight. */
+const focusOf = (highlights: readonly { target: string }[]) =>
+  highlights.find((h) => h.target.startsWith("series."))?.target.slice("series.".length);
 
 export function Visualizer({
   trace,
@@ -53,7 +66,17 @@ export function Visualizer({
   bounds: Record<string, CostBound>;
   tutor?: TutorTarget | undefined;
 }) {
-  const [state, player] = usePlayer(trace.steps.length, { stepMs: 650 });
+  // Predict-lite (D46): while playing, pause before a step that asks a question. The player
+  // keeps the options it was made with, so the check reads the latest preference through refs.
+  const [predicting, setPredicting] = usePredictPreference();
+  const askRef = useRef({ on: predicting, trace });
+  askRef.current = { on: predicting, trace };
+  const [state, player] = usePlayer(trace.steps.length, {
+    stepMs: 650,
+    asksBefore: (i) => askRef.current.on && !!askRef.current.trace.steps[i]?.predict,
+  });
+  const hasQuestions = useMemo(() => trace.steps.some((s) => s.predict), [trace]);
+  const question = state.mode === "predicting" ? trace.steps[state.index + 1]?.predict : undefined;
   usePlayerKeys(player);
   const reducedMotion = usePrefersReducedMotion();
   const [ready, setReady] = useState(false);
@@ -74,7 +97,37 @@ export function Visualizer({
       n,
     );
   }, [trace]);
-  const [view, setView] = useState<"layers" | "bars">("layers");
+  // DP tables can be shown as a value surface in WebGL (D47 phase 5).
+  const tableMax = useMemo(
+    () =>
+      isTableRun(trace.steps.map((s) => s.action))
+        ? surfaceMax(trace.steps.map((s) => s.state).filter(isScene))
+        : undefined,
+    [trace],
+  );
+  const views = layouts
+    ? ([
+        ["layers", "Layers"],
+        ["bars", "Bars"],
+      ] as const)
+    : tableMax !== undefined
+      ? ([
+          ["surface", "Surface"],
+          ["table", "Table"],
+        ] as const)
+      : trace.steps[0] && isChart(trace.steps[0].state)
+        ? ([
+            ["surface", "Surface"],
+            ["chart", "Chart"],
+          ] as const)
+        : undefined;
+  // Backtracking runs carry their call stack (D47 phase 3c); size the view for the deepest one.
+  const stackDepth = useMemo(() => {
+    if (!isStackRun(trace.steps.map((s) => s.action))) return undefined;
+    return Math.max(1, ...trace.steps.map((s) => framesOf(s.action)?.length ?? 0));
+  }, [trace]);
+  const [chosen, setView] = useState<string | undefined>(undefined);
+  const view = views?.some(([key]) => key === chosen) ? chosen : views?.[0][0];
   // One height scale for the whole run, so layers never resize mid-merge.
   const domain = useMemo((): [number, number] | undefined => {
     const first = trace.steps[0]?.state;
@@ -105,15 +158,19 @@ export function Visualizer({
     <div className="vz-bench" data-mood="lab" data-ready={ready || undefined}>
       <section className="vz-bench-main" aria-label="Current step">
         <Narration step={step} />
-        {layouts ? (
+        {question ? (
+          <PredictCard
+            key={state.index}
+            predict={question}
+            algo={trace.algorithm.id}
+            step={state.index + 2}
+            onReveal={() => player.answer()}
+          />
+        ) : null}
+        {views ? (
           <fieldset className="vz-view">
             <legend>View</legend>
-            {(
-              [
-                ["layers", "Layers"],
-                ["bars", "Bars"],
-              ] as const
-            ).map(([key, name]) => (
+            {views.map(([key, name]) => (
               <label key={key}>
                 <input
                   type="radio"
@@ -129,7 +186,37 @@ export function Visualizer({
         ) : null}
         <div className="vz-stage" ref={stageRef}>
           <canvas ref={sparkRef} className="vz-sparks" aria-hidden="true" />
-          {isChart(step.state) ? (
+          {isChart(step.state) && view === "surface" ? (
+            <SurfaceView
+              surface={growthSurface({
+                state: step.state,
+                focus: focusOf(step.highlights),
+                next:
+                  following && isChart(following.state)
+                    ? {
+                        state: following.state,
+                        focus: focusOf(following.highlights),
+                        t: state.progress,
+                      }
+                    : undefined,
+                physics: BENCH_PHYSICS,
+                reducedMotion,
+              })}
+              description={step.state.alt ?? ""}
+              fallback={
+                <ChartView
+                  state={step.state}
+                  highlights={step.highlights}
+                  next={
+                    following && isChart(following.state)
+                      ? { state: following.state, t: state.progress }
+                      : undefined
+                  }
+                  reducedMotion={reducedMotion}
+                />
+              }
+            />
+          ) : isChart(step.state) ? (
             <ChartView
               state={step.state}
               highlights={step.highlights}
@@ -140,17 +227,69 @@ export function Visualizer({
               }
               reducedMotion={reducedMotion}
             />
-          ) : isScene(step.state) ? (
-            <SceneView
-              scene={step.state}
-              highlights={step.highlights}
-              next={
-                following && isScene(following.state)
-                  ? { scene: following.state, highlights: following.highlights, t: state.progress }
-                  : undefined
+          ) : isScene(step.state) && tableMax !== undefined && view === "surface" ? (
+            <SurfaceView
+              surface={valueSurface({
+                state: step.state,
+                action: step.action,
+                next:
+                  following && isScene(following.state)
+                    ? { state: following.state, action: following.action, t: state.progress }
+                    : undefined,
+                max: tableMax,
+                physics: BENCH_PHYSICS,
+                reducedMotion,
+              })}
+              description={`${step.state.alt ?? ""} ${formulaOf(step.action) ?? ""}`.trim()}
+              fallback={
+                <SceneView
+                  scene={step.state}
+                  highlights={step.highlights}
+                  action={step.action}
+                  physics={BENCH_PHYSICS}
+                  next={
+                    following && isScene(following.state)
+                      ? {
+                          scene: following.state,
+                          highlights: following.highlights,
+                          t: state.progress,
+                          action: following.action,
+                        }
+                      : undefined
+                  }
+                  reducedMotion={reducedMotion}
+                />
               }
-              reducedMotion={reducedMotion}
             />
+          ) : isScene(step.state) ? (
+            <>
+              <SceneView
+                scene={step.state}
+                highlights={step.highlights}
+                action={step.action}
+                physics={BENCH_PHYSICS}
+                next={
+                  following && isScene(following.state)
+                    ? {
+                        scene: following.state,
+                        highlights: following.highlights,
+                        t: state.progress,
+                        action: following.action,
+                      }
+                    : undefined
+                }
+                reducedMotion={reducedMotion}
+              />
+              {stackDepth !== undefined ? (
+                <StackView
+                  action={step.action}
+                  next={following ? { action: following.action, t: state.progress } : undefined}
+                  maxDepth={stackDepth}
+                  physics={BENCH_PHYSICS}
+                  reducedMotion={reducedMotion}
+                />
+              ) : null}
+            </>
           ) : layouts && view === "layers" && "array" in step.state ? (
             <LayersView
               layouts={layouts}
@@ -236,6 +375,16 @@ export function Visualizer({
         <Transport state={state} player={player} />
         <div className="vz-bench-extras">
           <SoundToggle sonifier={sonifier} />
+          {hasQuestions ? (
+            <PredictToggle
+              on={predicting}
+              algo={trace.algorithm.id}
+              onChange={(on) => {
+                setPredicting(on);
+                if (!on && state.mode === "predicting") player.answer();
+              }}
+            />
+          ) : null}
           <ShareStep index={state.index} />
         </div>
         <p className="vz-hint">

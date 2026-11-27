@@ -117,8 +117,12 @@ describe("golden fixture", () => {
         ),
       ),
     );
-    // Predict questions are authored per trace, so they are compared separately.
+    // Predict questions are authored separately (the fixture's own, the generator's checked by
+    // predict.test.ts), so both sides are compared without them.
     const withoutPredict = golden.steps.map(({ predict: _predict, ...rest }) => rest);
-    expect(collect(bubbleSort, [3, 1, 2]).steps).toEqual(withoutPredict);
+    const generated = collect(bubbleSort, [3, 1, 2]).steps.map(
+      ({ predict: _predict, ...rest }) => rest,
+    );
+    expect(generated).toEqual(withoutPredict);
   });
 });

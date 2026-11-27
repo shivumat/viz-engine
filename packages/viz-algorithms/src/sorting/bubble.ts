@@ -1,4 +1,4 @@
-import type { Algorithm, StepYield } from "@shivumat/viz-core";
+import type { Algorithm, Predict, StepYield } from "@shivumat/viz-core";
 import { list, mark, range, type ArrayState } from "./shared.js";
 import { act, compared } from "./actions.js";
 
@@ -42,12 +42,24 @@ export const bubbleSort: Algorithm<number[], ArrayState> = {
       action: act("start", []),
     };
 
+    // The question a compare raises, asked before the step that answers it.
+    let pending: Predict | undefined;
+    const ask = (x: number, y: number): Predict => ({
+      question: `${x} and ${y} were compared. Swap them?`,
+      choices: ["Swap", "Leave them"],
+      answer: x > y ? 0 : 1,
+      explanation:
+        x > y
+          ? `${x} > ${y}: the larger value moves right, toward the end of the pass.`
+          : `${x} ≤ ${y}: already in order, so bubble sort moves on.`,
+    });
     for (let i = 0; i < n - 1; i++) {
       for (let j = 0; j < n - 1 - i; j++) {
         const x = a[j] ?? 0;
         const y = a[j + 1] ?? 0;
         comparisons++;
         yield {
+          predict: pending,
           line: 4,
           narration: `${j === 0 ? `Pass ${i + 1}: compare` : "Compare"} ${x} and ${y}.`,
           state: { array: [...a] },
@@ -60,6 +72,7 @@ export const bubbleSort: Algorithm<number[], ArrayState> = {
           counters: counters(),
           action: compared([j, j + 1], x, y),
         };
+        pending = ask(x, y);
         if (x > y) {
           a[j] = y;
           a[j + 1] = x;
@@ -72,7 +85,9 @@ export const bubbleSort: Algorithm<number[], ArrayState> = {
             highlights: [...mark([j, j + 1], "change"), ...mark(settled(i), "done")],
             counters: counters(),
             action: act("swap", [j, j + 1]),
+            predict: pending,
           };
+          pending = undefined;
         }
       }
       yield {
@@ -83,7 +98,9 @@ export const bubbleSort: Algorithm<number[], ArrayState> = {
         highlights: mark(settled(i + 1), "done"),
         counters: counters(),
         action: act("settle", [n - 1 - i]),
+        predict: pending,
       };
+      pending = undefined;
     }
 
     yield {

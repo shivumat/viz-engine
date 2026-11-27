@@ -1,5 +1,13 @@
-import { sceneFrame, type Highlight, type SceneState, type VizState } from "@shivumat/viz-core";
+import {
+  sceneFrame,
+  type Highlight,
+  type SceneState,
+  type StepAction,
+  type VizState,
+} from "@shivumat/viz-core";
+import { physicsFor, type Physics } from "@shivumat/tokens/choreo";
 import { useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { sceneMarks } from "./semantics/scene.js";
 
 const NODE_W = 52;
 const NODE_H = 40;
@@ -20,6 +28,8 @@ export interface SceneTransition {
   scene: SceneState;
   highlights: readonly Highlight[];
   t: number;
+  /** What the next step does (D47); known verbs draw their explanation. */
+  action?: StepAction | undefined;
 }
 
 export interface SceneViewProps {
@@ -28,6 +38,9 @@ export interface SceneViewProps {
   next?: SceneTransition | undefined;
   reducedMotion?: boolean;
   label?: string;
+  /** What the shown step did (D47): its explanation is drawn finished at rest. */
+  action?: StepAction | undefined;
+  physics?: Physics | undefined;
 }
 
 function useWidth<T extends HTMLElement>(): [RefObject<T | null>, number] {
@@ -77,6 +90,8 @@ export function SceneView({
   next,
   reducedMotion = false,
   label = "Structure",
+  action,
+  physics = physicsFor("notebook"),
 }: SceneViewProps) {
   const descriptionId = useId();
   const arrowId = useId().replace(/:/g, "");
@@ -143,6 +158,17 @@ export function SceneView({
             >
               <path className="vr-arrowhead" d="M0 0 L10 5 L0 10 z" />
             </marker>
+            <marker
+              id={`${arrowId}-why`}
+              viewBox="0 0 10 10"
+              refX="8"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path className="vr-why-head" d="M0 0 L10 5 L0 10 z" />
+            </marker>
           </defs>
 
           {frame.edges.map((ed) => {
@@ -182,6 +208,99 @@ export function SceneView({
               </g>
             );
           })}
+
+          {(() => {
+            // The step's reasoning on top (semantics/scene.ts): pulses, verdict chips, index arcs.
+            const why = sceneMarks({
+              current: action,
+              next: next?.action,
+              t: next?.t ?? 0,
+              physics,
+              reducedMotion,
+            });
+            const at = new Map(frame.nodes.map((n) => [n.id, [px(n.x), py(n.y)] as const]));
+            return (
+              <g className="vr-why">
+                {why.arcs.map((a, k) => {
+                  const f = at.get(a.from);
+                  const t = at.get(a.to);
+                  if (!f || !t) return null;
+                  const y = Math.min(f[1], t[1]) - NODE_H / 2 - 4;
+                  const mx = (f[0] + t[0]) / 2;
+                  return (
+                    <g key={`arc:${k}`} className="vr-why-arc" opacity={a.opacity}>
+                      <path
+                        d={`M${f[0]} ${y} Q${mx} ${y - 46} ${t[0]} ${y}`}
+                        markerEnd={`url(#${arrowId}-why)`}
+                      />
+                      <text x={mx} y={y - 30} textAnchor="middle">
+                        {a.text}
+                      </text>
+                    </g>
+                  );
+                })}
+                {why.pulses.map((p, k) => {
+                  // Along a path (a find climbing to its root) or straight from one node to another.
+                  const pts = (p.path ?? [p.from, p.to])
+                    .map((id) => at.get(id))
+                    .filter((q): q is readonly [number, number] => !!q);
+                  if (pts.length < 2) return null;
+                  const [x, y] = alongPolyline(pts, p.along);
+                  return (
+                    <g key={`pulse:${k}`} className="vr-why-pulse">
+                      <circle cx={x} cy={y} r={7} />
+                      <text x={x} y={y - 14} textAnchor="middle">
+                        {p.text}
+                      </text>
+                    </g>
+                  );
+                })}
+                {why.chips.map((c, k) => {
+                  const a = c.at ? at.get(c.at) : undefined;
+                  const e1 = c.edge ? at.get(c.edge[0]) : undefined;
+                  const e2 = c.edge ? at.get(c.edge[1]) : undefined;
+                  // Beside the node on the right; above it (kept inside) when the right is out of room.
+                  const cw = chipWidth(c.text);
+                  const right = a ? a[0] + NODE_W / 2 + cw / 2 + 2 : 0;
+                  const roomy = right + cw / 2 <= width;
+                  const pos = a
+                    ? roomy
+                      ? ([right, a[1] - NODE_H / 2 - 10] as const)
+                      : ([
+                          Math.min(Math.max(a[0], cw / 2 + 2), width - cw / 2 - 2),
+                          a[1] - NODE_H / 2 - 26,
+                        ] as const)
+                    : e1 && e2
+                      ? ([
+                          (e1[0] + e2[0]) / 2 + chipWidth(c.text) / 2 - 4,
+                          (e1[1] + e2[1]) / 2 - 6,
+                        ] as const)
+                      : undefined;
+                  if (!pos) return null;
+                  return (
+                    <g
+                      key={`chip:${k}`}
+                      className="vr-why-chip"
+                      data-tone={c.tone}
+                      opacity={c.opacity}
+                      transform={`translate(${pos[0]} ${pos[1]}) scale(${c.scale})`}
+                    >
+                      <rect
+                        x={-chipWidth(c.text) / 2}
+                        y={-13}
+                        width={chipWidth(c.text)}
+                        height={24}
+                        rx={12}
+                      />
+                      <text y={4} textAnchor="middle">
+                        {c.text}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })()}
 
           {frame.nodes.map((n) => {
             const mark = marks.get(n.id);
@@ -282,4 +401,31 @@ export function SceneView({
       </figcaption>
     </figure>
   );
+}
+
+/** A chip wide enough for its text (caption-size mono, about 7.5px a character). */
+const chipWidth = (text: string) => Math.max(56, Math.round([...text].length * 7.5 + 22));
+
+/** The point a fraction `along` of the way down a polyline, by length. */
+function alongPolyline(
+  pts: readonly (readonly [number, number])[],
+  along: number,
+): [number, number] {
+  const lengths = pts
+    .slice(1)
+    .map((q, i) => Math.hypot(q[0] - (pts[i]?.[0] ?? 0), q[1] - (pts[i]?.[1] ?? 0)));
+  const total = lengths.reduce((a, b) => a + b, 0);
+  let left = along * total;
+  for (let i = 0; i < lengths.length; i++) {
+    const len = lengths[i] ?? 0;
+    const a = pts[i] ?? [0, 0];
+    const b = pts[i + 1] ?? a;
+    if (left <= len || i === lengths.length - 1) {
+      const f = len === 0 ? 1 : Math.min(1, left / len);
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    }
+    left -= len;
+  }
+  const last = pts.at(-1) ?? [0, 0];
+  return [last[0], last[1]];
 }

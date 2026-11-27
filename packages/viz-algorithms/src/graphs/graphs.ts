@@ -35,6 +35,15 @@ export function parseEdges(edges: readonly string[]): { nodes: string[]; list: E
 
 const eh = (id: string, state: Highlight["state"]): Highlight => ({ target: `edge.${id}`, state });
 
+/**
+ * Up to four choices that include the answer, in name order (so the answer's position isn't a
+ * giveaway): the answer plus the first others by name.
+ */
+export function pick(options: readonly string[], answer: string): string[] {
+  const others = [...new Set(options)].filter((o) => o !== answer).sort();
+  return [answer, ...others.slice(0, 3)].sort();
+}
+
 /** Nodes on a circle (sorted by name), so any small graph gets a stable, readable layout. */
 function graphScene(
   nodes: readonly string[],
@@ -140,8 +149,12 @@ export const bfs: Algorithm<GraphInput, SceneState> = {
       vars: { start },
       highlights: [hl(`g-${start}`, "active", "start")],
       counters: { visits },
+      action: { verb: "start", targets: [`node.g-${start}`] },
     };
+    let firstOut = true;
     while (queue.length) {
+      // Who is waiting, before the front leaves: the choices for "who comes out next?".
+      const waiting = [...queue].sort();
       const u = queue.shift() ?? "";
       visits++;
       yield {
@@ -151,7 +164,22 @@ export const bfs: Algorithm<GraphInput, SceneState> = {
         vars: { u, distance: dist.get(u) ?? 0 },
         highlights: [...base(), hl(`g-${u}`, "active", "u")],
         counters: { visits },
+        action: {
+          verb: "dequeue",
+          targets: [`node.g-${u}`],
+          detail: { distance: dist.get(u) ?? 0 },
+        },
+        predict:
+          firstOut || waiting.length < 2
+            ? undefined
+            : {
+                question: `The queue holds ${waiting.length} nodes. Which one leaves it next?`,
+                choices: pick(waiting, u),
+                answer: pick(waiting, u).indexOf(u),
+                explanation: `A queue is first in, first out: ${u} joined it before the others.`,
+              },
       };
+      firstOut = false;
       for (const { to, id } of adj.get(u) ?? []) {
         if (dist.has(to)) {
           yield {
@@ -166,6 +194,11 @@ export const bfs: Algorithm<GraphInput, SceneState> = {
               eh(id, "compare"),
             ],
             counters: { visits },
+            action: {
+              verb: "explore",
+              targets: [`node.g-${u}`, `node.g-${to}`, `edge.${id}`],
+              detail: { fresh: false, distance: dist.get(to) ?? 0 },
+            },
           };
           continue;
         }
@@ -184,6 +217,11 @@ export const bfs: Algorithm<GraphInput, SceneState> = {
             hl(`q-${to}`, "change"),
           ],
           counters: { visits },
+          action: {
+            verb: "explore",
+            targets: [`node.g-${u}`, `node.g-${to}`, `edge.${id}`],
+            detail: { fresh: true, distance: dist.get(to) ?? 0 },
+          },
         };
       }
       done.push(u);
@@ -200,6 +238,7 @@ export const bfs: Algorithm<GraphInput, SceneState> = {
       vars: { visited: visits },
       highlights: base(),
       counters: { visits },
+      action: { verb: "finish", targets: [] },
     };
   },
 };
@@ -256,7 +295,17 @@ export const dfs: Algorithm<GraphInput, SceneState> = {
       vars: { start },
       highlights: [hl(`g-${start}`, "active", "start")],
       counters: { visits },
+      action: { verb: "start", targets: [`node.g-${start}`] },
     };
+    // Asked before DFS leaves a node or goes deeper: the decision every DFS step makes.
+    const deeperOrBack = (u: string, deeper: boolean) => ({
+      question: `At ${u}: does DFS go deeper, or return?`,
+      choices: ["Go deeper", `Return from ${u}`],
+      answer: deeper ? 0 : 1,
+      explanation: deeper
+        ? `${u} still has an unvisited neighbour, so DFS goes into it before anything else.`
+        : `Every neighbour of ${u} is visited, so its call returns.`,
+    });
     const visit = function* (u: string): Generator<Yield, void, undefined> {
       seen.add(u);
       order.push(u);
@@ -269,6 +318,7 @@ export const dfs: Algorithm<GraphInput, SceneState> = {
         vars: { u, depth: stack.length },
         highlights: [...base(), hl(`g-${u}`, "change", "u"), hl(`s-${u}`, "change")],
         counters: { visits },
+        action: { verb: "visit", targets: [`node.g-${u}`], detail: { order: order.length } },
       };
       for (const { to, id } of adj.get(u) ?? []) {
         if (seen.has(to)) continue;
@@ -280,6 +330,8 @@ export const dfs: Algorithm<GraphInput, SceneState> = {
           vars: { u, v: to },
           highlights: [...base(), hl(`g-${u}`, "active", "u"), eh(id, "change")],
           counters: { visits },
+          action: { verb: "descend", targets: [`node.g-${u}`, `node.g-${to}`, `edge.${id}`] },
+          predict: deeperOrBack(u, true),
         };
         yield* visit(to);
         yield {
@@ -289,6 +341,7 @@ export const dfs: Algorithm<GraphInput, SceneState> = {
           vars: { u },
           highlights: [...base(), hl(`g-${u}`, "active", "u")],
           counters: { visits },
+          action: { verb: "back", targets: [`node.g-${to}`, `node.g-${u}`, `edge.${id}`] },
         };
       }
       stack.pop();
@@ -299,6 +352,8 @@ export const dfs: Algorithm<GraphInput, SceneState> = {
         vars: { u, depth: stack.length },
         highlights: base(),
         counters: { visits },
+        action: { verb: "return", targets: [`node.g-${u}`] },
+        predict: deeperOrBack(u, false),
       };
     };
     yield* visit(start);
@@ -309,6 +364,7 @@ export const dfs: Algorithm<GraphInput, SceneState> = {
       vars: { visited: visits },
       highlights: base(),
       counters: { visits },
+      action: { verb: "finish", targets: [] },
     };
   },
 };
@@ -371,6 +427,7 @@ export const topoSort: Algorithm<GraphInput, SceneState> = {
         vars: { u, ready: ready.join(", ") },
         highlights: [...done(), hl(`o-${u}`, "change")],
         counters: { steps },
+        action: { verb: "take", targets: [`node.g-${u}`], detail: { position: order.length } },
       };
       for (const { to, id } of adj.get(u) ?? []) {
         indeg.set(to, (indeg.get(to) ?? 0) - 1);
@@ -384,6 +441,11 @@ export const topoSort: Algorithm<GraphInput, SceneState> = {
           vars: { u, v: to, ready: ready.join(", ") },
           highlights: [...done(), eh(id, "fail"), hl(`g-${to}`, nowReady ? "active" : "compare")],
           counters: { steps },
+          action: {
+            verb: "remove-edge",
+            targets: [`node.g-${u}`, `node.g-${to}`, `edge.${id}`],
+            detail: { indegree: indeg.get(to) ?? 0, ready: nowReady },
+          },
         };
       }
     }
@@ -449,6 +511,7 @@ export const dijkstra: Algorithm<GraphInput, SceneState> = {
       vars: { start },
       highlights: [hl(`g-${start}`, "active", "start")],
       counters: { relaxations },
+      action: { verb: "start", targets: [`node.g-${start}`] },
     };
     for (;;) {
       const candidates = nodes.filter((n) => !settled.includes(n) && dist.has(n));
@@ -457,13 +520,29 @@ export const dijkstra: Algorithm<GraphInput, SceneState> = {
         (dist.get(n) ?? Infinity) < (dist.get(best) ?? Infinity) ? n : best,
       );
       settled.push(u);
+      // Asked before a settle (not the start's): which tentative distance is smallest?
+      const ask =
+        settled.length > 1 && candidates.length >= 2
+          ? {
+              question: `${candidates.length} nodes have a tentative distance. Which one settles next?`,
+              choices: pick(candidates, u),
+              answer: pick(candidates, u).indexOf(u),
+              explanation: `${u} has the smallest tentative distance (${dist.get(u)}); no later path can beat it, since every weight is positive.`,
+            }
+          : undefined;
       yield {
+        predict: ask,
         line: 6,
         narration: `${u} is the closest unsettled node (${dist.get(u)}): its distance is now final.`,
         state: scene(),
         vars: { u, distance: dist.get(u) ?? 0 },
         highlights: [...base(), hl(`g-${u}`, "active", "u")],
         counters: { relaxations },
+        action: {
+          verb: "settle",
+          targets: [`node.g-${u}`],
+          detail: { distance: dist.get(u) ?? 0 },
+        },
       };
       for (const { to, w, id } of adj.get(u) ?? []) {
         if (settled.includes(to)) continue;
@@ -471,6 +550,7 @@ export const dijkstra: Algorithm<GraphInput, SceneState> = {
         const through = (dist.get(u) ?? 0) + w;
         const better = through < (dist.get(to) ?? Infinity);
         const old = dist.has(to) ? String(dist.get(to)) : "∞";
+        const oldValue = dist.get(to) ?? null;
         if (better) {
           dist.set(to, through);
           via.set(to, id);
@@ -489,6 +569,11 @@ export const dijkstra: Algorithm<GraphInput, SceneState> = {
             eh(id, better ? "change" : "compare"),
           ],
           counters: { relaxations },
+          action: {
+            verb: "relax",
+            targets: [`node.g-${u}`, `node.g-${to}`, `edge.${id}`],
+            detail: { from: dist.get(u) ?? 0, weight: w, through, old: oldValue, better },
+          },
         };
       }
     }
@@ -499,6 +584,7 @@ export const dijkstra: Algorithm<GraphInput, SceneState> = {
       vars: { settled: settled.length },
       highlights: base(),
       counters: { relaxations },
+      action: { verb: "finish", targets: [] },
     };
   },
 };
@@ -572,6 +658,11 @@ export const unionFind: Algorithm<UnionInput, SceneState> = {
         vars: { x, root: r },
         highlights: [...path.map((p) => hl(`u${p}`, "compare")), hl(`u${r}`, "active", "root")],
         counters: { finds: ops },
+        action: {
+          verb: "find",
+          targets: [...path, r].map((v) => `node.u${v}`),
+          detail: { x, root: r, path: [...path, r] },
+        },
       };
       const moved = path.filter((p) => parent[p] !== r);
       for (const p of path) parent[p] = r;
@@ -583,6 +674,11 @@ export const unionFind: Algorithm<UnionInput, SceneState> = {
           vars: { x, root: r },
           highlights: [...moved.map((p) => hl(`u${p}`, "change")), hl(`u${r}`, "active", "root")],
           counters: { finds: ops },
+          action: {
+            verb: "compress",
+            targets: moved.map((v) => `node.u${v}`),
+            detail: { root: r, moved },
+          },
         };
       }
       return r;
@@ -607,6 +703,11 @@ export const unionFind: Algorithm<UnionInput, SceneState> = {
           vars: { a, b },
           highlights: [hl(`u${ra}`, "done", "root")],
           counters: { finds: ops },
+          action: {
+            verb: "union",
+            targets: [`node.u${ra}`],
+            detail: { a, b, ra, rb, joined: false },
+          },
         };
         continue;
       }
@@ -618,6 +719,11 @@ export const unionFind: Algorithm<UnionInput, SceneState> = {
         vars: { a, b },
         highlights: [hl(`u${rb}`, "change"), hl(`u${ra}`, "active", "root")],
         counters: { finds: ops },
+        action: {
+          verb: "union",
+          targets: [`node.u${rb}`, `node.u${ra}`],
+          detail: { a, b, ra, rb, joined: true },
+        },
       };
     }
     const roots = parent.filter((p, i) => p === i).length;
@@ -700,6 +806,7 @@ export const gridBfs: Algorithm<GridInput, SceneState> = {
       counters: { visits },
     };
     let found = false;
+    let lastExpanded: number | null = null;
     while (queue.length) {
       const [x, y] = queue.shift() ?? [0, 0];
       visits++;
@@ -724,7 +831,20 @@ export const gridBfs: Algorithm<GridInput, SceneState> = {
         fresh.push([nx, ny]);
       }
       if (fresh.length) {
+        const d = dist.get(key(x, y)) ?? 0;
+        const ask =
+          lastExpanded === null
+            ? undefined
+            : {
+                question: `BFS just expanded a cell at distance ${lastExpanded}. The next cell it expands is at distance…`,
+                choices: [`${lastExpanded} (the same wave)`, `${lastExpanded + 1} (the next wave)`],
+                answer: d === lastExpanded ? 0 : 1,
+                explanation:
+                  "The queue is first in, first out: every cell at one distance leaves it before any cell one step further.",
+              };
+        lastExpanded = d;
         yield {
+          predict: ask,
           line: 7,
           narration: `From the cell at distance ${dist.get(key(x, y))}, reach ${fresh.length} new cell${fresh.length === 1 ? "" : "s"} at distance ${(dist.get(key(x, y)) ?? 0) + 1}.`,
           state: scene(),

@@ -2,7 +2,7 @@
 
 - **Decision:** D47 (owner, 26 Nov 2026). Specimen: https://claude.ai/artifact/X9AUVeV1fsXabMDVK3uMWQ
 - **Zones:** the frame functions in `packages/viz-core/src/player/` are owner-reviewed (D38). Every phase that touches them ships with tests first and owner review.
-- **Status:** plan. Nothing in the app changes until phase 1 lands.
+- **Status:** phases 0–6 landed (27 Nov 2026), covering every family named below.
 - **Correction (phase 1):** `Step` lives in `viz-core/src/types.ts` and `schema.ts`, outside the owner-reviewed `trace/` and `player/`. The recorder keeps fields it doesn't intern (`...rest`), so `action` passes through it unchanged. Phase 1 therefore needs no change in an owner-reviewed path; the frame functions change from phase 2.
 
 ## The problem
@@ -58,13 +58,31 @@ Any engineer would draw it the same way, so it doesn't show the engine's real st
 
 Phases 2–6 each land per family, so the site never mixes half a family.
 
+## What each phase covers
+
+- **Phase 3c, recursion as call-stack cards:** subsets, permutations, N-Queens and both Fibonacci call trees (plain and memoised) carry their call stack on every step (`detail.stack`, bottom first, one key per call). `StackView` draws it as fanned 2.5D cards under the tree or board; a returning call lifts off and a new one drops on. Truth tests: the stack is the recursion path, and every N-Queens frame below the top holds the queen the board shows.
+- **Phase 4, graphs and heaps:** the whole graph family explains its steps on the graph.
+  - Dijkstra: relax pulse and verdict chip.
+  - BFS: a pulse along each explored edge, then "d = 2, queued" or "seen already ✗".
+  - DFS: visit numbers, a pulse going deeper and one returning.
+  - Kahn: a "−1" pulse and the new in-degree, "in-degree 0 ✓" when ready.
+  - Union-find: one pulse climbing the parent path to the root, the compressed nodes, and the root that now points to the other root.
+  - Min-heap: the rule on an edge and the index arithmetic.
+  - Chips size to their text, and move above the node when the right side is out of room.
+- **Phase 5, value surfaces:** Fibonacci table, coin change, LCS, knapsack and Big-O as a WebGL value surface (heights are values, beams from sources, the rule on the cell). On a narrow stage a wide surface shows ten columns at a time and turns the page as n grows (`pageSurface`), so Big-O stays legible on a phone. Without WebGL the page shows the 2D view. An e2e test reads the WebGL canvas back and checks that the filled column is drawn in the accent colour and that the canvas isn't blank (the renderer keeps its drawing buffer for this).
+- **Phase 6, predict-lite (D46):** questions wherever the next step is a real decision:
+  - binary search (where mid lands), insertion sort (shift or insert), bubble sort (swap or leave), selection sort (which value lands in the slot);
+  - BST insert (left or right), the heap (swap up or stay, swap down or stop);
+  - BFS (which node leaves the queue), DFS (deeper or return), Dijkstra (which node settles), grid BFS (same wave or the next).
+  - Every answer is checked against the step it reveals, on random inputs. Answers and skips are counted (`predict_answered`, `predict_skipped`), with no free text.
+
 ## Complexity and budgets
 
 - **Frame cost:** each frame is still O(elements). The new marks (beam, pulse, chips) are O(1) per step.
 - **INP under 200 ms:** stepping redraws one stage. WebGL renders only on a frame change, never in a loop.
 - **Bundle:**
   - `choreo` is 2.8 KB gzipped unminified (7.1 KB raw), less after minifying;
-  - three.js (about 150 KB) loads only on the DP and Big-O pages, behind a dynamic import.
+  - three.js 0.187 (185 KB gzipped, measured) loads only on the DP and Big-O pages, behind a dynamic import. No page's HTML references its chunk.
 
 ## Trade-offs and alternatives rejected
 

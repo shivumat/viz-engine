@@ -118,7 +118,8 @@ function marksOf(
 export function arrayMarks(input: MarkInput): ArrayMarks {
   const { values, toValues, current, next, t, physics, reducedMotion: reduced } = input;
   const marks: ArrayMarks = { lift: {}, beams: [] };
-  const moving = next !== undefined && t > 0;
+  // Leaving the step fades its marks even when the next step has no action of its own.
+  const moving = t > 0;
   // Reduced motion: no in-between; the next step's marks replace the current ones half way.
   const outgoing = !moving ? 0 : reduced ? snap(t) : phase(t, 0, 0.3);
   const incoming = !moving ? 0 : reduced ? snap(t) : t;

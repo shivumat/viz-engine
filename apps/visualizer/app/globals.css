@@ -262,6 +262,185 @@ body {
   box-shadow: inset 0 0 0 1px var(--tk-accent);
 }
 
+/* Predict-lite (D46): the question sits between the narration and the stage it is about. */
+.vz-predict {
+  display: grid;
+  gap: var(--tk-space-3);
+  margin: 0 0 var(--tk-space-3);
+  padding: var(--tk-space-4);
+  border: 1px solid var(--tk-accent);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-raised);
+  max-inline-size: var(--tk-measure-ui);
+}
+
+.vz-predict-question {
+  margin: 0;
+  font-size: var(--tk-text-title-sm);
+  line-height: var(--tk-text-title-sm-leading);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.vz-predict-label {
+  margin-right: var(--tk-space-1);
+  color: var(--tk-accent);
+  font-size: var(--tk-text-body-sm);
+  font-weight: 600;
+}
+
+.vz-predict-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-space-2);
+}
+
+.vz-predict-choice,
+.vz-predict-reveal,
+.vz-predict-skip {
+  min-height: 44px;
+  padding: 0 var(--tk-space-3);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-bg);
+  color: var(--tk-fg);
+  font: inherit;
+  font-size: var(--tk-text-body-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    border-color var(--tk-duration-fast) var(--tk-ease-out),
+    background-color var(--tk-duration-fast) var(--tk-ease-out);
+}
+
+.vz-predict-choice:hover:not([aria-disabled]) {
+  border-color: var(--tk-accent);
+}
+
+.vz-predict-choice[aria-disabled] {
+  cursor: default;
+}
+
+/* State is told by the mark (✓ ✗) as well as colour. */
+.vz-predict-choice[data-state="answer"] {
+  border-color: var(--tk-good);
+  box-shadow: inset 0 0 0 1px var(--tk-good);
+}
+
+.vz-predict-choice[data-state="wrong"] {
+  border-color: var(--tk-critical);
+  box-shadow: inset 0 0 0 1px var(--tk-critical);
+}
+
+.vz-predict-choice[data-state="other"] {
+  color: var(--tk-muted);
+}
+
+.vz-predict-after {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-space-3);
+  align-items: center;
+}
+
+.vz-predict-hint,
+.vz-predict-verdict {
+  margin: 0;
+  font-size: var(--tk-text-body-sm);
+  line-height: var(--tk-text-body-sm-leading);
+  text-wrap: pretty;
+}
+
+.vz-predict-hint {
+  color: var(--tk-muted);
+}
+
+.vz-predict-reveal {
+  border-color: var(--tk-accent);
+  background: var(--tk-accent);
+  color: var(--tk-bg);
+}
+
+.vz-predict-skip {
+  justify-self: start;
+  border-color: transparent;
+  background: transparent;
+  color: var(--tk-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Value surface (D47 phase 5): the WebGL canvas with HTML numbers projected onto it. */
+.vz-surface {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  min-height: 260px;
+  max-height: 560px;
+  inline-size: 100%;
+}
+
+@media (max-width: 40rem) {
+  .vz-surface {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+.vz-surface-canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.vz-surface-wait {
+  position: absolute;
+  inset: 0;
+}
+
+.vz-surface-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.vz-surface-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 3px;
+  border-radius: var(--tk-radius-sm);
+  background: color-mix(in srgb, var(--tk-bg) 72%, transparent);
+  color: var(--tk-fg);
+  font-family: var(--tk-font-mono);
+  font-size: var(--tk-text-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.vz-surface-label[data-kind="header"],
+.vz-surface-label[data-kind="row-header"] {
+  background: none;
+  color: var(--tk-muted);
+}
+
+.vz-surface-label[data-kind="change"] {
+  color: var(--tk-accent);
+  font-weight: 600;
+}
+
+.vz-surface-label[data-kind="formula"] {
+  max-inline-size: 60%;
+  white-space: normal;
+  text-align: center;
+  padding: 2px 6px;
+  border: 1px solid var(--tk-accent);
+  background: var(--tk-raised);
+  font-size: var(--tk-text-body-sm);
+}
+
 .vz-stage {
   position: relative;
   min-width: 0;

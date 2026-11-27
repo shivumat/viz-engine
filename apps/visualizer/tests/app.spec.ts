@@ -79,6 +79,8 @@ test("home links to every algorithm and unknown pages 404", async ({ page }) => 
 test("Play animates between steps and stops at the end", async ({ page }) => {
   await page.goto("/sorting/bubble-sort");
   await page.locator(".vz-bench[data-ready]").waitFor();
+  // Bubble sort asks predict questions while playing (D46); this test is about the animation.
+  await page.getByRole("button", { name: "Predictions on" }).click();
   await page.getByRole("button", { name: "Play" }).click();
   // Sample every animation frame for 2 s: some tile must sit between slots (mid-swap).
   const sawMidFlight = await page.evaluate(
@@ -609,4 +611,271 @@ test("quicksort shows its partitions as layers, with the pivot named (D47)", asy
   expect(
     results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"),
   ).toEqual([]);
+});
+
+test("Dijkstra explains a relaxation, and the heap shows its rule and index arithmetic (D47)", async ({
+  page,
+}) => {
+  await page.goto("/graphs/dijkstra?step=6");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await expect(page.locator(".vr-why-chip text")).toHaveText("3 < 4");
+  await page.goto("/heaps/min-heap?step=4");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await expect(page.locator(".vr-why-chip text")).toHaveText("50 ≤ 20 ✗");
+  await expect(page.locator(".vr-why-arc text")).toHaveText("parent = ⌊(1−1)/2⌋ = 0");
+  const results = await new AxeBuilder({ page }).include(".vz-stage").analyze();
+  expect(
+    results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"),
+  ).toEqual([]);
+});
+
+test("predict-lite: a keyboard-only reader can answer, reveal and skip (D46)", async ({ page }) => {
+  await page.goto("/searching/binary-search");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await page.locator("body").press("Space");
+  const card = page.getByRole("region", { name: /Which index is mid\?/ });
+  await expect(card).toBeVisible();
+  await expect(page.locator(".vz-predict-choice").first()).toBeFocused();
+  // Arrows move between choices; they don't step the player out of the question.
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".vz-predict-choice").nth(1)).toBeFocused();
+  await expect(card).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(card.locator(".vz-predict-verdict")).toContainText("Right.");
+  await expect(card.getByRole("button", { name: "Show the step" })).toBeFocused();
+  const axe = await new AxeBuilder({ page }).include(".vz-predict").analyze();
+  expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual(
+    [],
+  );
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".vr-narration")).toContainText("mid is index 4");
+  // The next question arrives while playing; Escape skips it.
+  await expect(page.locator(".vz-predict")).toBeVisible({ timeout: 5000 });
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".vz-predict")).toBeHidden();
+  // Switching predictions off plays straight through.
+  await page.getByRole("button", { name: "Predictions on" }).click();
+  await expect(page.getByRole("button", { name: "Predictions off" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  // Space on the focused toggle would press it again; play from the page instead.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Space");
+  await expect(page.locator(".vr-narration")).toContainText("found at index", { timeout: 8000 });
+  await expect(page.locator(".vz-predict")).toHaveCount(0);
+});
+
+test("DP tables rise as a value surface with the rule on the cell, and fall back to 2D (D47)", async ({
+  page,
+}) => {
+  await page.goto("/dynamic-programming/knapsack?step=14");
+  await expect(page.locator(".vz-surface[data-status=ready]")).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('.vz-surface-label[data-kind="formula"]')).toHaveText(
+    "max(1, 1+4) = 5",
+  );
+  await expect(page.locator(".vz-surface .vr-sr-only")).toContainText("max(1, 1+4) = 5");
+  const axe = await new AxeBuilder({ page }).include(".vz-bench-main").analyze();
+  expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual(
+    [],
+  );
+  await page.getByLabel("Table").check();
+  await expect(page.locator(".vz-surface")).toHaveCount(0);
+  await expect(page.locator(".vz-stage svg").first()).toBeVisible();
+});
+
+test("Big-O growth rises as a surface, a class leaving the chart marked, with the chart one tap away", async ({
+  page,
+}) => {
+  await page.goto("/complexity/big-o-growth?step=9");
+  await expect(page.locator(".vz-surface[data-status=ready]")).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('.vz-surface-label[data-kind="formula"]')).toHaveText(
+    "O(2ⁿ) at n = 9: 512 (off the chart)",
+  );
+  await expect(page.locator('.vz-surface-label[data-kind="kept"]')).toHaveText("512");
+  await page.getByLabel("Chart").check();
+  await expect(page.locator(".vz-surface")).toHaveCount(0);
+});
+
+test("without WebGL the DP page shows the 2D table", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      kind: string,
+      ...rest: unknown[]
+    ) {
+      if (kind.startsWith("webgl")) return null;
+      return (original as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+    } as typeof original;
+  });
+  await page.goto("/dynamic-programming/longest-common-subsequence?step=10");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await expect(page.locator(".vz-surface")).toHaveCount(0);
+  await expect(page.locator(".vz-stage svg").first()).toBeVisible();
+});
+
+test("backtracking shows its call stack as cards, the newest call current (D47)", async ({
+  page,
+}) => {
+  await page.goto("/backtracking/n-queens?step=12");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  const stack = page.getByRole("region", { name: "Call stack" });
+  await expect(stack.locator(".vr-stack-card")).toHaveCount(3);
+  await expect(stack.locator('[aria-current="step"]')).toHaveText(/place\(3\).*col 1 attacked/);
+  await expect(stack.locator(".vr-stack-card").first()).toHaveText(/place\(1\).*queen at col 1/);
+  const axe = await new AxeBuilder({ page }).include(".vr-stack").analyze();
+  expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual(
+    [],
+  );
+});
+
+/** The default trace of an algorithm page, recorded the way the page records it. */
+const traceOf = (id: string) => {
+  const def = CATALOG.find((d) => d.meta.id === id);
+  if (!def) throw new Error(`no ${id}`);
+  return { path: `/${def.meta.topic}/${def.meta.id}`, trace: def.record(def.defaults) };
+};
+/** The 1-based step (as in ?step=) of the first step matching. */
+const stepWhere = (
+  id: string,
+  match: (a: { verb: string; detail?: Record<string, unknown> | undefined }) => boolean,
+) => {
+  const { path, trace } = traceOf(id);
+  const k = trace.steps.findIndex((s) => s.action && match(s.action));
+  if (k < 0) throw new Error(`${id}: no matching step`);
+  return { url: `${path}?step=${k + 1}`, step: trace.steps[k] };
+};
+
+test("BFS, DFS, topological sort and union-find explain their steps on the graph (D47)", async ({
+  page,
+}) => {
+  const cases = [
+    {
+      ...stepWhere("bfs", (a) => a.verb === "explore" && a.detail?.fresh === true),
+      text: /^d = \d+, queued$/,
+    },
+    {
+      ...stepWhere("bfs", (a) => a.verb === "explore" && a.detail?.fresh === false),
+      text: /^seen already ✗$/,
+    },
+    { ...stepWhere("dfs", (a) => a.verb === "descend"), text: /^unvisited$/ },
+    {
+      ...stepWhere("topological-sort", (a) => a.verb === "remove-edge" && a.detail?.ready === true),
+      text: /^in-degree 0 ✓$/,
+    },
+    { ...stepWhere("union-find", (a) => a.verb === "find"), text: /^root \d+$/ },
+    {
+      ...stepWhere("union-find", (a) => a.verb === "union" && a.detail?.joined === true),
+      text: /^→ root \d+$/,
+    },
+  ];
+  for (const c of cases) {
+    await page.goto(c.url);
+    await page.locator(".vz-bench[data-ready]").waitFor();
+    await expect(page.locator(".vr-why-chip text").first(), c.url).toHaveText(c.text);
+  }
+  const axe = await new AxeBuilder({ page }).include(".vz-stage").analyze();
+  expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual(
+    [],
+  );
+});
+
+test("predictions on a BST: answer by keyboard, and the answer matches the step (D46)", async ({
+  page,
+}) => {
+  const { path, trace } = traceOf("bst-insert");
+  const k = trace.steps.findIndex((s, i) => i > 0 && s.predict);
+  const ask = trace.steps[k]?.predict;
+  if (!ask) throw new Error("no BST question");
+  await page.goto(`${path}?step=${k}`); // the step before the question
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await page.locator("body").press("Space");
+  await expect(page.locator(".vz-predict")).toBeVisible();
+  for (let i = 0; i < ask.answer; i++) await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".vz-predict-verdict")).toContainText("Right.");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".vr-narration")).toContainText(
+    ask.answer === 0 ? "go left" : "go right",
+  );
+});
+
+test("Fibonacci recursion shows its call stack as cards (D47)", async ({ page }) => {
+  for (const id of ["fibonacci-recursion", "fibonacci-memo"]) {
+    const { url, step } = stepWhere(id, (a) => a.verb === "return");
+    await page.goto(url);
+    await page.locator(".vz-bench[data-ready]").waitFor();
+    const stack = page.getByRole("region", { name: "Call stack" });
+    const frames = (step?.action?.detail?.stack ?? []) as { name: string }[];
+    await expect(stack.locator(".vr-stack-card")).toHaveCount(frames.length);
+    await expect(stack.locator('[aria-current="step"]')).toContainText(frames.at(-1)?.name ?? "");
+  }
+});
+
+test("the WebGL surface really draws: the filled column is the accent colour, not a blank canvas", async ({
+  page,
+}) => {
+  await page.goto("/dynamic-programming/knapsack?step=14");
+  await expect(page.locator(".vz-surface[data-status=ready]")).toBeVisible({ timeout: 10000 });
+  const result = await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>(".vz-surface-canvas");
+    const wrap = document.querySelector<HTMLElement>(".vz-surface");
+    const label = document.querySelector<HTMLElement>('.vz-surface-label[data-kind="change"]');
+    if (!canvas || !wrap || !label) return { error: "missing" };
+    // Copy the WebGL frame into a 2D canvas the size it is shown at.
+    const box = canvas.getBoundingClientRect();
+    const copy = document.createElement("canvas");
+    copy.width = Math.round(box.width);
+    copy.height = Math.round(box.height);
+    const ctx = copy.getContext("2d");
+    if (!ctx) return { error: "no 2d" };
+    ctx.drawImage(canvas, 0, 0, copy.width, copy.height);
+    const data = ctx.getImageData(0, 0, copy.width, copy.height).data;
+    let drawn = 0;
+    for (let i = 3; i < data.length; i += 4 * 7) if ((data[i] ?? 0) > 0) drawn++;
+    // The pixel just under the target's number lies on the top of its column.
+    const l = label.getBoundingClientRect();
+    const x = Math.round(l.left + l.width / 2 - box.left);
+    const y = Math.round(l.bottom - box.top + 6);
+    const px = Array.from(ctx.getImageData(x, y, 1, 1).data.slice(0, 3));
+    const tone = (name: string) => {
+      const probe = document.createElement("canvas").getContext("2d");
+      if (!probe) return [0, 0, 0];
+      probe.fillStyle = getComputedStyle(wrap).getPropertyValue(name).trim();
+      probe.fillRect(0, 0, 1, 1);
+      return Array.from(probe.getImageData(0, 0, 1, 1).data.slice(0, 3));
+    };
+    const tones = {
+      accent: tone("--tk-accent"),
+      muted: tone("--tk-muted"),
+      warning: tone("--tk-warning"),
+      line: tone("--tk-line"),
+    };
+    const dist = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - (b[i] ?? 0)));
+    const nearest = Object.entries(tones).sort((a, b) => dist(px, a[1]) - dist(px, b[1]))[0]?.[0];
+    return { drawn: drawn / (data.length / 4 / 7), nearest, px };
+  });
+  expect(result.error).toBeUndefined();
+  expect(result.drawn, "share of the canvas drawn").toBeGreaterThan(0.1);
+  expect(result.nearest, `pixel ${String(result.px)}`).toBe("accent");
+});
+
+test("on a phone, Big-O shows ten columns at a time, holding the current n", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/complexity/big-o-growth?step=14");
+  await expect(page.locator(".vz-surface[data-status=ready]")).toBeVisible({ timeout: 10000 });
+  const cols = page.locator('.vz-surface-label[data-kind="header"]');
+  await expect(cols.first()).toHaveText("11");
+  await expect(page.locator('.vz-surface-label[data-kind="formula"]')).toContainText("n = 14");
+  // Every label sits inside the stage.
+  const inside = await page.evaluate(() => {
+    const box = document.querySelector(".vz-surface")?.getBoundingClientRect();
+    return [...document.querySelectorAll(".vz-surface-label")].every((el) => {
+      const r = el.getBoundingClientRect();
+      return box && r.left >= box.left - 1 && r.right <= box.right + 1;
+    });
+  });
+  expect(inside).toBe(true);
 });

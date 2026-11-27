@@ -440,6 +440,50 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Scene reasoning (D47): relax pulses, verdict chips, index arcs ------------- */
+
+.vr-why-pulse circle {
+  fill: var(--tk-viz-active);
+}
+
+.vr-why-pulse text,
+.vr-why-chip text,
+.vr-why-arc text {
+  fill: var(--tk-fg);
+  font-family: var(--tk-font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vr-why-chip rect {
+  fill: var(--tk-bg);
+  stroke-width: 1.5px;
+}
+
+.vr-why-chip[data-tone="change"] rect {
+  stroke: var(--tk-viz-change);
+  stroke-dasharray: 12 3 2 3;
+}
+
+.vr-why-chip[data-tone="fail"] rect {
+  stroke: var(--tk-viz-fail);
+  stroke-dasharray: 2 3;
+}
+
+.vr-why-chip[data-tone="ok"] rect {
+  stroke: var(--tk-viz-done);
+}
+
+.vr-why-arc path {
+  fill: none;
+  stroke: var(--tk-viz-active);
+  stroke-width: 2px;
+}
+
+.vr-why-head {
+  fill: var(--tk-viz-active);
+}
+
 /* Recursion layers (D47) --------------------------------------------------- */
 
 .vr-layer-plate {
@@ -1004,4 +1048,71 @@
 .vr-chart-label[data-mark] {
   fill: var(--tk-fg);
   font-weight: 700;
+}
+
+/* Call-stack cards (D47 phase 3c): a fanned stack, the newest call in front. */
+.vr-stack {
+  margin-block-start: var(--tk-space-3);
+}
+
+.vr-stack-title {
+  margin: 0 0 var(--tk-space-2);
+  color: var(--tk-muted);
+  font-size: var(--tk-text-body-sm);
+  font-weight: 500;
+}
+
+.vr-stack-cards {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-inline-size: 30rem;
+}
+
+.vr-stack-card,
+.vr-stack-empty {
+  position: absolute;
+  inset-inline: 0 calc(var(--vr-stack-shift, 14px) * 6);
+  display: flex;
+  gap: var(--tk-space-3);
+  /* The card above covers this one's top; its line sits on the visible bottom strip. */
+  align-items: flex-end;
+  block-size: 44px;
+  padding: 0 var(--tk-space-3) 4px;
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-raised);
+  box-sizing: border-box;
+  font-size: var(--tk-text-body-sm);
+  line-height: 1.3;
+}
+
+.vr-stack-empty {
+  position: static;
+  color: var(--tk-muted);
+}
+
+.vr-stack-card[data-top] {
+  border-color: var(--tk-accent);
+  box-shadow:
+    inset 0 0 0 1px var(--tk-accent),
+    0 8px 18px -10px rgb(0 0 0 / 0.6);
+}
+
+.vr-stack-name {
+  font-family: var(--tk-font-mono);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.vr-stack-doing {
+  overflow: hidden;
+  color: var(--tk-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vr-stack-card[data-top] .vr-stack-doing {
+  color: var(--tk-fg);
 }

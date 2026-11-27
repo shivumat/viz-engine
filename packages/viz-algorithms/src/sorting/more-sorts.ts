@@ -18,6 +18,12 @@ const selectionCode = [
 ];
 
 /** Selection sort: find the smallest remaining value, swap it into place. */
+/** Up to four values including the answer, in numeric order, so its position isn't a giveaway. */
+function pickValues(values: readonly string[], answer: string): string[] {
+  const others = values.filter((v) => v !== answer).sort((x, y) => Number(x) - Number(y));
+  return [answer, ...others.slice(0, 3)].sort((x, y) => Number(x) - Number(y));
+}
+
 export const selectionSort: Algorithm<number[], ArrayState> = {
   meta: {
     id: "selection-sort",
@@ -73,11 +79,23 @@ export const selectionSort: Algorithm<number[], ArrayState> = {
           action: compared([j, best], a[j] ?? 0, a[best] ?? 0),
         };
       }
+      const left = [...new Set(a.slice(i).map(String))];
+      const lands = String(a[min] ?? 0);
       if (min !== i) {
         [a[i], a[min]] = [a[min] ?? 0, a[i] ?? 0];
         swaps++;
       }
+      const choices = pickValues(left, lands);
       yield {
+        predict:
+          choices.length < 2
+            ? undefined
+            : {
+                question: `Pass ${i + 1} has scanned the rest. Which value goes to index ${i}?`,
+                choices,
+                answer: choices.indexOf(lands),
+                explanation: `Selection sort puts the smallest remaining value, ${lands}, into index ${i}.`,
+              },
         line: 7,
         narration:
           min !== i ? `Swap the minimum ${a[i]} into index ${i}.` : `${a[i]} is already in place.`,
