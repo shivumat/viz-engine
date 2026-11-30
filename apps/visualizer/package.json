@@ -13,7 +13,11 @@
     "test:e2e": "playwright test",
     "tutor": "node scripts/tutor.ts",
     "eval:tutor": "eval-kit run evals/step-tutor-labels.eval.ts --baseline-dir ../../evals/step-tutor/baselines --update-baseline",
-    "eval:report": "node scripts/eval-report.mjs"
+    "eval:report": "node scripts/eval-report.mjs",
+    "eval:judge:labels": "node scripts/plant.ts",
+    "eval:judge:calibrate": "eval-kit calibrate evals/step-tutor-judge.eval.ts --labels ../../evals/step-tutor/judge-labels.jsonl",
+    "eval:judge:check": "node scripts/plant.ts --check && eval-kit calibrate evals/step-tutor-judge.eval.ts --labels ../../evals/step-tutor/judge-labels.jsonl --check",
+    "eval:judge": "eval-kit run evals/step-tutor-judge.eval.ts --no-save"
   },
   "engines": {
     "node": ">=24"
@@ -37,6 +41,7 @@
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.1",
     "@shivumat/eval-kit": "0.3.0",
+    "@shivumat/llm-client": "0.3.1",
     "@types/node": "24.19.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
