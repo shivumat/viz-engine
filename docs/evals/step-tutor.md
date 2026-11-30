@@ -52,7 +52,7 @@ An LLM judge (`apps/visualizer/evals/step-tutor-judge.eval.ts`, Haiku, 3 repeats
   - The run is hard-capped at $0.50.
   - It writes `judge-calibration.json` and fills `judge-cache/`; commit both.
 - **Check** (free, no key): `pnpm eval:judge:check` rebuilds the calibration set, compares it with the committed one, and re-measures κ from the cache.
-- **Grade the 100 published explanations** (paid, owner-approved): `JUDGE_BUDGET_USD=2 pnpm eval:judge`.
+- **Grade the 100 published explanations** (paid, owner-approved 30 Nov): `JUDGE_BUDGET_USD=2 pnpm eval:judge`. It saves the run, with every verdict and the judge's reasoning, under `evals/step-tutor/judge-runs/`, writes `baselines/step-tutor-judge.json` for later comparisons, and adds the new answers to `judge-cache/`.
   - That is 300 calls, roughly 540k input and 90k output tokens.
   - The judge's contradiction rate sits beside the owner's labels.
   - Where they disagree, that's the next thing to read.
@@ -64,7 +64,7 @@ An LLM judge (`apps/visualizer/evals/step-tutor-judge.eval.ts`, Haiku, 3 repeats
 - **Caught per kind:** wrong-value 3/3, wrong-reason 3/3, future-leak 3/3, wrong-code 3/3, wrong-action 1/3.
 - **Misses:** both are one-verb swaps ("compares" → "swaps", "takes" → "drops") in fluent sentences. The judge's reasoning quotes the original verb: it read past the change. Treat a passing judge verdict as weak evidence against a wrong action.
 - **False alarms (2 of 15 correct):**
-  - Integer square root, step 5: "moves hi down to mid − 1" while the facts still show hi = 6. The step decides the move, the next one shows it. This is arguable either way.
+  - Integer square root, step 5: "moves hi down to mid − 1" while the facts still show hi = 6. The step decides the move, the next one shows it. This is arguable either way; the owner kept it labelled correct (30 Nov), so this counts as a judge false alarm.
   - Hash rehash, step 16: it reads "the load drops to 38%" as a future leak, though the facts already show 38%. The judge is strict on wording.
 - **The rubric is unchanged after calibration.** Tuning it on these 30 rows and re-measuring on the same 30 would overstate κ. A rubric change needs new plants to measure against.
 
