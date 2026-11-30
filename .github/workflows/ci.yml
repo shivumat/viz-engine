@@ -32,3 +32,100 @@ jobs:
       - run: pnpm -C apps/visualizer run eval:judge:check
       - run: pnpm -C apps/visualizer exec playwright install --with-deps chromium
       - run: pnpm -C apps/visualizer run test:e2e
+
+  # Quality gates (D48), on the production build: JavaScript budgets (size-limit), then
+  # Lighthouse on phone and desktop settings (performance, accessibility 100, CLS ≤ 0.05).
+  quality:
+    name: visualizer quality (size, lighthouse)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter "@shivumat/visualizer..." run build
+      - name: JavaScript budgets
+        run: pnpm -C apps/visualizer exec size-limit
+      - name: Start the production server and warm it up
+        # Lighthouse's simulated throttling charges a cold server's first responses to the first
+        # page it measures, so every page is requested once before measuring.
+        run: |
+          (pnpm -C apps/visualizer exec next start -p 4310 > next.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:4310/ && break; sleep 1; done
+          for p in / /sorting/bubble-sort /sorting/merge-sort /sorting/compare /graphs/dijkstra \
+                   /backtracking/n-queens /dynamic-programming/knapsack /complexity/big-o-growth; do
+            curl -sf -o /dev/null "http://localhost:4310$p"
+          done
+      # Collect, keep the reports, then assert: `autorun` skips the upload when an assertion
+      # fails, which is exactly when the reports are needed.
+      - name: Lighthouse (phone)
+        working-directory: apps/visualizer
+        env:
+          LH_FORM_FACTOR: mobile
+        run: |
+          pnpm exec lhci collect --config=lighthouserc.cjs
+          pnpm exec lhci upload --config=lighthouserc.cjs
+          pnpm exec lhci assert --config=lighthouserc.cjs
+      - name: Lighthouse (desktop)
+        if: ${{ !cancelled() }}
+        working-directory: apps/visualizer
+        env:
+          LH_FORM_FACTOR: desktop
+        run: |
+          pnpm exec lhci collect --config=lighthouserc.cjs
+          pnpm exec lhci upload --config=lighthouserc.cjs
+          pnpm exec lhci assert --config=lighthouserc.cjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: apps/visualizer/.lighthouseci/
+          # .lighthouseci is a dot-folder, which upload-artifact skips unless told otherwise.
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  # Visual regression (D48): 32 screenshots against baselines made in this exact container, so
+  # fonts and rendering never differ between runs. A missing baseline is written and uploaded,
+  # and the job fails until it is committed, so CI can never pass without comparing.
+  visual:
+    name: visualizer visual regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter "@shivumat/visualizer..." run build
+      - name: Compare screenshots
+        run: VR=1 pnpm -C apps/visualizer exec playwright test tests/visual.spec.ts --update-snapshots=missing
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: visual-baselines
+          path: apps/visualizer/tests/visual.spec.ts-snapshots/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: visual-diffs
+          path: apps/visualizer/test-results/
+          if-no-files-found: ignore
+      - name: Every baseline is committed
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          new=$(git status --porcelain --untracked-files=all -- apps/visualizer/tests/visual.spec.ts-snapshots)
+          if [ -n "$new" ]; then
+            echo "::error::Baselines were written but aren't committed. Download the visual-baselines artifact and commit it."
+            echo "$new"
+            exit 1
+          fi

@@ -210,6 +210,9 @@ export function BarsView({
         tabIndex={0}
         role="group"
         aria-label={`${label}, scrolls sideways`}
+        // The drawing's height never depends on the stage width, so reserve it: the server
+        // guesses the width, and the stage must not grow when the real width is measured (CLS).
+        style={{ minHeight: `calc(${Math.ceil(height)}px + 2 * var(--tk-space-1))` }}
       >
         <svg
           data-slot={step}
@@ -220,6 +223,8 @@ export function BarsView({
           style={{
             width: "100%",
             minWidth: Math.min(width, n * 26),
+            // Never drawn larger than laid out, so a wide stage can't make it taller either.
+            maxWidth: width,
             height: "auto",
             overflow: "visible",
           }}

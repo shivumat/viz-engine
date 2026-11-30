@@ -555,9 +555,29 @@ body {
     gap: var(--tk-space-8);
   }
 
+  /*
+   * Explicit places, not auto-placement: while the HTML is still streaming in, a partly parsed
+   * bench auto-placed the stage into the narrow second column and then jumped it back (CLS 0.3
+   * on desktop). The compare bench lays out its own grid and is left alone.
+   */
+  .vz-bench:not(.vz-compare, .vz-hero-bench) > .vz-bench-main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .vz-bench:not(.vz-compare, .vz-hero-bench) > .vz-bench-controls {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
   .vz-bench-side {
     position: sticky;
     top: var(--tk-space-4);
+  }
+
+  .vz-bench:not(.vz-compare, .vz-hero-bench) > .vz-bench-side {
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
 
   .vz-readouts {
