@@ -34,7 +34,10 @@ export function StackView({
   const height = CARD + (slots - 1) * STEP;
   return (
     <section className="vr-stack" aria-label="Call stack">
-      <h3 className="vr-stack-title">Call stack</h3>
+      {/* Not a heading: it would break the page outline (h1, then h2 panels); the region is named. */}
+      <p className="vr-stack-title" aria-hidden="true">
+        Call stack
+      </p>
       <ol className="vr-stack-cards" style={{ height }} reversed>
         {cards.length === 0 ? <li className="vr-stack-empty">empty</li> : null}
         {cards.map((c) => {

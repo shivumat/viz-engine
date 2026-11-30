@@ -6,7 +6,7 @@ import {
   type VizState,
 } from "@shivumat/viz-core";
 import { physicsFor, type Physics } from "@shivumat/tokens/choreo";
-import { useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useId, useRef } from "react";
 import { sceneMarks } from "./semantics/scene.js";
 
 const NODE_W = 52;
@@ -15,6 +15,8 @@ const R = 22;
 const PAD = 40;
 /** Smallest scale at which node labels stay legible (1rem text at 60% is about 10px). */
 const MIN_FIT = 0.6;
+/** Pixels per layout unit, before CSS scales the drawing to the stage. */
+const UNIT = 100;
 /** Approximate advance of a 1rem monospace glyph, for fitting labels inside their box. */
 const CHAR_W = 9.6;
 
@@ -41,22 +43,6 @@ export interface SceneViewProps {
   /** What the shown step did (D47): its explanation is drawn finished at rest. */
   action?: StepAction | undefined;
   physics?: Physics | undefined;
-}
-
-function useWidth<T extends HTMLElement>(): [RefObject<T | null>, number] {
-  const ref = useRef<T>(null);
-  const [width, setWidth] = useState(720);
-  const useIsoLayoutEffect = typeof window === "undefined" ? () => undefined : useLayoutEffect;
-  useIsoLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => setWidth(Math.round(el.clientWidth));
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, width];
 }
 
 const PRIORITY: readonly VizState[] = ["fail", "change", "compare", "active", "evidence", "done"];
@@ -95,7 +81,7 @@ export function SceneView({
 }: SceneViewProps) {
   const descriptionId = useId();
   const arrowId = useId().replace(/:/g, "");
-  const [ref, available] = useWidth<HTMLDivElement>();
+  const ref = useRef<HTMLDivElement>(null);
   const frame = sceneFrame(scene, next?.scene ?? scene, next?.t ?? 0, { reducedMotion });
   const marks = nodeMarks(next && frame.showing === "to" ? next.highlights : highlights);
 
@@ -108,18 +94,16 @@ export function SceneView({
   const minY = Math.min(0, ...ys);
   const maxY = Math.max(0, ...ys);
   const vertical = all.length > 1 && xs.every((x) => x === xs[0]);
-  const unit = Math.max(
-    60,
-    Math.min(110, (available - PAD * 2 - NODE_W) / Math.max(1, maxX - minX)),
-  );
+  // A fixed unit: the layout never depends on the measured stage width, so the server's HTML
+  // already has the final shape and nothing shifts when scripts load (CLS). CSS scales the
+  // drawing to the stage instead.
+  const unit = UNIT;
   const px = (x: number) => PAD + NODE_W / 2 + (x - minX) * unit;
   const py = (y: number) => PAD + 24 + (y - minY) * (vertical ? 56 : unit * 0.8);
-  const width = Math.max(available, px(maxX) + NODE_W / 2 + PAD + (vertical ? 120 : 0));
+  const width = px(maxX) + NODE_W / 2 + PAD + (vertical ? 120 : 0);
   const height = py(maxY) + NODE_H / 2 + PAD + (vertical ? 0 : 56);
-  // Fit wide structures to the stage (phones especially) while labels stay readable; past
-  // that, draw at full size and let the stage scroll sideways instead.
-  const stageFit = width > available ? available / width : 1;
-  const scaled = stageFit < 1 && stageFit >= MIN_FIT;
+  // Fit wide structures to the stage (phones especially) while labels stay readable: CSS
+  // scales the drawing down to the stage, but never below MIN_FIT; past that the stage scrolls.
 
   const inset = (x1: number, y1: number, x2: number, y2: number, circle: boolean) => {
     const dx = x2 - x1;
@@ -140,8 +124,13 @@ export function SceneView({
         aria-label={`${label}, scrolls sideways`}
       >
         <svg
-          width={scaled ? available : width}
-          height={scaled ? height * stageFit : height}
+          width={width}
+          height={height}
+          style={{
+            width: `min(100%, ${width}px)`,
+            minWidth: `${Math.round(width * MIN_FIT)}px`,
+            height: "auto",
+          }}
           viewBox={`0 0 ${width} ${height}`}
           aria-hidden="true"
           focusable="false"

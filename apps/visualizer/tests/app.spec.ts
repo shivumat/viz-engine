@@ -700,6 +700,11 @@ test("Big-O growth rises as a surface, a class leaving the chart marked, with th
 
 test("without WebGL the DP page shows the 2D table", async ({ page }) => {
   await page.addInitScript(() => {
+    // An init script can't reach a worker, so also take away OffscreenCanvas: the surface then
+    // tries WebGL on the page, fails, and falls back.
+    Object.defineProperty(HTMLCanvasElement.prototype, "transferControlToOffscreen", {
+      value: undefined,
+    });
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (
       this: HTMLCanvasElement,

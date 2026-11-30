@@ -39,13 +39,16 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
+    "@lhci/cli": "0.16.1",
     "@playwright/test": "1.65.1",
     "@shivumat/eval-kit": "0.3.2",
     "@shivumat/llm-client": "0.3.1",
+    "@size-limit/file": "14.3.0",
     "@types/node": "24.19.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
+    "size-limit": "14.3.0",
     "typescript": "6.0.3"
   }
 }
