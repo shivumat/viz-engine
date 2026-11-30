@@ -1,0 +1,28 @@
+# TEMPORARY diagnostic for Big-O's phone Lighthouse variance. Runs on this branch only and is
+# deleted before the PR.
+name: debug-bigo
+on:
+  push:
+    branches: [bigo-phone-perf]
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter "@shivumat/visualizer..." run build
+      - name: Trace Big-O five times
+        working-directory: apps/visualizer
+        run: |
+          (pnpm exec next start -p 4310 > next.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:4310/ && break; sleep 1; done
+          curl -sf -o /dev/null http://localhost:4310/complexity/big-o-growth
+          node scripts/lh-debug.mjs http://localhost:4310/complexity/big-o-growth 5
