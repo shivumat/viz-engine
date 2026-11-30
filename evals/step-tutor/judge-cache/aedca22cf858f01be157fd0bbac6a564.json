@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the midpoint is recomputed for range 5 to 6 and gives mid at index 5 holding 23, which matches the facts (lo=5, hi=6, mid=5, array[5]=23, target 23). The claim that the midpoint test can confirm or rule out the target is a general, true description of the step and does not state any later outcome as already happened. No false values, indices, or line references are present.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 560,
+    "outputTokens": 147,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000135
+  }
+}

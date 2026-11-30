@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says 10 at index 2 is the smaller child, compared with 70 at the root, and that they swap. The facts support this: child=2, i=0, the previous step moved 70 to the root, and what_happens says 10 is the smaller child and is smaller than 70, so the swap happens. The sift-down rationale is a true general statement, and the output makes no claim about the conflicting h0=50 label.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 670,
+    "outputTokens": 752,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000449
+  }
+}

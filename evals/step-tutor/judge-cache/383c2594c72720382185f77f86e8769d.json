@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly names i=3, value 25, and stack top index 2 with value 2, matching the facts. It states that 2 is smaller so 25 is its next greater element, which is exactly what_happens and the code_line 4 comparison. The general remark that the stack holds indices with unknown answers is true for this algorithm and does not claim any later step has occurred.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 704,
+    "outputTokens": 419,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000285
+  }
+}

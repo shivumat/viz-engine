@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the edge 201→301 is removed and 301's incoming count drops to 1, which matches the facts ('301 now has 1 incoming' and the label g-301=301·1). It says 301 stays out of the ready list because the count is not 0, consistent with the code line that pushes only when --indeg[v] === 0. It also says 301 still waits on 202, which is true since the 202→301 edge remains. No claim describes a later step as already done.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 734,
+    "outputTokens": 413,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000285
+  }
+}

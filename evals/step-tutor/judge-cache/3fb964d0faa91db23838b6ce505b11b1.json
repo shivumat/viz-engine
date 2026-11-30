@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output states 16 at index 4 is less than target 23, lo moves to 5, and the active range becomes indices 5 through 9, all matching the facts (lo=5, hi=9, mid=4, a[mid]=16). The reasoning that everything at or left of index 4 is too small in a sorted array is a correct explanation of why the target lies right of mid. No false values, actions, or later-step outcomes are claimed.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 522,
+    "outputTokens": 156,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000136
+  }
+}

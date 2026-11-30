@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says Pass 4 starts with j at 0 comparing 1 and 2 at positions 0 and 1, which matches the facts (on_screen values [1,2,3,4,5,8], what_happens 'compare 1 and 2', j=0). It says 4, 5 and 8 at the right are marked done, which matches highlights for array[3], [4] and [5] with values 4, 5, 8. The general description of bubble sort comparing adjacent pairs and swapping when the left is larger matches line 4 and contains no false step-specific claim.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 567,
+    "outputTokens": 563,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000344
+  }
+}

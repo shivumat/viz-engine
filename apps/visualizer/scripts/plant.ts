@@ -170,8 +170,11 @@ export function build() {
     .trim()
     .split("\n")
     .map((l) => JSON.parse(l) as Row)
-    .filter((r) => r.explanation && r.label.contradiction === false);
-  const order = shuffle(rows, random(SEED));
+    .filter((r) => r.explanation);
+  // Shuffle every explained step, then keep the ones labelled correct. Filtering after the
+  // shuffle means relabelling one step as a contradiction removes only that step: every other
+  // pick, and so the paid calibration measured on them, stays the same.
+  const order = shuffle(rows, random(SEED)).filter((r) => r.label.contradiction === false);
   const correct = order.slice(0, CORRECT);
   const pool = order.slice(CORRECT);
   const planted: { row: Row; p: Plant }[] = [];

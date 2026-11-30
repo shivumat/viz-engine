@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the search checks neighbor E of C, finds it unvisited, and moves along edge C–E to go deeper, which matches the facts (v = E, unvisited, line 4, what_happens). It states the call stack holds A, B, D and C, matching the on-screen stack labels s-A, s-B, s-D, s-C. The claim about DFS following unvisited neighbors as far as possible is a general, true description and does not assert any false value or later outcome.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 835,
+    "outputTokens": 168,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000173
+  }
+}

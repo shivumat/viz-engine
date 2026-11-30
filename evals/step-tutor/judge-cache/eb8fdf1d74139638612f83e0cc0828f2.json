@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says cell (1,1) takes the larger of the cell above (0) and the cell to its left (0) and is filled with 0. The facts confirm this: A ≠ B, both up and left are 0, and the result is 0, with the code on line 7 being the max expression. The explanation that a mismatch inherits the better of the two shorter prefixes' results is a correct general statement and makes no false claim about this step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 928,
+    "outputTokens": 448,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000322
+  }
+}

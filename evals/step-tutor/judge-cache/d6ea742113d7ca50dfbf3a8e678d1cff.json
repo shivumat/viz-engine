@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output's claims match the facts: 'Done' and step 17 of 17 support that insertions are finished, and used=7 of m=10 gives a 0.70 load factor, consistent with the on-screen slots (1, 2, 3, 4, 5, 7, 8 filled). The 8-probe total matches the probes counter, and the 70% O(1) threshold matches the complexity note. The remark about staying near this level is a vague but non-contradicted restatement of that threshold.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 612,
+    "outputTokens": 618,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000376
+  }
+}

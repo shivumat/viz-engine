@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output's numbers match the facts: l=1, r=4 gives width 3, min(h[1]=8, h[4]=5)=5, area 15, which is below best=49. It correctly identifies r as the shorter wall (5 < 8) and says r is the one to move, consistent with 'Move the shorter wall, r'. It makes no claim about a later step or a wrong code line.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 587,
+    "outputTokens": 506,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000317
+  }
+}

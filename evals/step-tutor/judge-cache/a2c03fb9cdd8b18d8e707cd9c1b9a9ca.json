@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output's claims match the facts: queens at columns 2, 4, 1, 3 in rows 1 to 4 match the on-screen description, and 26 tries and 4 backtracks match the counters. The last queen at row 4, column 3 matches the previous step, and the 'Solved' outcome with code line 15 supports returning the solution instead of null. No claim contradicts the given facts.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 607,
+    "outputTokens": 416,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000274
+  }
+}

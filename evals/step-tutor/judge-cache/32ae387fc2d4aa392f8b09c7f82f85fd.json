@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the smaller child, 10 at index 2, is compared with the root 70 and the two swap. The facts give i=0, child=2, the array 70, 20, 10, 50, 40, and the step's action as swapping 10 with 70, so index 2 holding 10 and the swap are both correct. The sift-down purpose claim is a true generic description, and the output does not state any later step as already happened.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 670,
+    "outputTokens": 600,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 559,
+    "costUsd": 0.000437
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says square 2 has a jump length of 1, which matches j2=1 in the on-screen labels. It says that jump reaches only square 3, matching i + nums[i] = 2 + 1 = 3 from the facts, and that the farthest reach stays at 4, matching reach=4. The closing claim that the maximum is kept, so a shorter jump never lowers the known reach, is consistent with line 5 and the facts, and the output mentions no later step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 759,
+    "outputTokens": 373,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000268
+  }
+}

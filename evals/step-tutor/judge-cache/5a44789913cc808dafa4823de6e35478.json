@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the edge 201→301 is removed and 301's incoming count drops to 1, which matches the what_happens fact and the on-screen label 301·1. It says 301 stays out of the ready list because the count is not 0, which is consistent with the code's check. It also says 301 still waits on 202, which fits the edge 202→301 and 202 still being in the ready list. No claim describes a later step as already done.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 734,
+    "outputTokens": 348,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000253
+  }
+}

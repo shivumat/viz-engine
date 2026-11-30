@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output states the quadratic series is highlighted at 196 at n = 14, which matches n² = 196 in the facts. It also cites n log n at 53.3, n at 14 and log n at 3.8, all matching the variables and on_screen values. The claim that comparing every pair costs n² steps matches the code line comment (O(n²): every pair), and nothing claimed is false for this step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 638,
+    "outputTokens": 145,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000142
+  }
+}

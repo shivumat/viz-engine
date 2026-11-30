@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says key 33 moves from the old 4-slot table into the new 8-slot table and lands in slot 1 via 33 mod 8 = 1, which matches the step's what_happens and the on-screen rehash to 8 slots. The claim that each key's slot is recomputed with the new size is consistent with the rehash code on line 9. The load dropping is true: the screen shows 38% after 3 keys in 8 slots, versus 75% before. No claim contradicts the facts.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 651,
+    "outputTokens": 732,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000437
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output states n² = 256 at n = 16 on the chart, which matches values_at_n O(n²): 256. It also says n log n is 64, n is 16, and log n is 4, all matching the facts. The claim that looping over every pair costs n times n matches the code line comment O(n²): every pair, and the growth claim is consistent with the facts. No false values, actions, reasons, or line references appear.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 618,
+    "outputTokens": 149,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000142
+  }
+}

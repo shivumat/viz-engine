@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly identifies the pushed value 30 at index 4, its parent at index 1 holding 40, and the comparison 40 > 30 that triggers a swap, all matching the facts (p(4)=1, arr-h1=40, what_happens 'swap 30 up'). The stated reason, that a min-heap requires parents no larger than children, is true and does not describe a later step. No claim contradicts the facts, so it passes.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 704,
+    "outputTokens": 444,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 559,
+    "costUsd": 0.000362
+  }
+}

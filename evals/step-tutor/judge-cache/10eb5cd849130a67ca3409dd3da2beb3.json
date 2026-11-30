@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the trie is empty with only a root shown as a dot, 0 letters stored, and 0 letters walked. The input confirms: 'Start with an empty trie: just the root', on_screen description 'Trie of 0 letters', label 'trie-root=•', and counter 'letters walked': 0. The closing sentence about later words sharing the root is a forward-looking but generic, true description and not a claim about a completed later step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 359,
+    "outputTokens": 158,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.00012
+  }
+}

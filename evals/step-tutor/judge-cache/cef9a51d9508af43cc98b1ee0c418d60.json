@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output states the tree is built from 50, 30, 70, 20, 40, 60, 80, which matches the input. It says visited is 0 with no node yet visited, consistent with the variables and on-screen description. It states the in-order sequence 20, 30, 40, 50, 60, 70, 80, which matches the on-screen description. No false claims about values, actions, or code lines appear.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 490,
+    "outputTokens": 144,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000127
+  }
+}

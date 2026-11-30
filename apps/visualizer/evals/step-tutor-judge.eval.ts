@@ -64,6 +64,10 @@ export default defineEval<Record<string, unknown>, string, never>({
       rubric: RUBRIC,
       showExpected: false,
       repeats: 3,
+      // 1,000 (the default) cut off 7 of 100 answers on the first full run (stop: max_tokens), and
+      // those decided nothing. Neither the fingerprint nor the cache key includes this, so the
+      // calibration stays valid and only the cut-off calls are asked again.
+      maxOutputTokens: 2000,
       cache: here("../../../evals/step-tutor/judge-cache"),
       calibration: here("../../../evals/step-tutor/judge-calibration.json"),
     }),

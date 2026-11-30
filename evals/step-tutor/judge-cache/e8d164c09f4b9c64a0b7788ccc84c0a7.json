@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the traversal arrives at root node 50 at depth 0 with visits at 0, which matches the input's variables (at: 50, depth: 0), counters (visits: 0), and the highlight on node t0=50. Its statement that pre-order processes each node before its subtrees, so 50 comes before 30 and 70, is a true general claim and describes a future step without stating it has happened. No false claims appear.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 537,
+    "outputTokens": 258,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000188
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says 22 is appended to bucket 1's chain, which now holds 15, 8, 22, and this matches the on_screen description and the 'what_happens' fact. It says length becomes 3, which matches the variables and changed_variables. The claim that the walk passed 15 and 8 without finding 22 is consistent with the chain order and the previous step, and the duplicate-avoidance reason matches the code line's includes check. No claim describes a later step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 637,
+    "outputTokens": 517,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000328
+  }
+}

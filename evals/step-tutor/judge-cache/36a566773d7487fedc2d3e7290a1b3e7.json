@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the first window of size 3 covers indices 0 to 2 with values 2, 1, 5, which matches active_range [0,2] and the array values. It states the sum becomes 8 and that best becomes 8, matching variables and changed_variables. It does not claim any later step has happened; it only says later windows can be compared against the baseline, which is a true general statement.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 497,
+    "outputTokens": 137,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000124
+  }
+}

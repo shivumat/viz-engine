@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output claims the cache starts empty with room for 3 entries, size 0, hits and misses both 0, which all match the input. It says the code sets up the list (most recent first) and the map, consistent with the labels and the O(1) complexity given. No false values, actions, or later-step outcomes are claimed.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 395,
+    "outputTokens": 117,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000104
+  }
+}

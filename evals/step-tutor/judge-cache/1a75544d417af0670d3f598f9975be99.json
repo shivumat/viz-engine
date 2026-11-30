@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output states 2ⁿ reaches 512 at n = 9 and leaves the chart, matching the facts. It gives n² = 81 and n log n = 28.5, both matching variables. It says 256 at n = 8 became 512, consistent with previous_step's 2ⁿ = 256 and the current value. The doubling claim and the note about subsets(a) being impractical are consistent with the code comment O(2ⁿ) and 'Adding one item doubles the work.' No false claims found.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 614,
+    "outputTokens": 181,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000157
+  }
+}

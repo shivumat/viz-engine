@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output states n² is 100 at n = 10, matching the facts (n²: 100), and that n log n is 33.2, n is 10, log n is 3.3, all matching the variables. It correctly ties the nested loops over every pair to O(n²), consistent with code line 5. The claim that each added item makes work grow much faster than input is a fair, true characterization of quadratic growth and does not assert any later step's outcome.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 611,
+    "outputTokens": 155,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000144
+  }
+}

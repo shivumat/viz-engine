@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output states the cache is empty with capacity 3, size 0, hits and misses both 0, all matching the input facts. It mentions the list ordered most recent first (matching the on-screen label) and the map, and O(1) per access (matching complexity). It does not claim any later step has happened, and it doesn't misidentify the code line. All claims are true for this step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 395,
+    "outputTokens": 134,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000112
+  }
+}

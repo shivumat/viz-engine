@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the step sets reach to 0 at square 0, the start, before any square is checked, with jump lengths 2, 3, 1, 1, 0, 4 shown. The facts confirm reach=0, checks=0, the code line is line 2 (let reach = 0), and the on-screen jump lengths match. The claim that reach=0 means only the starting square is reachable so far is a true interpretation of the farthest-reach variable, and it does not claim any later step has occurred.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 566,
+    "outputTokens": 174,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000149
+  }
+}

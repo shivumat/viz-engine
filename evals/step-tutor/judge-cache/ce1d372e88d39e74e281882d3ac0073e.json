@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says unshift 1 moves the head back one slot, wrapping to slot 6, writes 1 there, size becomes 4, and the deque reads 1, 2, 4, 5 front to back. The facts confirm head=6, size=4, slot6=1, and the on-screen order 1, 2, 4, 5. The second sentence about constant-time front growth without shifting is a true general claim consistent with the complexity given, and it does not assert any false step detail. All claims match the facts.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 636,
+    "outputTokens": 177,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000158
+  }
+}

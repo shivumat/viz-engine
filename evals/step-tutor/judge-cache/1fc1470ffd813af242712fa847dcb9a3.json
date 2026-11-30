@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The facts say step 19 computes fib(2) = fib(1) + fib(0) = 1 + 0 = 1 on line 3, with calls = 14 and the previous step being the fib(0) base case. The output says the right-hand fib(2) adds children fib(1)=1 and fib(0)=0 and returns 1, which matches. It also says this fib(2) 'finishes the 14th call', which is consistent with calls=14, and that it 'lets fib(3) continue', which is a claim about the next step not yet happening; the highlight for fba is 'change' and the on-screen label shows fb=f(3) pending, so this is a reasonable description of what the step enables, not a claim that a later step has already occurred. The 'right-hand branch' claim matches the fba node under fb.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 1077,
+    "outputTokens": 274,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.00025
+  }
+}

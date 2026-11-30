@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly says fib(2) adds fib(1)=1 and fib(0)=0 and returns 1, and it sits in the right-hand branch under fb. However, it says this fib(2) ",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 1077,
+    "outputTokens": 906,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000566
+  }
+}

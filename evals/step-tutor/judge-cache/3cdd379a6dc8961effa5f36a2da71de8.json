@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly states that 15 mod 7 = 1 and that bucket 1 is the highlighted target, matching the facts. The second sentence says mapping keys to one of 7 buckets and that later lookups only search bucket 1; this is a general true property of chaining with key mod 7 and does not claim a later step has already happened. No false values, counts, or line references appear.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 594,
+    "outputTokens": 139,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000134
+  }
+}

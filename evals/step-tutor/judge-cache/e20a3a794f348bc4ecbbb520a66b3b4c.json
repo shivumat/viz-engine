@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the value 5 at index 2 is compared with its parent at index 0, which holds 10, and that 10 > 5 causes a swap. This matches the facts: i=2, parent=0, what_happens '10 > 5: swap 5 up', and the array description 10, 20, 5, ... The closing sentence describes the general min-heap rule and does not claim a later step has already happened.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 708,
+    "outputTokens": 727,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.00044
+  }
+}

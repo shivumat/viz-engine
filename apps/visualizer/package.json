@@ -17,7 +17,7 @@
     "eval:judge:labels": "node scripts/plant.ts",
     "eval:judge:calibrate": "eval-kit calibrate evals/step-tutor-judge.eval.ts --labels ../../evals/step-tutor/judge-labels.jsonl",
     "eval:judge:check": "node scripts/plant.ts --check && eval-kit calibrate evals/step-tutor-judge.eval.ts --labels ../../evals/step-tutor/judge-labels.jsonl --check",
-    "eval:judge": "eval-kit run evals/step-tutor-judge.eval.ts --no-save"
+    "eval:judge": "eval-kit run evals/step-tutor-judge.eval.ts --out-dir ../../evals/step-tutor/judge-runs --baseline-dir ../../evals/step-tutor/baselines --update-baseline"
   },
   "engines": {
     "node": ">=24"

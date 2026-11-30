@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly lists the intervals, notes count is 0, and gives the earliest-finish rationale, which matches the facts. However, it says the intervals 'are sorted by finish time' as a present state, while the step's action is the sort itself and the on-screen order is the unsorted original (1–4, 3–5, 0–6, ...). That claim is not true for this step's displayed state.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 646,
+    "outputTokens": 620,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.00038
+  }
+}

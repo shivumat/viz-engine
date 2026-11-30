@@ -1,12 +1,14 @@
 {
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-30",
   "model": "claude-sonnet-5-5",
   "bar": 0.03,
   "labelled": 100,
-  "contradictions": 0,
-  "rate": 0,
-  "interval": [0, 0.03699480747600191],
-  "kinds": {},
+  "contradictions": 1,
+  "rate": 0.01,
+  "interval": [0.0017673865655472639, 0.05448752476093461],
+  "kinds": {
+    "wrong-reason": 1
+  },
   "coverage": {
     "steps": 986,
     "explained": 986,

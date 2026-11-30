@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output's claims match the facts: row 2 has no safe square, the row 1 queen is removed (cols.pop on line 11), and row and col are 1 and 1. The claim that the board has no queens agrees with the on_screen description, 'Queens at nowhere yet'. The backtracking rationale is consistent with the stated action of trying further right, and the output does not state the outcome of a later step as already happened.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 468,
+    "outputTokens": 770,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000437
+  }
+}

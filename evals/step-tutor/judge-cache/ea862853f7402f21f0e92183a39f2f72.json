@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The facts give l=1 (h=8), r=5 (h=4), width r-l=4, min height 4, area 16, best 49, and the step is 'Width 4 × height min(8, 4) = 16'. The output says walls are 8 and 4, area 4 × 4 = 16, best 49, and move r because the taller wall can never do better with a narrower width. All claims match the facts; the output does not state any later step as already happened and cites the correct line of code context.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 579,
+    "outputTokens": 168,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000147
+  }
+}

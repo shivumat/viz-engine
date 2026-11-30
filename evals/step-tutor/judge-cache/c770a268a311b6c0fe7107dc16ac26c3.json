@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the parent at index 0 holds 10, but the on-screen labels list h0=50 and arr-h0=50, so that value contradicts the facts. It also places 5 at index 2, while the labels show arr-h2=70 and arr-h5=5, so the index is inconsistent with the screen. Since the output states values and indices that the facts do not support, it fails the rubric.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 708,
+    "outputTokens": 866,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000509
+  }
+}

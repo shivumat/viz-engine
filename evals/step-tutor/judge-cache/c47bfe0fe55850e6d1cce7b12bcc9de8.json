@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says 5 is pushed on top of 8 and 3, which matches the on-screen order (top to bottom: 5, 8, 3). It states the size becomes 3, matching the variables block (size: 3), and that 5 is the first item to come off, which is a true general property of a stack. No claim contradicts the facts, and the output does not reference a later step or a wrong line.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 427,
+    "outputTokens": 301,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000199
+  }
+}

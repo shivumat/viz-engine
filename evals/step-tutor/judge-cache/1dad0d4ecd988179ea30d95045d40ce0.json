@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly states l=1 and r=4, width 3, and height min(8,5) giving area 15, matching the facts. It correctly says 15 does not beat best=49, and that the shorter wall at r (height 5 vs 8) limits the height, so r is the wall to move, as the what_happens field states. No claim describes a later step as already happened or cites a wrong line.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 587,
+    "outputTokens": 481,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000305
+  }
+}
