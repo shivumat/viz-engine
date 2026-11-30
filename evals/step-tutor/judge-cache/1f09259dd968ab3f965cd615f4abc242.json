@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says at capacity 1 the table compares leaving item 1 (0) against taking it ($1) plus the best for capacity 0 (0), and writes 1 into item 1 at capacity 1. The facts confirm d0-1=0 (leave), d0-0=0 (take), and d1-1 changes to 1, all consistent with the output. The claim that taking beats leaving and the cell keeps the best value matches the 'what_happens' fact. No false values, actions, or line references appear.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 899,
+    "outputTokens": 179,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000185
+  }
+}

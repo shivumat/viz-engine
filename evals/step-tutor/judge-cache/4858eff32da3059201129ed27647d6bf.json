@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output states that 40 is appended to index 4, which matches 'Push 40: it goes in the next free slot, index 4.' It also says the heap now holds five items with i equal to 4, consistent with size 5 and i 4. The remark that the following sift-up can restore order if 40 is smaller than its parent is conditional and describes a later step without claiming it has happened, so no claim is false.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 615,
+    "outputTokens": 260,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 559,
+    "costUsd": 0.000261
+  }
+}

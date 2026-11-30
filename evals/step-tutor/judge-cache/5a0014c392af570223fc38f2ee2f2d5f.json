@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the map looks up key 1 and goes directly to its node without walking the list, which matches 'the map finds its node directly, no walking the list' and the hit. It places the node at the back of the cache (5, 2, 1), which is correct since key 1 is the least recent entry at the back. It says this counts as a hit, consistent with the facts. The final clause about treating the node as recently used describes a later step (moving it to front) as a next action rather than something already done, so it is not stated as completed. No false values, actions, or line claims appear.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 577,
+    "outputTokens": 190,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000158
+  }
+}

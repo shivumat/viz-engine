@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output states 40 is appended to index 4, the heap now has five items, and i is 4. The input confirms push 40 goes in index 4, size is 5, and i is 4. It also says the following sift-up may restore order if 40 is smaller than its parent, which is a conditional about a later step and does not claim it has already happened. All claims are consistent with the facts.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 615,
+    "outputTokens": 135,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 559,
+    "costUsd": 0.000199
+  }
+}

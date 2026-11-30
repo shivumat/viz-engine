@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says fib(1) hits the base case with n=1 and returns 1, which matches code line 2 (n < 2 return n) and the facts. It says the call count reaches 9, matching counters.calls = 9. It says this fib(1) was already computed elsewhere in the tree, which is consistent with the done nodes faaaa and faab both being f(1)=1, and that plain recursion recomputes it. No claim describes a later step as already done, so every claim holds for this step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 855,
+    "outputTokens": 508,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000345
+  }
+}

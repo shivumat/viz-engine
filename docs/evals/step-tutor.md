@@ -57,6 +57,17 @@ An LLM judge (`apps/visualizer/evals/step-tutor-judge.eval.ts`, Haiku, 3 repeats
   - The judge's contradiction rate sits beside the owner's labels.
   - Where they disagree, that's the next thing to read.
 
+**Calibration result (30 Nov 2026, eval-kit 0.3.0, claude-haiku-5-5, 90 calls, $0.021):**
+
+- κ 0.733 (minimum 0.6); agreement 26/30, 86.7% (95% CI 70.3%–94.7%).
+- Confusion (rows human, columns judge): pass 13 / 2, fail 2 / 13.
+- **Caught per kind:** wrong-value 3/3, wrong-reason 3/3, future-leak 3/3, wrong-code 3/3, wrong-action 1/3.
+- **Misses:** both are one-verb swaps ("compares" → "swaps", "takes" → "drops") in fluent sentences. The judge's reasoning quotes the original verb: it read past the change. Treat a passing judge verdict as weak evidence against a wrong action.
+- **False alarms (2 of 15 correct):**
+  - Integer square root, step 5: "moves hi down to mid − 1" while the facts still show hi = 6. The step decides the move, the next one shows it. This is arguable either way.
+  - Hash rehash, step 16: it reads "the load drops to 38%" as a future leak, though the facts already show 38%. The judge is strict on wording.
+- **The rubric is unchanged after calibration.** Tuning it on these 30 rows and re-measuring on the same 30 would overstate κ. A rubric change needs new plants to measure against.
+
 What the planted set can't show: every plant here is mechanical and one sentence long, so a calibrated κ says the judge catches these five shapes of error, not every subtle one. Real contradictions found later should be added to the set.
 
 ## Limits

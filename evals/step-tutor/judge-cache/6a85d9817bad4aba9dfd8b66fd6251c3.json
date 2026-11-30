@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the call for fib(3) finds nothing in the memo and recurses, but the step facts say the current call is fib(2) (n=2, code line 4 computing fib(n-1)+fib(n-2) for the active node faaa=f(2)). Stating that fib(3) is the call being handled is a false value, and the claim that this is the fourth call with fib(5), fib(4), fib(3) waiting above is partly right, but the active call identity is wrong. Therefore the output contains a claim that does not match the facts.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 665,
+    "outputTokens": 188,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000166
+  }
+}

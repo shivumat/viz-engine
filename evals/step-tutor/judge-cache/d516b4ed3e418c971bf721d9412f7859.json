@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The input states that line 2 sets reach = 0, and the variables show reach: 0 with i null and checks: 0. The output claims the step sets reach to 1, which contradicts the facts (reach is 0). The rest of the output (start at square 0, jump lengths shown) is consistent, but the false value makes the output fail.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 566,
+    "outputTokens": 124,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000124
+  }
+}

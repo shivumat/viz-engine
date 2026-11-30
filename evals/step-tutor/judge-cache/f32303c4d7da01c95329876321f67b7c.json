@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output claims that at n = 17 the chart shows the quadratic curve at 256 steps, but the facts say the step is n = 16 and n² is 256 there; the value at n = 17 would be 289, so this is a wrong n and a misattributed value. It also states n log n at 64, n at 16, and log n at 4 as if at n = 17, which contradicts the facts. The reasoning about pairs (n times n) is consistent with line 5, but the stated n is false.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 618,
+    "outputTokens": 172,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000153
+  }
+}

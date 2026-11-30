@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly states Pass 4, j at 0, comparing values 1 and 2 at positions 0 and 1, and that the 4, 5 and 8 are marked done. However, it says the running line is `function bubbleSort(a: number[]) {`, but the input gives code line 4 as `if (a[j] > a[j + 1]) {`. The wrong line of code is a false claim, so the output fails the rubric.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 590,
+    "outputTokens": 469,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000299
+  }
+}

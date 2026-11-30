@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly says one comparison happens and that 9 is not yet matched, but it then states \"By now, found 9. Point 4.next past it.\" The facts show cur is 7 and the walk only moves on; 9 has not been found and the relinking of 4.next is a later step. That claims a later step's outcome has already happened, which the rubric treats as a failure.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 498,
+    "outputTokens": 418,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000264
+  }
+}

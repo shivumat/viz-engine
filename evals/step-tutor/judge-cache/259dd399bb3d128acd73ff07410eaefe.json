@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The input says code line 2 is 'let reach = 0;' and the variable reach is 0 at this step, with no previous step. The output claims the step sets reach to 1 at square 0, which contradicts the facts: reach is 0 here, not 1. Because a stated value differs from the facts, the output fails the rubric.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 566,
+    "outputTokens": 122,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000123
+  }
+}

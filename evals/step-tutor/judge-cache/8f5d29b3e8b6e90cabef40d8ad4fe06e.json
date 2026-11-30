@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says meeting 2–5 starts at 2 while the earliest room frees at 3, so it cannot reuse a room and takes a new one, raising rooms to 3. The facts confirm both the start time, the earliest free time, and rooms going from 2 to 3. The general remark that a meeting can only reuse a freed room is consistent with this step and contains no false claim.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 756,
+    "outputTokens": 353,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000258
+  }
+}

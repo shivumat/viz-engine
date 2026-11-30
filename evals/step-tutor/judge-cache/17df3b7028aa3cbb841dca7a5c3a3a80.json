@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output claims the code line running is `root = new Map<string, Trie>(); end = false;`, but the input states code line 3 is `insert(w: string) { let n: Trie = this; for (const c of w) n = n.child(c); n.end = true; }`. That is a wrong line of code, so the output fails the rubric. The checkmark on the 't' node for \"cat\" is consistent with the facts, but the incorrect code line is disqualifying.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 541,
+    "outputTokens": 165,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000142
+  }
+}

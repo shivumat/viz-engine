@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says meeting 2–5 starts at 2 while the earliest room frees at 3, so it takes a new room and rooms rises to 3. The input facts state exactly this: 2–5 starts at 2, the earliest room frees at 3, open room 3, and rooms goes to 3. The general rule about reusing only freed rooms is consistent with the algorithm and makes no claim about a later step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 756,
+    "outputTokens": 516,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000339
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says fib(1) hits the base case with n=1, returns 1, and brings the call count to 9. The facts confirm n=1, calls=9, code line 2 (base case), and the return value 1 for fib(1). The claim that this fib(1) was already computed elsewhere matches the on-screen labels (faaaa=f(1)=1 and faab=f(1)=1 are both done/compared as same), and plain recursion recomputing it matches the previous step. All claims are consistent with the facts, with no false values, actions, or reasons.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 855,
+    "outputTokens": 195,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000189
+  }
+}
