@@ -84,6 +84,8 @@ jobs:
         with:
           name: lighthouse-reports
           path: apps/visualizer/.lighthouseci/
+          # .lighthouseci is a dot-folder, which upload-artifact skips unless told otherwise.
+          include-hidden-files: true
           if-no-files-found: ignore
 
   # Visual regression (D48): 32 screenshots against baselines made in this exact container, so
