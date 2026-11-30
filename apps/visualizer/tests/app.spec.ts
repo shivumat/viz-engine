@@ -824,44 +824,71 @@ test("the WebGL surface really draws: the filled column is the accent colour, no
 }) => {
   await page.goto("/dynamic-programming/knapsack?step=14");
   await expect(page.locator(".vz-surface[data-status=ready]")).toBeVisible({ timeout: 10000 });
-  const result = await page.evaluate(() => {
-    const canvas = document.querySelector<HTMLCanvasElement>(".vz-surface-canvas");
-    const wrap = document.querySelector<HTMLElement>(".vz-surface");
+  // The canvas is drawn in a worker (OffscreenCanvas), and reading its pixels back from the page
+  // is not reliable across browsers. So check what is actually on screen: a screenshot of the
+  // canvas's box, with the HTML numbers hidden so only the WebGL drawing is measured.
+  const probe = await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLElement>(".vz-surface-canvas");
     const label = document.querySelector<HTMLElement>('.vz-surface-label[data-kind="change"]');
-    if (!canvas || !wrap || !label) return { error: "missing" };
-    // Copy the WebGL frame into a 2D canvas the size it is shown at.
+    const labels = document.querySelector<HTMLElement>(".vz-surface-labels");
+    if (!canvas || !label || !labels) return null;
     const box = canvas.getBoundingClientRect();
-    const copy = document.createElement("canvas");
-    copy.width = Math.round(box.width);
-    copy.height = Math.round(box.height);
-    const ctx = copy.getContext("2d");
-    if (!ctx) return { error: "no 2d" };
-    ctx.drawImage(canvas, 0, 0, copy.width, copy.height);
-    const data = ctx.getImageData(0, 0, copy.width, copy.height).data;
-    let drawn = 0;
-    for (let i = 3; i < data.length; i += 4 * 7) if ((data[i] ?? 0) > 0) drawn++;
-    // The pixel just under the target's number lies on the top of its column.
     const l = label.getBoundingClientRect();
-    const x = Math.round(l.left + l.width / 2 - box.left);
-    const y = Math.round(l.bottom - box.top + 6);
-    const px = Array.from(ctx.getImageData(x, y, 1, 1).data.slice(0, 3));
-    const tone = (name: string) => {
-      const probe = document.createElement("canvas").getContext("2d");
-      if (!probe) return [0, 0, 0];
-      probe.fillStyle = getComputedStyle(wrap).getPropertyValue(name).trim();
-      probe.fillRect(0, 0, 1, 1);
-      return Array.from(probe.getImageData(0, 0, 1, 1).data.slice(0, 3));
-    };
-    const tones = {
-      accent: tone("--tk-accent"),
-      muted: tone("--tk-muted"),
-      warning: tone("--tk-warning"),
-      line: tone("--tk-line"),
-    };
-    const dist = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - (b[i] ?? 0)));
-    const nearest = Object.entries(tones).sort((a, b) => dist(px, a[1]) - dist(px, b[1]))[0]?.[0];
-    return { drawn: drawn / (data.length / 4 / 7), nearest, px };
+    labels.style.visibility = "hidden";
+    // The pixel just under the target's number lies on the top of its column.
+    return { x: l.left + l.width / 2 - box.left, y: l.bottom - box.top + 6 };
   });
+  expect(probe, "surface, canvas and the filled column's label").not.toBeNull();
+  const png = await page.locator(".vz-surface-canvas").screenshot();
+  const result = await page.evaluate(
+    async ({ src, at }) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return { error: "no 2d" };
+      ctx.drawImage(img, 0, 0);
+      const box = document.querySelector(".vz-surface-canvas")?.getBoundingClientRect();
+      const scale = box ? img.naturalWidth / box.width : 1;
+      const data = ctx.getImageData(0, 0, c.width, c.height).data;
+      // Not blank: a real share of the box differs from the stage behind it (a corner pixel).
+      const bg = Array.from(data.slice(0, 3));
+      let drawn = 0;
+      let seen = 0;
+      for (let i = 0; i < data.length; i += 4 * 7) {
+        seen++;
+        const d =
+          Math.abs((data[i] ?? 0) - (bg[0] ?? 0)) +
+          Math.abs((data[i + 1] ?? 0) - (bg[1] ?? 0)) +
+          Math.abs((data[i + 2] ?? 0) - (bg[2] ?? 0));
+        if (d > 30) drawn++;
+      }
+      const px = Array.from(
+        ctx.getImageData(Math.round(at.x * scale), Math.round(at.y * scale), 1, 1).data.slice(0, 3),
+      );
+      const wrap = document.querySelector(".vz-surface");
+      const tone = (name: string) => {
+        const t = document.createElement("canvas").getContext("2d");
+        if (!t || !wrap) return [0, 0, 0];
+        t.fillStyle = getComputedStyle(wrap).getPropertyValue(name).trim();
+        t.fillRect(0, 0, 1, 1);
+        return Array.from(t.getImageData(0, 0, 1, 1).data.slice(0, 3));
+      };
+      const tones = {
+        accent: tone("--tk-accent"),
+        muted: tone("--tk-muted"),
+        warning: tone("--tk-warning"),
+        line: tone("--tk-line"),
+      };
+      const dist = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - (b[i] ?? 0)));
+      const nearest = Object.entries(tones).sort((a, b) => dist(px, a[1]) - dist(px, b[1]))[0]?.[0];
+      return { drawn: drawn / seen, nearest, px };
+    },
+    { src: `data:image/png;base64,${png.toString("base64")}`, at: probe ?? { x: 0, y: 0 } },
+  );
   expect(result.error).toBeUndefined();
   expect(result.drawn, "share of the canvas drawn").toBeGreaterThan(0.1);
   expect(result.nearest, `pixel ${String(result.px)}`).toBe("accent");
