@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the midpoint of indices 5 to 9 is index 7, which holding 56. Both match the facts: floor((5+9)/2) = 7 and array[7] = 56. The claim that choosing the middle lets the comparison with 23 discard about half the candidates is a general, loosely true reason; it does not state the next step's outcome as already happened.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 544,
+    "outputTokens": 446,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000283
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the window slides right to indices 4 through 6, adding 6 and dropping 1, making sum 11 and best 11. The facts confirm: what_happens is 'add 6, drop 1, sum is 11, a new best', active_range is [4,6], l=4, r=6, k=3. The second sentence describes the purpose of the max comparison, which is a general true claim about the code line and does not assert a false step-specific fact.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 572,
+    "outputTokens": 159,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000142
+  }
+}

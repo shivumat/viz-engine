@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the smaller child, 10 at index 2, is compared with 70 at the root and swapped, which matches the what_happens text, the child=2 and i=0 variables, and the array description 70, 20, 10, 50, 40. The 'h0=50' and 'h3=10' labels conflict with that description, but the output follows the variables and description, and it makes no claim about the conflicting labels. Its remark that the sift-down restores the heap rule is true here, since index 2 has no children with size 5.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 670,
+    "outputTokens": 975,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.00056
+  }
+}

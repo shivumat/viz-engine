@@ -9,3 +9,4 @@ evals/step-tutor/eval-report.json
 
 # Written by eval-kit calibrate; kept byte-for-byte as the tool wrote it.
 evals/step-tutor/judge-calibration.json
+evals/step-tutor/judge-runs/

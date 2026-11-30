@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the search 'discards everything from 7 upward', but the facts give active_range [0, 14] and hi = 14, so 7 through 14 remain in range and are not discarded. It also says hi is 'lowered to 14' in this step, yet the code line sets hi = mid - 1, which would be 6, and the previous step's mid of 15 already implies hi became 14. These claims are false for this step.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 606,
+    "outputTokens": 861,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000497
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the intervals are 'sorted by finish time' and that count is still 0 with nothing chosen yet, which matches the input's variables (count: 0) and on-screen text ('Chosen so far: none'). It also says ordering by earliest finish leaves the most room for remaining intervals, which matches the 'what_happens' fact. The output does not claim any later step has occurred, and it does not cite a wrong line or value, so every claim holds for this step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 646,
+    "outputTokens": 167,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000154
+  }
+}

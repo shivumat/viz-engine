@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly states that mid is computed from the active range 5 to 9 as index 7, which holds 56, matching array[7] and floor((5+9)/2)=7. Its claim that the next comparison with target 23 discards about half the candidates is forward-looking rather than stated as already happened, and it is roughly true (56 > 23 moves hi to 6, discarding 3 of 5 candidates). No false values, actions, or reasons appear.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 544,
+    "outputTokens": 561,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.00034
+  }
+}

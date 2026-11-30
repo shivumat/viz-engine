@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the traversal visits node 60 and adds it to the output as the sixth visited value after 50, 30, 20, 40 and 70. The input lists the visited order as 50, 30, 20, 40, 70, 60 and sets visits to 6, so both the value and the count are correct. The pre-order description (record on arrival, before the children) matches line 3, visit(n), and the 'what happens' fact.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 735,
+    "outputTokens": 340,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000249
+  }
+}

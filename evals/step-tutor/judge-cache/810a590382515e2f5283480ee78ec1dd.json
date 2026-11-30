@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output states the exponential series is 16 at n = 4, rising from 8 at n = 3, and equal to n² = 16; all match the facts. It says the line shows checking every subset costs O(2ⁿ), consistent with the code comment. The claim that 2ⁿ 'will soon outgrow n²' is a forward-looking statement about growth, not a claimed event at this step, and is true for the algorithm's growth; no false value, action, or line is claimed.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 607,
+    "outputTokens": 170,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 559,
+    "costUsd": 0.000216
+  }
+}

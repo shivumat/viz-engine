@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly says 5 swapped with its parent 70 and now sits at index 2, matching the previous step and what_happens, and that i was updated to 2, matching changed_variables. Its claim that sift-up may continue because 5 may still be smaller than its new parent is hedged and true, since the parent at index 0 is 50. It states no false value, count, or line, and does not present a later step as already done.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 640,
+    "outputTokens": 532,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000336
+  }
+}

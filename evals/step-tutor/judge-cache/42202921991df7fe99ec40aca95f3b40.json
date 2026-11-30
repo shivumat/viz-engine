@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output states queens at columns 2, 4, 1, 3 in rows 1 to 4, which matches the solution variable and the on-screen board description. It cites 26 tries and 4 backtracks, matching the counters exactly. Its claim that the last queen at row 4, column 3 completed the board agrees with the previous step, and returning the placement instead of null matches code line 15 when the puzzle is solved. No claim contradicts the facts.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 607,
+    "outputTokens": 479,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000306
+  }
+}

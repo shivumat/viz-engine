@@ -7,17 +7,17 @@
     "name": "DSA Visualizer Step Tutor",
     "url": "https://visualizer-nine-alpha.vercel.app"
   },
-  "generatedAt": "2026-11-26",
+  "generatedAt": "2026-11-30",
   "model": "claude-sonnet-5-5",
   "headline": {
     "id": "contradiction-rate",
     "label": "Contradictions in labelled steps",
-    "value": 0,
+    "value": 0.010000000000000009,
     "unit": "rate",
     "direction": "lower-is-better",
     "ci95": [
-      1.1102230246251565e-16,
-      0.03699480747600192
+      0.0017673865655474241,
+      0.05448752476093466
     ],
     "n": 100,
     "threshold": 0.03,
@@ -27,12 +27,12 @@
     {
       "id": "owner-label-pass-rate",
       "label": "owner-label: pass rate",
-      "value": 1,
+      "value": 0.99,
       "unit": "rate",
       "direction": "higher-is-better",
       "ci95": [
-        0.9630051925239981,
-        0.9999999999999999
+        0.9455124752390653,
+        0.9982326134344526
       ],
       "n": 100
     },
@@ -194,10 +194,19 @@
     "outputTokens": 0
   },
   "latency": {
-    "p50Ms": 0.008299999999991314,
-    "p95Ms": 0.09090000000000487
+    "p50Ms": 0.008199999999987995,
+    "p95Ms": 0.09209999999998786
   },
-  "failures": [],
+  "failures": [
+    {
+      "id": "graphs__union-find__23",
+      "title": "graphs__union-find__23",
+      "verdict": "contradiction",
+      "reason": "wrong-reason: 0 and 6 already share root 0: there are no two sets to keep apart, and parent[0] = 0 would create no cycle. Found by the LLM judge, confirmed by the owner (30 Nov).",
+      "output": "Nodes 0 and 6 are compared and found to share the same root, 0, so no parent pointer is changed. Skipping the join when the roots match keeps the two sets separate from any false merge and avoids creating a cycle.",
+      "url": "https://visualizer-nine-alpha.vercel.app/graphs/union-find?step=24"
+    }
+  ],
   "examples": [
     {
       "id": "arrays__dynamic-array__23",
@@ -229,10 +238,10 @@
   ],
   "receipts": [
     {
-      "label": "Run of \"step-tutor-labels\" on 2026-11-26T08:58:14.453Z with eval-kit 0.3.0"
+      "label": "Run of \"step-tutor-labels\" on 2026-11-30T05:45:23.253Z with eval-kit 0.3.0"
     },
     {
-      "label": "Dataset \"step-tutor-sample\", 100 examples, sha256 017bcebc6116"
+      "label": "Dataset \"step-tutor-sample\", 100 examples, sha256 09578c64006c"
     },
     {
       "label": "Labels: evals/step-tutor/labels.jsonl (labelling guide: docs/evals/step-tutor.md)"

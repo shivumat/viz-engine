@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the loop compares the value 25 at index i=3 with the stack top at index 2 (value 2), which matches the facts (i=3, value 25, top=2). It then says 2 is smaller so 25 is its next greater element, which matches the what_happens field. The general remark about the stack holding unresolved indices is accurate for a monotonic stack and makes no false claim about this step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 704,
+    "outputTokens": 322,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000237
+  }
+}

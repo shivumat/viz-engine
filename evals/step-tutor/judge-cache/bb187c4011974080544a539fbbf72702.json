@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says B and A don't match, the cell at row 4, column 4 takes the larger of up (2) and left (2), giving 2. The facts state the step is ",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 1105,
+    "outputTokens": 79,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000156
+  }
+}

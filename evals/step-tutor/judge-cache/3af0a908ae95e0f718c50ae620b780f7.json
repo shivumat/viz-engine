@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says 22 is appended to bucket 1, which now holds 15, 8, 22, matching the on_screen description and the what_happens fact. It states length becomes 3, which matches the variables and changed_variables. Its claim that the walk past 15 and 8 found no 22 agrees with the previous step and the probes counter of 3. The duplicate-check reasoning matches code line 5, so no claim is false.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 637,
+    "outputTokens": 429,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000284
+  }
+}

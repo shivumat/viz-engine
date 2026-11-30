@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says node 40 is visited and added to the output after 20, which matches the highlights (out-t4=40 changing after out-t3=20) and the 'Visit 40' action. Its claim that the visited count reaches 2 matches counters.visits=2 and visited=2. The post-order justification is a general, unrefuted reason that the facts do not contradict.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 571,
+    "outputTokens": 496,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000311
+  }
+}

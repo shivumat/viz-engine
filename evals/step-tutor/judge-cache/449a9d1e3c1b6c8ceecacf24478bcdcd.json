@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output's claims match the facts: the step is marked 'Done' (17 of 17), used=7 of m=10 gives load factor 0.70, and probes=8 are all stated correctly. The complexity remark restates the given 'O(1) average while under about 70% full' without adding a false value or reason. The output makes no claim about a later step or a different code line.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 612,
+    "outputTokens": 539,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000336
+  }
+}

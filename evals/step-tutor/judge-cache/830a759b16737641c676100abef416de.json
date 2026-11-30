@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output claims all 7 nodes are marked done, which matches the highlights list (t0 through t6 all 'done'). It states the visit order is 50, 30, 20, 40, 70, 60, 80, matching the 'what_happens' facts and on-screen visited list. It says visits = 7, matching counters.visits = 7. The explanation that pre-order visits each node before its subtrees is a general, true statement and is not contradicted by the facts. No false claims about values, actions, or code lines appear.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 729,
+    "outputTokens": 182,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000169
+  }
+}

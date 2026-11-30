@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output's claims match the facts: queens at columns 2, 4, 1, 3 in rows 1 to 4, 26 tries, and 4 backtracks all appear in the input. The line about the function returning the placement instead of null matches code line 15 (return place(0) ? cols : null) when the search succeeds. The claim that the row 4, column 3 queen completed the board agrees with the previous step and the 'Solved' outcome, so no claim is false for this step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 607,
+    "outputTokens": 513,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000323
+  }
+}

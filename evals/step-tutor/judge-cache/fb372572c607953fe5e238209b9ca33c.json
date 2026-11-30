@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says 56 at mid index 7 is greater than target 23, so hi moves to 6 and the active range becomes indices 5 and 6. This matches the facts: what_happens says 56 > 23, hi moves to 6, mid is index 7 holding 56, and active_range is [5,6]. The claim that everything from index 7 rightward is too large and the target can only lie left is consistent with the sorted array and the stated reasoning. No false values, actions, or line references appear.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 518,
+    "outputTokens": 174,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000144
+  }
+}

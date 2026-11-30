@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the merge compares 27 from the left half with 82 from the right half, finds 27 is not greater, and writes 27 at index 3. The input gives left as \"3, 27, 38, 43\", right as \"9, 10, 82\", and what_happens as \"27 is not greater than 82, so write 27 at index 3.\" The general remark about taking the smaller front value is true of merge sort and makes no false claim about this step. All claims match the facts.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 514,
+    "outputTokens": 529,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000321
+  }
+}

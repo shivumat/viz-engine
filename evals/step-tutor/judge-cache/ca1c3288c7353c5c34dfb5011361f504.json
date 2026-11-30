@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the walk reaches 'a' under 'c', finds the node already present, reuses it, and the prefix becomes ",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 542,
+    "outputTokens": 70,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000095
+  }
+}

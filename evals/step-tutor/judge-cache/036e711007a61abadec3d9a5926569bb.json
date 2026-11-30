@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output states slow advances one node to value 1 and fast jumps two nodes to value 4, which matches the step facts (slow=1, fast=4, slow moves one, fast moves two). The second sentence is a general, true explanation of the tortoise-and-hare idea and does not claim any later step has happened or contradict the facts. No false values, counts, or lines are asserted.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 559,
+    "outputTokens": 140,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000131
+  }
+}

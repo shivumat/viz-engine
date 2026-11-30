@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output states 15 mod 7 = 1 and that bucket 1 is highlighted, both matching the input's what_happens, variables, and highlights. The second sentence claims that later lookups for 15 only need to search bucket 1; this is a general property of separate chaining (the key only lives in its hashed bucket), not a claim about an outcome already occurring, so it is true and not stated as a completed later step. No false values, actions, or code line claims appear.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 594,
+    "outputTokens": 165,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000147
+  }
+}

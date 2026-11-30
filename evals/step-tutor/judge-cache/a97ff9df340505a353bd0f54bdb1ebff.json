@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly says 8 is written into slot 4 of the capacity-8 array, that size becomes 5, and the array holds 7, 3, 9, 4, 8, all matching the facts and on-screen labels. It correctly states there is no resize because capacity 8 has room (size was 4). Its claim that the previous 4 copies are paying off with cheap pushes is loose framing but is consistent with the previous step saying the next 3 pushes cost none.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 657,
+    "outputTokens": 688,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 559,
+    "costUsd": 0.00048
+  }
+}

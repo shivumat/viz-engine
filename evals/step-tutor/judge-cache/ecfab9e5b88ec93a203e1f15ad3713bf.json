@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output's numeric claims match the facts: 7 of 10 slots used, load factor 0.70, and 8 probes total. Its complexity remark (O(1) average while under roughly 70% full) matches the stated complexity. The statement that insertions are finished matches the 'Done' step at 17 of 17, and nothing in it contradicts the given facts.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 612,
+    "outputTokens": 511,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000322
+  }
+}

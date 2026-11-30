@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the window covers indices 2 through 4, which matches active_range [2,4] and the values 5, 1, 3 summing to 9. It says the window adds 3 and drops 1, consistent with the previous window (indices 1 to 3, sum 7) moving right, and that best goes from 8 to 9, matching the stated previous best and current best. The closing remark about best being a running maximum is a true general description and does not claim a later step has occurred.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 575,
+    "outputTokens": 375,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000251
+  }
+}

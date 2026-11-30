@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the animation starts with an empty trie holding only the root shown as a dot, which matches the on_screen description 'Trie of 0 letters' and the label 'trie-root=•'. It reports 0 letters stored and 0 letters walked, both matching the facts. The closing sentence about later words sharing the root and being added one letter at a time is a general explanation that does not claim a later step has already happened.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 359,
+    "outputTokens": 318,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.0002
+  }
+}

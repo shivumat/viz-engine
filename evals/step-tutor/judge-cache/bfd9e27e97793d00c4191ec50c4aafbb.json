@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly says 5 swapped with 70 and is now at index 2, with i updated to 2, which matches what_happens and previous_step. Its statement that sift-up continues is true, since parent index 0 holds 50 > 5, and it is hedged with 'may still be'. The heap-property remark is a true general statement, so no false claims are found.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 640,
+    "outputTokens": 977,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000558
+  }
+}

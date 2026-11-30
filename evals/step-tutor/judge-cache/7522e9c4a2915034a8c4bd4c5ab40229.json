@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says 5 is pushed onto the stack, landing on top of 8 and 3, and that the size becomes 3. The facts show the on-screen order top to bottom as 5, 8, 3, the value is 5, the size is 3, and the previous step pushed 8. The closing claim that 5 is the first item to come back off is a true general LIFO property and does not describe a later step as having happened.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 427,
+    "outputTokens": 349,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000223
+  }
+}

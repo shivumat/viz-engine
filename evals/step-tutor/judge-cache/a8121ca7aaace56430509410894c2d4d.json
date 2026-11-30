@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output states n² is 100 at n = 10, matching the facts, and that n log n is 33.2, n is 10, and log n is 3.3, all matching the variables. It correctly links nested loops over every pair to n² (code line 5 says O(n²): every pair). The claim that each added item makes work grow much faster than the input is consistent with the stated doubling behavior and does not describe a later step's outcome. No false values, reasons, or line references were found.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 611,
+    "outputTokens": 165,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000149
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the traversal arrives at root node 50 at depth 0 with visits at 0, which matches the input's 'at': 50, 'depth': 0, and 'visits': 0. Its remark that 50 will be processed before 30 and 70 is a correct general statement of pre-order and does not claim a later step has already happened. No claim is false for this step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 537,
+    "outputTokens": 257,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000188
+  }
+}

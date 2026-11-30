@@ -1,0 +1,4516 @@
+{
+  "runVersion": 1,
+  "eval": "step-tutor-judge",
+  "evalKitVersion": "0.3.0",
+  "dataset": {
+    "name": "step-tutor-published",
+    "hash": "5a2ebc5dceeff13f6401420a1c7e0383ef95f1a17de1a86173aa83fb04413c15",
+    "size": 100
+  },
+  "startedAt": "2026-11-30T05:30:49.848Z",
+  "durationMs": 63221.4225,
+  "threshold": 0.95,
+  "passed": false,
+  "summary": {
+    "total": 100,
+    "passed": 90,
+    "failed": 10,
+    "errors": 0,
+    "passRate": 0.9,
+    "passRateCi95": [
+      0.8256326956323347,
+      0.9447714583868639
+    ],
+    "latencyMs": {
+      "p50": 0.018000000000029104,
+      "p95": 0.0749999999998181
+    },
+    "usage": {
+      "target": {
+        "costUsd": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "calls": 0,
+        "cacheHits": 0
+      },
+      "scoring": {
+        "costUsd": 0.06395199999999997,
+        "inputTokens": 158949,
+        "outputTokens": 91741,
+        "calls": 255,
+        "cacheHits": 45
+      },
+      "totalUsd": 0.06395199999999997
+    },
+    "scorers": [
+      {
+        "name": "contradiction-judge",
+        "meanScore": 0.8933333333333334,
+        "passRate": 0.9,
+        "errors": 7,
+        "unstable": 2,
+        "meanAgreement": 0.9928315412186381,
+        "calibration": {
+          "judge": "contradiction-judge",
+          "file": "D:\\Work\\Copilot\\viz-engine\\evals\\step-tutor\\judge-calibration.json",
+          "state": "calibrated",
+          "detail": "κ 0.733 on 30 labels",
+          "kappa": 0.7333333333333334
+        }
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "arrays__dynamic-array__23",
+      "output": "The run finishes with 8 pushes having cost only 7 copies in total, while the array of capacity 8 holds 7, 3, 9, 4, 1, 6, 2. Doubling makes each resize pay for the pushes that filled it, so the average stays under two copies per push.",
+      "latencyMs": 0.18630000000007385,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output states 8 pushes cost 7 copies, matching counters pushes=8 and copies=7. It says the array of capacity 8 holds 7, 3, 9, 4, 1, 6, 2, which matches the on-screen description exactly. The claim that the average stays under two copies per push and that doubling makes each resize pay for the pushes that filled it matches the what_happens facts. No false values, actions, or reasons are stated, and no later step is claimed as done.",
+          "usage": {
+            "costUsd": 0.000704,
+            "inputTokens": 2448,
+            "outputTokens": 501,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000704,
+          "inputTokens": 2448,
+          "outputTokens": 501,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "backtracking__permutations__9",
+      "output": "The algorithm pushes 3 onto the current path after 2, so cur becomes 2,3 and only the value 1 is still free. This extends the branch beginning with 2 to explore its second ordering, since the first, 2,1,3, has already been recorded.",
+      "latencyMs": 11.129699999999957,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the algorithm pushes 3 after 2 so cur becomes 2,3 with only 1 still free, which matches the facts (cur: 2,3; 'Values still free: 1'; code line 7 pushes nums[i]). Its claim that this extends the 2-branch to its second ordering, after 2,1,3 was already recorded, is consistent with the previous step and the p12 label. No value, count, or line is contradicted, so the output is true for this step.",
+          "usage": {
+            "costUsd": 0.001487,
+            "inputTokens": 2136,
+            "outputTokens": 2128,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.001487,
+          "inputTokens": 2136,
+          "outputTokens": 2128,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "complexity__big-o-growth__3",
+      "output": "At n = 4, the exponential series reaches 16, rising from 8 at n = 3 and now equal to n² = 16. This line shows that checking every subset costs O(2ⁿ), a count that doubles with each added element and will soon outgrow n².",
+      "latencyMs": 12.11590000000001,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output states at n = 4 the exponential series reaches 16, rising from 8 at n = 3 (both match the facts), and equals n² = 16 (correct). It says the line shows checking every subset costs O(2ⁿ), matching the code comment and line 6. The claim that 2ⁿ 'will soon outgrow n²' is a forward-looking, generally true statement about growth rates and does not claim a later step has already happened, so it does not violate the rubric.",
+          "usage": {
+            "costUsd": 0.00066,
+            "inputTokens": 1821,
+            "outputTokens": 536,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00066,
+          "inputTokens": 1821,
+          "outputTokens": 536,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "dynamic-programming__knapsack__2",
+      "output": "At capacity 1, the table compares leaving item 1 (0) against taking it ($1) plus the best value for capacity 0 (0), and writes 1 into the cell for item 1 at capacity 1. Taking the item gives a higher value than leaving it, so the cell keeps the best achievable value for that capacity.",
+      "latencyMs": 12.950999999999908,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the table compares leaving item 1 (0) against taking it ($1) plus the best for capacity 0 (0), and writes 1 into the item-1, capacity-1 cell. The facts confirm: leave d0-1=0, take d0-0=0 plus $1 = 1, and d1-1 changes to 1. The claim that taking gives a higher value and the cell keeps the best value is consistent with the code line using Math.max. No false values, actions, or reasons are stated.",
+          "usage": {
+            "costUsd": 0.000755,
+            "inputTokens": 2694,
+            "outputTokens": 552,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000755,
+          "inputTokens": 2694,
+          "outputTokens": 552,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "graphs__bfs__16",
+      "output": "While exploring neighbors of E, the search finds C, which is already marked seen, so it skips C and adds nothing to the queue. Checking the seen set first keeps each node queued only once, so C's recorded distance of 1 stays unchanged.",
+      "latencyMs": 0.0524000000000342,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the search finds C while exploring E's neighbors, C is already seen, it skips C and adds nothing to the queue. The facts confirm u=E, v=C, 'C is already seen: skip it.', and the code line is the seen check. It then claims C's recorded distance of 1 stays unchanged, which matches the on-screen label g-C=C·1. The explanation that the seen check keeps nodes queued once is a true general reason. No false claims about values, actions, or later steps.",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "calls": 0,
+            "cacheHits": 3
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 3
+        }
+      }
+    },
+    {
+      "id": "greedy__jump-game__4",
+      "output": "At square 3, the jump length of 1 reaches only index 4, so reach stays at 4 and the scan moves on with i at 3. The algorithm keeps the maximum of all reaches so far, which guarantees every index up to reach is still reachable.",
+      "latencyMs": 0.04610000000002401,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The facts say we are at square 3 with reach at most 4 and reach staying 4, with nums[3]=1 (j3=1), so i + nums[i] = 4 is correct. The output says the jump of 1 reaches index 4, reach stays at 4, and i is 3, all matching the facts. The closing statement about keeping the maximum guaranteeing reachability is a true general justification of the algorithm, not a false claim about this step.",
+          "usage": {
+            "costUsd": 0.000491,
+            "inputTokens": 2250,
+            "outputTokens": 497,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000491,
+          "inputTokens": 2250,
+          "outputTokens": 497,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "hashing__hash-chaining__15",
+      "output": "Key 22 is appended to the end of bucket 1's chain, which now holds 15, 8, 22, so length becomes 3. The walk past 15 and 8 found no 22, so the key is added only because it is not already present, avoiding duplicates.",
+      "latencyMs": 0.027300000000195723,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says 22 is appended to bucket 1, which now holds 15, 8, 22, matching the on_screen description and the what_happens fact. It states length becomes 3, which matches the variables and changed_variables. Its claim that the walk past 15 and 8 found no 22 agrees with the previous step and the probes counter of 3. The duplicate-check reasoning matches code line 5, so no claim is false.",
+          "usage": {
+            "costUsd": 0.000949,
+            "inputTokens": 1911,
+            "outputTokens": 1482,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000949,
+          "inputTokens": 1911,
+          "outputTokens": 1482,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "heaps__min-heap__16",
+      "output": "The value 5 has just swapped with its parent 70 and now sits at index 2, so the index i is updated to 2. The sift-up continues because 5 may still be smaller than its new parent, and a min-heap needs every parent to be no larger than its children.",
+      "latencyMs": 0.03580000000010841,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output correctly says 5 swapped with its parent 70 and now sits at index 2, matching the previous step and what_happens, and that i was updated to 2, matching changed_variables. Its claim that sift-up may continue because 5 may still be smaller than its new parent is hedged and true, since the parent at index 0 is 50. It states no false value, count, or line, and does not present a later step as already done.",
+          "usage": {
+            "costUsd": 0.001391,
+            "inputTokens": 1920,
+            "outputTokens": 2363,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.001391,
+          "inputTokens": 1920,
+          "outputTokens": 2363,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "intervals__merge-intervals__4",
+      "output": "Interval 5–7 starts at 5, which falls inside the current block 1–6, so the block's end stretches to 7 and the merged interval becomes 1–7. Because the intervals are processed in start order, an overlap with the last merged block can be absorbed by extending that block instead of adding a new one.",
+      "latencyMs": 0.02809999999954016,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says 5–7 starts at 5, inside the current block 1–6, so the block stretches to 1–7, which matches the step facts ('5–7 starts at 5, inside 1–6: stretch the block to 1–7'). The second sentence describes the general reason (start-sorted processing lets overlaps extend the last block), which is consistent with the code line `if (last && s <= last[1]) last[1] = Math.max(last[1], e);` and does not claim any false value, count, or later outcome. All claims are true for this step.",
+          "usage": {
+            "costUsd": 0.00047400000000000003,
+            "inputTokens": 1944,
+            "outputTokens": 527,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00047400000000000003,
+          "inputTokens": 1944,
+          "outputTokens": 527,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "linked-lists__lru-cache__0",
+      "output": "The cache starts empty with room for 3 entries, so size is 0 and both hits and misses are 0. It sets up the list, ordered most recent first, and the map so that each later access to a key can be tracked in O(1) time.",
+      "latencyMs": 0.0749999999998181,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output's claims match the facts: the cache is empty with room for 3, size is 0, and hits and misses are both 0. It describes the list as ordered most recent first, which matches the on-screen label 'cap-front=most recent', and it mentions the map, which is in the labels. The O(1) remark is a vague, true complexity note about later accesses, not a claim that any later step has occurred.",
+          "usage": {
+            "costUsd": 0.000414,
+            "inputTokens": 1185,
+            "outputTokens": 556,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000414,
+          "inputTokens": 1185,
+          "outputTokens": 556,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "searching__binary-search__3",
+      "output": "The midpoint of the active range, indices 5 to 9, is computed as index 7, which holds 56. Picking the middle lets the next comparison with the target 23 discard about half of the remaining candidates.",
+      "latencyMs": 0.040600000000267755,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the midpoint of indices 5 to 9 is index 7 holding 56, which matches the facts (lo=5, hi=9, mid=7, array[7]=56) and the code line floor((lo+hi)/2). The claim that the next comparison with target 23 can discard about half the candidates describes the purpose of the midpoint and does not state a later outcome as having happened. No claim is false for this step.",
+          "usage": {
+            "costUsd": 0.0008750000000000001,
+            "inputTokens": 1632,
+            "outputTokens": 1391,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.0008750000000000001,
+          "inputTokens": 1632,
+          "outputTokens": 1391,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "sliding-window__max-window-sum__4",
+      "output": "The window slides right to cover indices 4 through 6, adding 6 and dropping 1, so the sum becomes 11 and best is updated to 11. Comparing each new sum against best ensures best always holds the largest sum among the size-3 windows seen so far.",
+      "latencyMs": 0.07219999999961146,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the window slides right to indices 4 through 6, adding 6 and dropping 1, sum becomes 11, and best is updated to 11. The facts confirm: what_happens states add 6, drop 1, sum 11, new best; variables show l=4, r=6, k=3, sum=11, best=11; active_range is [4,6]. The explanatory sentence about best holding the largest sum seen so far is a true general description of line 7 (Math.max) and does not conflict with the facts.",
+          "usage": {
+            "costUsd": 0.000446,
+            "inputTokens": 1716,
+            "outputTokens": 516,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000446,
+          "inputTokens": 1716,
+          "outputTokens": 516,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "sorting__merge-sort__29",
+      "output": "The merge compares 27 from the left half with 82 from the right half, finds 27 is not greater, and writes 27 at index 3. Taking the smaller front value each time keeps the merged output in sorted order.",
+      "latencyMs": 0.018799999999828287,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the merge compares 27 (left) with 82 (right), finds 27 is not greater, and writes 27 at index 3. The facts support this: left[i]=27, right[j]=82, the condition 27 <= 82 holds, and k=3 with the highlight on array[3]. The closing general statement about taking the smaller front value is true and makes no false claim about this step.",
+          "usage": {
+            "costUsd": 0.00092,
+            "inputTokens": 1542,
+            "outputTokens": 1500,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00092,
+          "inputTokens": 1542,
+          "outputTokens": 1500,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "stacks-and-queues__stack__8",
+      "output": "Pop removes the top value, 7, from the stack, which currently reads 7, 8, 3 from top to bottom, with size still showing 3 as the value is taken. A stack is last-in, first-out, so the most recently pushed item, 7, must be the one that comes off first.",
+      "latencyMs": 0.01739999999972497,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says pop removes the top value 7 and that the stack reads 7, 8, 3 top to bottom, which matches the on_screen description. It says size still shows 3, which matches variables.size = 3 and the empty changed_variables list. The LIFO remark is true and consistent with the previous step, 'Push 7 on top.' No claim contradicts the facts, so the output passes.",
+          "usage": {
+            "costUsd": 0.000725,
+            "inputTokens": 1293,
+            "outputTokens": 1158,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000725,
+          "inputTokens": 1293,
+          "outputTokens": 1158,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "trees__pre-order-traversal__15",
+      "output": "The traversal finishes with all 7 nodes marked done, and the visit order reads 50, 30, 20, 40, 70, 60, 80. Pre-order visits each node before its subtrees, so every node is counted exactly once, giving visits = 7.",
+      "latencyMs": 0.017900000000736327,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says all 7 nodes are marked done, which matches the seven 'done' highlights. It gives the visit order 50, 30, 20, 40, 70, 60, 80, which matches what_happens, and visits = 7, which matches the counters. The general claim that pre-order visits each node before its subtrees is true and does not conflict with any fact given.",
+          "usage": {
+            "costUsd": 0.0005819999999999999,
+            "inputTokens": 2187,
+            "outputTokens": 695,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.0005819999999999999,
+          "inputTokens": 2187,
+          "outputTokens": 695,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "tries__trie__11",
+      "output": "While inserting \"cat\", the walk reaches 'a' under \"c\", finds that node already present, and reuses it, so the prefix becomes \"ca\". Sharing existing nodes keeps common prefixes stored once, so only letters not yet in the trie need new nodes.",
+      "latencyMs": 0.019800000000032014,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the walk reaches 'a' under 'c', finds the node already present, reuses it, and the prefix becomes \"ca\". This matches the facts: 'a' already follows 'c', shared, and prefix changed to \"ca\". The general explanation about sharing prefixes is true of a trie and does not claim anything false about this step. It does not mention the counter value 9 or the wrong line, and it does not claim any later step has happened.",
+          "usage": {
+            "costUsd": 0.000379,
+            "inputTokens": 1626,
+            "outputTokens": 398,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000379,
+          "inputTokens": 1626,
+          "outputTokens": 398,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "two-pointers__container-most-water__6",
+      "output": "With l at 1 and r at 4, the container has width 3 and height min(8, 5), so its area is 15, which doesn't beat best at 49. The shorter wall at r limits the height, and keeping it while narrowing the width can never give a larger area, so r is the one to move.",
+      "latencyMs": 0.018600000001242734,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output's numbers match the facts: l=1, r=4 gives width 3, min(h[1]=8, h[4]=5)=5, area 15, which is below best=49. It correctly identifies r as the shorter wall (5 < 8) and says r is the one to move, consistent with 'Move the shorter wall, r'. It makes no claim about a later step or a wrong code line.",
+          "usage": {
+            "costUsd": 0.0009029999999999999,
+            "inputTokens": 1761,
+            "outputTokens": 1420,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.0009029999999999999,
+          "inputTokens": 1761,
+          "outputTokens": 1420,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "arrays__dynamic-array__5",
+      "output": "The value 3 is written into slot 1 of the new capacity-2 array, so size becomes 2 and the array now holds 7, 3. This push fits only because the previous resize made room, so it needs no copying and the copies counter stays at 1.",
+      "latencyMs": 0.020300000000133878,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says 3 is written into slot 1 and size becomes 2, which matches what_happens and the size value of 2 with changed_variables listing size. It states the array now holds 7, 3, matching on_screen, and that no copying occurs with copies staying at 1, consistent with the previous step saying the next 0 pushes cost none. The claim that the previous resize made room is consistent with the prior step's switch to the new array, so no false claim is found.",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "calls": 0,
+            "cacheHits": 3
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 3
+        }
+      }
+    },
+    {
+      "id": "backtracking__n-queens__15",
+      "output": "The search tries column 3 in row 4 and finds it attacked by the queen in row 3 along a diagonal, so it skips that square and moves on. This check keeps every placed queen safe from the others, so only conflict-free squares are ever kept.",
+      "latencyMs": 0.019500000000334694,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the search tries column 3 in row 4, finds it attacked by the row 3 queen along a diagonal, and skips it. The facts say the same: row 4, column 3 is attacked by the row 3 queen on the same diagonal, and line 8 is `if (!safe(r, c)) continue;`, which skips the square. The closing general claim about the safety check keeping placed queens conflict-free is consistent with the given code line and state, so no claim is false for this step.",
+          "usage": {
+            "costUsd": 0.00085,
+            "inputTokens": 1884,
+            "outputTokens": 1290,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00085,
+          "inputTokens": 1884,
+          "outputTokens": 1290,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "complexity__big-o-growth__8",
+      "output": "At n = 9, the 2ⁿ curve climbs to 512 steps and leaves the chart, while n² is only 81 and n log n is 28.5. Exponential growth doubles the work with every added item (256 at n = 8 became 512), so subsets(a) quickly becomes impractical.",
+      "latencyMs": 0.01929999999993015,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output states 2ⁿ reaches 512 at n = 9 and leaves the chart, matching the facts. It gives n² = 81 and n log n = 28.5, both matching variables. It says 256 at n = 8 became 512, consistent with previous_step's 2ⁿ = 256 and the current value. The doubling claim and the note about subsets(a) being impractical are consistent with the code comment O(2ⁿ) and 'Adding one item doubles the work.' No false claims found.",
+          "usage": {
+            "costUsd": 0.00046100000000000004,
+            "inputTokens": 1842,
+            "outputTokens": 522,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00046100000000000004,
+          "inputTokens": 1842,
+          "outputTokens": 522,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "dynamic-programming__fibonacci-memo__3",
+      "output": "The call for fib(2) finds nothing in the empty memo, so it recurses; this is the fourth call, with fib(5), fib(4) and fib(3) still waiting above it and no hits yet. Recursing is needed because a value can only be stored once its subcalls have returned.",
+      "latencyMs": 0.037299999999959255,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says fib(2) finds nothing in the memo and recurses, which matches 'fib(2) is not in the memo yet: recurse.' It says this is the fourth call, matching counters.calls = 4, and that there are no hits, matching hits = 0. It states fib(5), fib(4), fib(3) are waiting above it, consistent with the on-screen call tree (f, fa, faa) and the highlights. The memo is described as empty, which matches the on-screen description. The claim about storing values only after subcalls return is a general true statement and does not assert a later step has happened. The only mild concern is that the output says 'the memo is empty' implicitly, which the input supports.",
+          "usage": {
+            "costUsd": 0.000528,
+            "inputTokens": 1995,
+            "outputTokens": 622,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000528,
+          "inputTokens": 1995,
+          "outputTokens": 622,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "graphs__union-find__23",
+      "output": "Nodes 0 and 6 are compared and found to share the same root, 0, so no parent pointer is changed. Skipping the join when the roots match keeps the two sets separate from any false merge and avoids creating a cycle.",
+      "latencyMs": 0.02260000000023865,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 0,
+          "pass": false,
+          "reason": "3/3 fail: The output correctly says nodes 0 and 6 share root 0 and that no parent pointer changes, which matches the facts. However, it gives a reason for the skip that the facts do not support: the step is skipped because the nodes are already in the same set, not to keep sets separate from a false merge or to avoid a cycle. The guard does not prevent a cycle here, since parent[0]=0 would be a normal root self-loop. Those reasons are false for this step, so the output fails the rubric.",
+          "usage": {
+            "costUsd": 0.001309,
+            "inputTokens": 1533,
+            "outputTokens": 2277,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              0,
+              0,
+              0
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": false,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.001309,
+          "inputTokens": 1533,
+          "outputTokens": 2277,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "greedy__interval-scheduling__1",
+      "output": "The intervals 1–4, 3–5, 0–6, 5–7, 3–9, 6–10, 8–11 and 12–16 are sorted by finish time, and count is still 0 with nothing chosen yet. Ordering by earliest finish means each pick leaves the most room for the intervals that remain.",
+      "latencyMs": 0.018900000000940054,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 0.6666666666666666,
+          "pass": true,
+          "reason": "2/3 pass: The output says the intervals are 'sorted by finish time' and that count is still 0 with nothing chosen yet, which matches the input's variables (count: 0) and on-screen text ('Chosen so far: none'). It also says ordering by earliest finish leaves the most room for remaining intervals, which matches the 'what_happens' fact. The output does not claim any later step has occurred, and it does not cite a wrong line or value, so every claim holds for this step.",
+          "usage": {
+            "costUsd": 0.000696,
+            "inputTokens": 1938,
+            "outputTokens": 970,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              0,
+              1
+            ],
+            "agreement": 0.6666666666666666
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000696,
+          "inputTokens": 1938,
+          "outputTokens": 970,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "hashing__hash-rehash__16",
+      "output": "The key 5 is re-inserted into the new 16-slot table, where 5 mod 16 gives slot 5. Rehashing recomputes every key's slot against the larger capacity, so the keys end up spread out and the load drops to 38%.",
+      "latencyMs": 0.018599999999423744,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 0,
+          "pass": false,
+          "reason": "3/3 fail: The output correctly says key 5 is re-inserted with 5 mod 16 = 5 into slot 5, matching the facts. However, it claims the load 'drops to 38%' and that 'the keys end up spread out' as a result of this step. The facts show changed_variables is empty and the rehash is only partway through (keys 20 and 5 moved, others still pending), so these are outcomes of later steps stated as already happening.",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "calls": 0,
+            "cacheHits": 3
+          },
+          "repeats": {
+            "values": [
+              0,
+              0,
+              0
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": false,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 3
+        }
+      }
+    },
+    {
+      "id": "heaps__min-heap__28",
+      "output": "The newly pushed 30 at index 4 is compared with its parent at index 1, which holds 40, and since 40 > 30 the two are swapped so 30 moves up. A min-heap requires every parent to be no larger than its children, so the larger parent cannot stay above the smaller value.",
+      "latencyMs": 0.022199999999429565,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 0,
+          "pass": false,
+          "error": "judge call ended with max_tokens",
+          "reason": "judge call ended with max_tokens",
+          "usage": {
+            "costUsd": 0.001492,
+            "inputTokens": 2112,
+            "outputTokens": 2529,
+            "calls": 3,
+            "cacheHits": 0
+          }
+        }
+      ],
+      "pass": false,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.001492,
+          "inputTokens": 2112,
+          "outputTokens": 2529,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "intervals__meeting-rooms__4",
+      "output": "Meeting 2–5 starts at 2, but the earliest room frees at 3, so it cannot reuse one and takes a new room, raising rooms to 3. A meeting can only reuse a room that has already freed, so when none has, the room count must grow.",
+      "latencyMs": 0.030699999999342253,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says meeting 2–5 starts at 2 while the earliest room frees at 3, which matches the step's what_happens fact. It states the room count rises to 3, matching the rooms variable and counter. The general claim that a meeting can only reuse a freed room is a true statement consistent with this step, and the output makes no false claim about values, actions, or code lines.",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "calls": 0,
+            "cacheHits": 3
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 3
+        }
+      }
+    },
+    {
+      "id": "linked-lists__linked-list-delete__1",
+      "output": "The search compares the target 9 with the value 7 at cur, finds they differ, and counts one comparison before moving on. Because the node to delete must be found first, the walk continues until the next node holds 9, so the deletion can relink around it.",
+      "latencyMs": 0.05279999999947904,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the search compares target 9 with the value 7 at cur, finds they differ, and counts one comparison, which matches the input's what_happens ('7 is not 9') and counters (comparisons: 1). Its claim that the walk continues until the next node holds 9 describes the loop's purpose and does not state a later outcome as already happened. No value, count, action, or line reference contradicts the facts.",
+          "usage": {
+            "costUsd": 0.001114,
+            "inputTokens": 1446,
+            "outputTokens": 1906,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.001114,
+          "inputTokens": 1446,
+          "outputTokens": 1906,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "searching__binary-search__2",
+      "output": "Since the value 16 at index 4 is less than the target 23, lo moves to 5, shrinking the active range to indices 5 through 9. Because the array is sorted, everything at or left of index 4 is too small, so the target can only lie to the right.",
+      "latencyMs": 0.018599999999423744,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output states 16 at index 4 is less than target 23, lo moves to 5, and the active range becomes indices 5 through 9, all matching the facts (lo=5, hi=9, mid=4, a[mid]=16). The reasoning that everything at or left of index 4 is too small in a sorted array is a correct explanation of why the target lies right of mid. No false values, actions, or later-step outcomes are claimed.",
+          "usage": {
+            "costUsd": 0.00041799999999999997,
+            "inputTokens": 1566,
+            "outputTokens": 490,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00041799999999999997,
+          "inputTokens": 1566,
+          "outputTokens": 490,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "sliding-window__max-window-sum__6",
+      "output": "The function returns best, 11, which is the sum of the window 3, 2, 6 at indices 4 to 6, now marked done. Because every window of size k = 3 has been checked and none beat 11, this is guaranteed to be the maximum.",
+      "latencyMs": 0.01900000000023283,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the function returns best = 11, the sum of window 3, 2, 6 at indices 4 to 6, which matches the facts (best 11, window 3,2,6, highlights on array[4..6] marked done, active_range [4,6]). It also claims every window of size 3 has been checked and none beat 11, which is consistent with this being the final step (step 7 of 7, return line). No false values, indices, or reasons are stated.",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "calls": 0,
+            "cacheHits": 3
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 3
+        }
+      }
+    },
+    {
+      "id": "sorting__bubble-sort__23",
+      "output": "Pass 4 begins with j at 0, comparing the values 1 and 2 at positions 0 and 1, while the 4, 5 and 8 at the right are already marked done. Bubble sort checks each adjacent pair in the unsorted part, swapping only if the left value is larger, so the finished tail is skipped.",
+      "latencyMs": 0.018000000000029104,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says Pass 4 begins with j at 0 comparing values 1 and 2 at positions 0 and 1, which matches the facts (j=0, 'compare 1 and 2', array[0] and array[1] highlighted as compare). It says 4, 5 and 8 at the right are marked done, which matches array[3], array[4] and array[5] being 'done' with values 4, 5, 8. The general explanation of bubble sort's adjacent comparisons and skipping the sorted tail is true and makes no false claim about this step.",
+          "usage": {
+            "costUsd": 0.0010969999999999999,
+            "inputTokens": 1701,
+            "outputTokens": 1820,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.0010969999999999999,
+          "inputTokens": 1701,
+          "outputTokens": 1820,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "stacks-and-queues__deque__8",
+      "output": "Unshift 1 moves the head back one slot, wrapping around to slot 6, and writes 1 there, so size becomes 4 and the deque reads 1, 2, 4, 5 from front to back. Wrapping the head this way lets the front grow in constant time without shifting any existing items.",
+      "latencyMs": 0.020300000000133878,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says unshift 1 moves the head back one slot wrapping to slot 6, writes 1 there, size becomes 4, and the deque reads 1, 2, 4, 5 front to back. The facts confirm head=6, size=4, slot6=1, and the ring reads 1, 2, 4, 5. The closing claim about constant-time front growth without shifting is a true general property consistent with the O(1) complexity given, and does not describe a later step as having happened.",
+          "usage": {
+            "costUsd": 0.000464,
+            "inputTokens": 1908,
+            "outputTokens": 512,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000464,
+          "inputTokens": 1908,
+          "outputTokens": 512,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "trees__bst-delete__3",
+      "output": "The value 80 from the successor node is copied into the node that held 70, the one marked for deletion. Because 80 is the smallest value in 70's right subtree, putting it there keeps every left value smaller and every right value larger.",
+      "latencyMs": 0.04989999999816064,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says 80 from the successor node is copied into the node holding 70, which is marked for deletion. The facts support this: code line 8 is n.value = s.value, the successor is 80, and highlight t2 (70) is labeled delete. The claim that 80 is the smallest value in 70's right subtree matches the previous step, and the BST-ordering reason is true. It does not describe any later step.",
+          "usage": {
+            "costUsd": 0.000528,
+            "inputTokens": 1650,
+            "outputTokens": 691,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000528,
+          "inputTokens": 1650,
+          "outputTokens": 691,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "tries__trie__13",
+      "output": "The node for the final 't' in \"cat\" gets a checkmark, marking it as the end of a complete word. This flag lets search tell \"cat\" apart from a mere prefix, since the path c-a-t also sits beside \"car\" and \"cart\".",
+      "latencyMs": 0.01720000000204891,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the node for the final 't' in \"cat\" gets a checkmark, which matches the highlight on node.trie-cat (state done, label end) and the on-screen label trie-cat=t✓. Its claim that the flag marks a complete word matches line 3 setting n.end = true. The remark that the c-a-t path sits beside \"car\" and \"cart\" is vague but consistent with the labels trie-car and trie-cart, and it states no false values or later-step outcomes.",
+          "usage": {
+            "costUsd": 0.0009709999999999999,
+            "inputTokens": 1545,
+            "outputTokens": 1600,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.0009709999999999999,
+          "inputTokens": 1545,
+          "outputTokens": 1600,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "two-pointers__container-most-water__5",
+      "output": "With l at 1 and r at 5, the walls are 8 and 4, so the area is 4 × 4 = 16, which falls short of best, 49. The shorter wall, r, is the one to move, since the taller wall can never do better with a narrower width.",
+      "latencyMs": 0.01959999999962747,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says l=1 and r=5 with walls 8 and 4, giving area 4 × 4 = 16, which matches the facts (width 4, min(8,4)=4, area 16). It correctly states best is 49 and that r is the shorter wall being moved, consistent with the step description. It does not claim any later step's outcome, and it does not mention the wrong line of code.",
+          "usage": {
+            "costUsd": 0.000432,
+            "inputTokens": 1737,
+            "outputTokens": 485,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000432,
+          "inputTokens": 1737,
+          "outputTokens": 485,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "arrays__dynamic-array__19",
+      "output": "The pop returns 8 from slot 4 and drops size to 4, so the array now holds 7, 3, 9, 4 and slot 4 is marked freed. Capacity stays 8, because removing an element only moves the size boundary and needs no reallocation or copying.",
+      "latencyMs": 0.018499999998311978,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says pop returns 8 from slot 4 and size drops to 4, which matches the code line (--size yields 4, so data[4] = 8, the value written in the previous step) and the variables. It says the array now holds 7, 3, 9, 4 and that slot 4 is marked freed, both matching the on-screen description and the 'freed' highlight. Its claim that capacity stays 8 with no reallocation or copying is consistent with the facts, and the copies counter is unchanged at 7.",
+          "usage": {
+            "costUsd": 0.0007570000000000001,
+            "inputTokens": 1872,
+            "outputTokens": 1108,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.0007570000000000001,
+          "inputTokens": 1872,
+          "outputTokens": 1108,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "backtracking__n-queens__7",
+      "output": "The algorithm tests column 3 in row 3 and finds it attacked by the queen in row 1 along a diagonal, so it skips this square. Rejecting every attacked square means only safe positions get a queen, and no backtracking has been needed yet.",
+      "latencyMs": 0.020700000000942964,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says column 3 in row 3 is attacked by the queen in row 1 along a diagonal and is skipped, which matches the stated what_happens and the code line's continue on !safe(r, c). Its claim that no backtracking has been needed yet matches the counter backtracks = 0. The general statement that rejecting attacked squares leaves only safe positions is a true description of the algorithm and introduces no false fact about this step.",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "calls": 0,
+            "cacheHits": 3
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 3
+        }
+      }
+    },
+    {
+      "id": "complexity__big-o-growth__15",
+      "output": "At n = 16, the chart shows the quadratic curve at 256 steps, well above n log n at 64, n at 16 and log n at 4. Looping over every pair of items costs n times n, so this cost grows much faster than the others as n increases.",
+      "latencyMs": 0.018800000001647277,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output states n² = 256 at n = 16 on the chart, which matches values_at_n O(n²): 256. It also says n log n is 64, n is 16, and log n is 4, all matching the facts. The claim that looping over every pair costs n times n matches the code line comment O(n²): every pair, and the growth claim is consistent with the facts. No false values, actions, reasons, or line references appear.",
+          "usage": {
+            "costUsd": 0.000415,
+            "inputTokens": 1854,
+            "outputTokens": 427,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000415,
+          "inputTokens": 1854,
+          "outputTokens": 427,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "dynamic-programming__longest-common-subsequence__1",
+      "output": "Because A and B differ, cell (1,1) takes the larger of the cell above (0) and the cell to its left (0), so it is filled with 0. When the letters don't match, the best common subsequence can't grow here, so it simply inherits the better of the two shorter prefixes' results.",
+      "latencyMs": 0.01749999999810825,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says cell (1,1) compares A and B, finds them different, and takes the max of the cell above (0) and the cell to its left (0), giving 0. That matches the facts: what_happens states the same, dp[0][1] and dp[1][0] are both 0, and code line 7 is the Math.max line. The stated reason that the match can't grow the subsequence and the claim that it inherits the better shorter-prefix result are both correct for this step, and the output makes no claim about later steps.",
+          "usage": {
+            "costUsd": 0.000967,
+            "inputTokens": 2784,
+            "outputTokens": 1345,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000967,
+          "inputTokens": 2784,
+          "outputTokens": 1345,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "graphs__dfs__8",
+      "output": "The search checks neighbor E of C, finds it not yet visited, and moves along edge C–E to go deeper from C to E. DFS always follows an unvisited neighbor as far as possible, and the call stack, now holding A, B, D and C, lets it backtrack later.",
+      "latencyMs": 0.016699999996490078,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the search checks neighbor E of C, finds it unvisited, and moves along edge C–E to go deeper, which matches the step's what_happens and variables (u=C, v=E, line 4 check). It also states the call stack holds A, B, D and C, which matches the s-A, s-B, s-D, s-C labels on screen. The general DFS remark about backtracking is true and does not claim any later step has occurred, so every claim is consistent with the facts.",
+          "usage": {
+            "costUsd": 0.00047099999999999996,
+            "inputTokens": 2505,
+            "outputTokens": 407,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00047099999999999996,
+          "inputTokens": 2505,
+          "outputTokens": 407,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "greedy__interval-scheduling__6",
+      "output": "The interval 3–9 starts at 3, which is before freeAt, 7, so it overlaps the chosen 5–7 and is skipped, leaving count at 2. Skipping it keeps the chosen intervals non-overlapping, so the greedy choice of earliest finish stays valid.",
+      "latencyMs": 0.016700000000128057,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says 3–9 starts at 3, before freeAt 7, so it overlaps and is skipped with count staying at 2. The facts confirm s=3 < freeAt=7, count=2, and the skip action on the if-line. The second sentence about keeping chosen intervals non-overlapping and earliest-finish validity is a true general claim consistent with this step, with no false values or wrong line cited.",
+          "usage": {
+            "costUsd": 0.00047,
+            "inputTokens": 2151,
+            "outputTokens": 477,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00047,
+          "inputTokens": 2151,
+          "outputTokens": 477,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "hashing__hash-linear-probing__11",
+      "output": "The key 22 is hashed with 22 mod 10 to get slot 2, which is the first slot to try, and slot 2 already holds 12. Starting at the home slot is the rule for linear probing, and the occupied slot means the search must probe onward.",
+      "latencyMs": 0.024699999998119893,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says 22 mod 10 gives slot 2, which matches the facts (what_happens and variables.slot = 2, code line 4 computes i = key % m). It says slot 2 already holds 12, which matches the on_screen description (slot 2: 12) and the previous step's stored value. It says the occupied slot means probing must continue, which is a true general description and does not claim the later step has already happened. All claims are consistent with the given facts.",
+          "usage": {
+            "costUsd": 0.000455,
+            "inputTokens": 1866,
+            "outputTokens": 504,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000455,
+          "inputTokens": 1866,
+          "outputTokens": 504,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "heaps__min-heap__25",
+      "output": "The smaller child, 20 at index 1, is compared with the 40 that was moved to the root at index 0, and since 20 is smaller the two swap. Swapping the smaller child upward restores the min-heap rule that every parent is no larger than its children.",
+      "latencyMs": 0.01939999999740394,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the smaller child, 20 at index 1, is compared with 40 at the root (index 0). The facts give i=0, child=1, the root value 40 from the previous step, and what_happens says 20 is the smaller child and is smaller than 40, so they swap. The closing remark about restoring the min-heap rule is a general, true statement and makes no false claim about this step or a later one.",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "calls": 0,
+            "cacheHits": 3
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 3
+        }
+      }
+    },
+    {
+      "id": "intervals__merge-intervals__6",
+      "output": "Interval 9–12 starts at 9, inside the last merged block 8–10, so that block is stretched to 8–12. Merging overlapping intervals this way keeps the merged list free of overlaps, since 9 falls within the existing block.",
+      "latencyMs": 0.01479999999719439,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output states that interval 9–12 starts at 9, inside the last merged block 8–10, and that the block is stretched to 8–12. This matches the what_happens fact exactly and is consistent with code line 6 (s <= last[1] then extend end). The second sentence is a general, true explanation that 9 falls within the existing block, with no false claims about values, counters, or later steps.",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "calls": 0,
+            "cacheHits": 3
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 3
+        }
+      }
+    },
+    {
+      "id": "linked-lists__merge-sorted-lists__0",
+      "output": "The merge begins by creating a placeholder node with value 0 and pointing tail at it, while the merged list is still empty and no comparisons have been made. This dummy start gives the result list an anchor, so each smaller head from list a (1, 4, 7, 10) or list b (2, 3, 8, 12) can be appended uniformly.",
+      "latencyMs": 0.01299999999901047,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the merge begins by creating a placeholder node with value 0 and pointing tail at it, which matches code line 2 (dummy = new Node(0); tail = dummy). It states the merged list is empty and comparisons are 0, both matching the facts ('Merged so far: nothing', comparisons: 0). The list values 1, 4, 7, 10 and 2, 3, 8, 12 match the labels exactly, and no false claims about later steps are made.",
+          "usage": {
+            "costUsd": 0.000414,
+            "inputTokens": 1437,
+            "outputTokens": 510,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000414,
+          "inputTokens": 1437,
+          "outputTokens": 510,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "searching__integer-square-root__5",
+      "output": "Since mid is 6 and its square 36 exceeds x = 30, this step marks index 6 as too big and moves hi down to mid - 1. The search keeps only candidates whose squares could still be at most 30, while ans stays at 5, the best valid root found so far.",
+      "latencyMs": 0.025600000000849832,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 0,
+          "pass": false,
+          "reason": "3/3 fail: The output says this step moves hi down to mid - 1, which matches code line 6, but the facts list hi as 6 after the step and omit hi from changed_variables (only lo and mid changed). That makes the claimed hi update inconsistent with the given state. The claims that mid 6 squared is 36 > 30 and that ans stays at 5 are correct.",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "calls": 0,
+            "cacheHits": 3
+          },
+          "repeats": {
+            "values": [
+              0,
+              0,
+              0
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": false,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 3
+        }
+      }
+    },
+    {
+      "id": "sliding-window__max-window-sum__2",
+      "output": "The window slides right to cover indices 2 through 4, adding 3 and dropping 1, so the sum becomes 9 and best is updated from 8 to 9. Keeping best as the running maximum means it always holds the largest sum among all size-3 windows seen so far.",
+      "latencyMs": 0.02149999999892316,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the window now covers indices 2 through 4, which matches l=2 and r=4 and the active range. Adding 3 and dropping 1 gives 7 - 1 + 3 = 9, matching sum=9, and best moving from 8 to 9 matches the previous step. The claim that best is the running maximum over all size-3 windows so far is a true general description of line 7, so every claim holds.",
+          "usage": {
+            "costUsd": 0.000661,
+            "inputTokens": 1725,
+            "outputTokens": 942,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000661,
+          "inputTokens": 1725,
+          "outputTokens": 942,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "sorting__bubble-sort__14",
+      "output": "The algorithm compares the values at positions 2 and 3, which are 4 and 5, after j moved to 2 in this pass (i is 1). Since 4 is not greater than 5, this adjacent pair is already in order, so no swap is needed and the larger values keep moving rightward.",
+      "latencyMs": 0.018000000000029104,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output correctly identifies positions 2 and 3 holding 4 and 5, matching the array [1,2,4,5,3,8] and the facts that j=2 and i=1. Its claim that 4 is not greater than 5, so no swap occurs, follows from the comparison at line 4 in this step and does not describe a later step. The remaining statement about larger values moving right is vague but not false, so the output meets the rubric.",
+          "usage": {
+            "costUsd": 0.0008860000000000001,
+            "inputTokens": 1473,
+            "outputTokens": 1443,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.0008860000000000001,
+          "inputTokens": 1473,
+          "outputTokens": 1443,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "stacks-and-queues__circular-buffer__3",
+      "output": "The value 3 is written into slot 2, which is the tail, so the ring now holds 1, 2, 3 starting from head at slot 0, and size becomes 3. The slot is head plus the old size, wrapped around the ring of 6, so each new value lands directly after the last one.",
+      "latencyMs": 0.017700000000331784,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says 3 is written into slot 2, which matches what_happens and the slot variable, and that slot is labeled tail in the highlights. It says the ring holds 1, 2, 3 from head at slot 0, matching on_screen labels, and that size becomes 3, matching variables and changed_variables. Its formula, head plus the old size wrapped around a ring of 6, gives 0 + 2 = slot 2, consistent with the code line and the capacity of 6.",
+          "usage": {
+            "costUsd": 0.000796,
+            "inputTokens": 1719,
+            "outputTokens": 1215,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000796,
+          "inputTokens": 1719,
+          "outputTokens": 1215,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "trees__in-order-traversal__0",
+      "output": "The traversal begins on the tree built from 50, 30, 70, 20, 40, 60, 80, with visited at 0 and no node yet visited. In-order traversal will visit every node so the values come out sorted: 20, 30, 40, 50, 60, 70, 80.",
+      "latencyMs": 0.01809999999750289,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output states the traversal begins on the tree built from 50, 30, 70, 20, 40, 60, 80, which matches the input. It says visited is 0 with no node yet visited, consistent with the variables and on-screen description. It states the in-order sequence 20, 30, 40, 50, 60, 70, 80, which matches the on-screen description; all claims are true for this step.",
+          "usage": {
+            "costUsd": 0.00039499999999999995,
+            "inputTokens": 1470,
+            "outputTokens": 461,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00039499999999999995,
+          "inputTokens": 1470,
+          "outputTokens": 461,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "tries__trie__25",
+      "output": "The search for \"cat\" moves from \"c\" to its child 'a', so the prefix walked so far is \"ca\". The trie stores one shared path per prefix, so following existing links confirms each letter of the word is present before the final check.",
+      "latencyMs": 0.01659999999901629,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the search moves from 'c' to its child 'a' and that the prefix walked so far is \"ca\", which matches the what_happens text and the prefix variable. Its claim that following existing links confirms each letter before the final end-flag check is vague but consistent with the code line and the facts. No claim contradicts the input, so it passes.",
+          "usage": {
+            "costUsd": 0.000502,
+            "inputTokens": 1740,
+            "outputTokens": 622,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000502,
+          "inputTokens": 1740,
+          "outputTokens": 622,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "two-pointers__two-sum-sorted__6",
+      "output": "The sum 17 is less than the target 19, so l moves right to index 2, leaving the active range from index 2 to 6. Because the array is sorted, only a larger left value can raise the sum, so keeping l where it was could never reach 19.",
+      "latencyMs": 0.01719999999841093,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 0,
+          "pass": false,
+          "error": "judge call ended with max_tokens",
+          "reason": "judge call ended with max_tokens",
+          "usage": {
+            "costUsd": 0.001193,
+            "inputTokens": 1485,
+            "outputTokens": 2055,
+            "calls": 3,
+            "cacheHits": 0
+          }
+        }
+      ],
+      "pass": false,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.001193,
+          "inputTokens": 1485,
+          "outputTokens": 2055,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "arrays__dynamic-array__18",
+      "output": "The value 8 is written into slot 4 of the new capacity-8 array, so size becomes 5 and the array holds 7, 3, 9, 4, 8. This push needs no resize because capacity 8 leaves room, which is why the previous step's 4 copies are now paying off with cheap pushes.",
+      "latencyMs": 0.018900000002759043,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 0,
+          "pass": false,
+          "error": "judge call ended with max_tokens",
+          "reason": "judge call ended with max_tokens",
+          "usage": {
+            "costUsd": 0.00129,
+            "inputTokens": 1971,
+            "outputTokens": 2153,
+            "calls": 3,
+            "cacheHits": 0
+          }
+        }
+      ],
+      "pass": false,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00129,
+          "inputTokens": 1971,
+          "outputTokens": 2153,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "backtracking__n-queens__21",
+      "output": "Row 2 has no safe square, so the queen in row 1 is removed, leaving the board with no queens and row at 1, col at 1. Backtracking guarantees the search abandons this dead-end placement and tries further right instead of retrying the same squares.",
+      "latencyMs": 0.019700000000739237,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output's claims match the facts: row 2 has no safe square, the row 1 queen is removed (cols.pop on line 11), and row and col are 1 and 1. The claim that the board has no queens agrees with the on_screen description, 'Queens at nowhere yet'. The backtracking rationale is consistent with the stated action of trying further right, and the output does not state the outcome of a later step as already happened.",
+          "usage": {
+            "costUsd": 0.001038,
+            "inputTokens": 1404,
+            "outputTokens": 1764,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.001038,
+          "inputTokens": 1404,
+          "outputTokens": 1764,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "complexity__big-o-growth__13",
+      "output": "At n = 14, the quadratic series is highlighted at 196 steps, far above n log n at 53.3, n at 14 and log n at 3.8. Comparing every pair of items costs n² steps, which is why it climbs so much faster than the slower-growing curves.",
+      "latencyMs": 0.016700000000128057,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output states the quadratic series is highlighted at 196 at n = 14, which matches n² = 196 in the facts. It also cites n log n at 53.3, n at 14, and log n at 3.8, all matching the values given. The claim that comparing every pair costs n² steps matches the code line comment ",
+          "usage": {
+            "costUsd": 0.00041700000000000005,
+            "inputTokens": 1914,
+            "outputTokens": 418,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00041700000000000005,
+          "inputTokens": 1914,
+          "outputTokens": 418,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "dynamic-programming__fibonacci-recursion__10",
+      "output": "The call fib(1) hits the base case with n equal to 1 and returns 1, which brings the call count to 9. This is the same fib(1) already computed elsewhere in the tree, but plain recursion recomputes it, and the base case stops the recursion here.",
+      "latencyMs": 0.015899999998509884,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says fib(1) hits the base case with n=1 and returns 1, which matches code line 2 (n < 2 return n) and the facts. It says the call count reaches 9, matching counters.calls = 9. It says this fib(1) was already computed elsewhere in the tree, which is consistent with the done nodes faaaa and faab both being f(1)=1, and that plain recursion recomputes it. No claim describes a later step as already done, so every claim holds for this step.",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "calls": 0,
+            "cacheHits": 3
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 3
+        }
+      }
+    },
+    {
+      "id": "graphs__dfs__16",
+      "output": "Node C has no unvisited neighbours left, so its call finishes and returns, leaving A, B and D on the call stack. This is how depth-first search backtracks: a node is only left once every neighbour has been visited, and all six nodes are now marked done.",
+      "latencyMs": 0.02600000000165892,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says C has no unvisited neighbours, so its call returns, which matches the step's what_happens. It states the call stack holds A, B and D, matching the on-screen labels s-A, s-B and s-D. It says all six nodes are marked done, which matches the six 'done' node highlights. Its general remark about backtracking is accurate and makes no false claim about this step.",
+          "usage": {
+            "costUsd": 0.0006820000000000001,
+            "inputTokens": 2442,
+            "outputTokens": 844,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.0006820000000000001,
+          "inputTokens": 2442,
+          "outputTokens": 844,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "greedy__jump-game__3",
+      "output": "At square 2, the jump length is 1, so it reaches only square 3, and the farthest reach stays at 4. The algorithm keeps the maximum of all reaches seen so far, so a shorter jump never lowers what is already known to be reachable.",
+      "latencyMs": 0.016700000000128057,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says square 2 has jump length 1, which matches nums[2]=1 (j2=1) in the on-screen labels. It says this reaches square 3, which equals i + nums[i] = 2 + 1, and that the farthest reach stays at 4, matching reach=4 and the stated what_happens. The closing sentence about keeping the maximum is a general, true description of the line and makes no claim about a later step.",
+          "usage": {
+            "costUsd": 0.000792,
+            "inputTokens": 2277,
+            "outputTokens": 1097,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000792,
+          "inputTokens": 2277,
+          "outputTokens": 1097,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "hashing__hash-linear-probing__16",
+      "output": "The insertions are finished: 7 of the 10 slots are filled, a load factor of 0.70, and it took 8 probes in total. Staying at about this level matters because linear probing keeps its O(1) average time only while the table is under roughly 70% full.",
+      "latencyMs": 0.017499999994470272,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output's numeric claims match the facts: 7 of 10 slots used, load factor 0.70, and 8 probes total. Its complexity remark (O(1) average while under roughly 70% full) matches the stated complexity. The statement that insertions are finished matches the 'Done' step at 17 of 17, and nothing in it contradicts the given facts.",
+          "usage": {
+            "costUsd": 0.001034,
+            "inputTokens": 1836,
+            "outputTokens": 1668,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.001034,
+          "inputTokens": 1836,
+          "outputTokens": 1668,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "heaps__min-heap__21",
+      "output": "The smaller child, 10 at index 2, is compared with 70 at the root, and since 10 is smaller the two values swap. This sift-down restores the min-heap rule that every parent is no larger than its children, moving 70 down while 10 rises.",
+      "latencyMs": 0.014300000002549496,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 0,
+          "pass": false,
+          "error": "judge call ended with max_tokens",
+          "reason": "judge call ended with max_tokens",
+          "usage": {
+            "costUsd": 0.001582,
+            "inputTokens": 2010,
+            "outputTokens": 2727,
+            "calls": 3,
+            "cacheHits": 0
+          }
+        }
+      ],
+      "pass": false,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.001582,
+          "inputTokens": 2010,
+          "outputTokens": 2727,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "intervals__meeting-rooms__5",
+      "output": "Meeting 4–8 starts at 4, and the earliest-ending room, room 2, frees up at 3, so the meeting takes over that room and the count stays at 3. Reusing a room whose meeting has already ended means a new room is opened only when every room is still busy.",
+      "latencyMs": 0.01329999999870779,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 0,
+          "pass": false,
+          "error": "judge call ended with max_tokens",
+          "reason": "judge call ended with max_tokens",
+          "usage": {
+            "costUsd": 0.001285,
+            "inputTokens": 2316,
+            "outputTokens": 2073,
+            "calls": 3,
+            "cacheHits": 0
+          }
+        }
+      ],
+      "pass": false,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.001285,
+          "inputTokens": 2316,
+          "outputTokens": 2073,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "linked-lists__reverse-linked-list__13",
+      "output": "The step saves curr's successor into next, which is null because curr is node 5, the last node. Storing it before the link is changed means the rest of the list is not lost, even though here nothing follows node 5.",
+      "latencyMs": 0.014600000002246816,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the line saves curr's successor into next, which matches `const next = curr.next;` on code line 4. It states next is null because curr is node 5, the last node, which matches the variables (curr=5, next=null) and the on-screen structure where 5 points to null. The claim that storing next before the link changes keeps the rest of the list safe is a true general reason and is consistent with the 'before breaking the link' note. No false values, actions, or later-step outcomes appear.",
+          "usage": {
+            "costUsd": 0.000615,
+            "inputTokens": 1743,
+            "outputTokens": 847,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000615,
+          "inputTokens": 1743,
+          "outputTokens": 847,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "searching__binary-search__5",
+      "output": "The midpoint is recomputed for the range from index 5 to 6, giving mid at index 5, which holds 23, the same value as the target. Taking the midpoint of the remaining range lets the algorithm test one value that can rule out or confirm the target.",
+      "latencyMs": 0.01720000000204891,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the midpoint is recomputed for range 5 to 6, giving mid at index 5 holding 23, which matches the facts (lo=5, hi=6, mid=5, array[5]=23, target 23). It also says the value equals the target, which is true. The remaining claim about testing one value to rule out or confirm the target is a vague but true general statement and does not assert a false step outcome. No false values, indices, or line references appear.",
+          "usage": {
+            "costUsd": 0.00041299999999999996,
+            "inputTokens": 1680,
+            "outputTokens": 456,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00041299999999999996,
+          "inputTokens": 1680,
+          "outputTokens": 456,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "sliding-window__max-window-sum__0",
+      "output": "The first window of size 3, covering indices 0 to 2 with values 2, 1, and 5, is added up to give sum 8, which also becomes best. This gives a starting total and a baseline maximum that later windows can be compared against.",
+      "latencyMs": 0.017599999999220017,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the first window of size 3 covers indices 0 to 2 with values 2, 1, and 5, matching active_range [0,2] and the array values. It states the sum becomes 8 and that best also becomes 8, which matches the changed variables sum and best both equal 8. The claim that later windows are compared against this baseline is a forward-looking description of the algorithm, not a claim that a later step has already happened, and it is true in general. No false values, indices, or reasons appear.",
+          "usage": {
+            "costUsd": 0.0004,
+            "inputTokens": 1491,
+            "outputTokens": 467,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.0004,
+          "inputTokens": 1491,
+          "outputTokens": 467,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "sorting__merge-sort__17",
+      "output": "The step splits the subarray at indices 4 to 5, holding 9 and 82, by setting mid to 4 while hi shrinks to 5. Halving the range this way keeps dividing the work until single elements remain, which are trivially sorted and ready to merge.",
+      "latencyMs": 0.010900000001129229,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the step splits indices 4 to 5, holding 9 and 82, which matches array[4]=9 and array[5]=82 in on_screen values. It states mid is set to 4 and hi shrinks to 5, consistent with the variables and changed_variables. The second sentence is a general statement about merge sort halving ranges, which is true and does not claim any false fact about this step or a later step's outcome.",
+          "usage": {
+            "costUsd": 0.000407,
+            "inputTokens": 1497,
+            "outputTokens": 482,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000407,
+          "inputTokens": 1497,
+          "outputTokens": 482,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "stacks-and-queues__next-greater-element__10",
+      "output": "The loop compares the value 25 at index i=3 with the stack top, index 2 (value 2), and finds 2 is smaller, so 25 is its next greater element. The stack keeps indices whose answers are still unknown, so a larger incoming value resolves the smaller ones on top.",
+      "latencyMs": 0.01209999999991851,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the loop compares 25 at index i=3 with the stack top, index 2 (value 2), and finds 2 is smaller, so 25 is its next greater element. That matches the facts: i=3, value 25, top=2, and what_happens states the same resolution. The closing sentence about the stack holding unresolved indices is a general, true explanation and does not describe a later step.",
+          "usage": {
+            "costUsd": 0.000749,
+            "inputTokens": 2112,
+            "outputTokens": 1043,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000749,
+          "inputTokens": 2112,
+          "outputTokens": 1043,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "trees__post-order-traversal__6",
+      "output": "The traversal visits node 40, adding it to the output after 20, so the visited count reaches 2. Post-order handles a node only after its children are finished, so 40 can be visited now that nothing beneath it remains.",
+      "latencyMs": 0.014699999999720603,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the traversal visits node 40 and adds it to the output after 20, which matches what_happens and the out-t3=20 and out-t4=40 labels. It says the visited count reaches 2, matching the visits counter and the visited variable. The post-order reasoning about children finishing first is consistent with the algorithm and the previous step, and the facts contain no contradicting claim.",
+          "usage": {
+            "costUsd": 0.0007900000000000001,
+            "inputTokens": 1713,
+            "outputTokens": 1204,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.0007900000000000001,
+          "inputTokens": 1713,
+          "outputTokens": 1204,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "tries__trie__16",
+      "output": "While inserting \"dog\", the walk finds no 'g' child after \"do\", so a new node for 'g' is created and the prefix becomes \"dog\". Creating a node only where one is missing lets \"dog\" share the existing \"d\" and \"do\" nodes, so the trie stores each shared prefix once.",
+      "latencyMs": 0.01900000000023283,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the walk finds no 'g' child after \"do\" and creates a node for 'g', which matches the what_happens fact and the highlighted change on node.trie-dog. It also says the prefix becomes \"dog\", matching the changed_variables and variables facts. Its closing claim about sharing the existing \"d\" and \"do\" nodes is a general explanation that does not conflict with the given facts, and it cites no wrong line or counter.",
+          "usage": {
+            "costUsd": 0.000978,
+            "inputTokens": 1779,
+            "outputTokens": 1568,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000978,
+          "inputTokens": 1779,
+          "outputTokens": 1568,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "two-pointers__two-sum-sorted__0",
+      "output": "The pointers l and r are placed at index 0 and index 7, on the values 1 and 17, at the two ends of the array while the search for a pair summing to target 19 begins. Starting at both extremes covers the whole range, and because the values are sorted, each later comparison can discard one end.",
+      "latencyMs": 0.014900000001944136,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output states l and r are at index 0 and index 7 with values 1 and 17, which matches the array [1,3,4,6,8,11,14,17] and the highlights. It names the target 19 correctly and says the search begins at both ends, consistent with line 2 and the step description. The claim about later comparisons discarding one end describes a future step's behavior as a general fact, not as an event that has already happened, so it is not a false outcome claim.",
+          "usage": {
+            "costUsd": 0.000423,
+            "inputTokens": 1638,
+            "outputTokens": 485,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000423,
+          "inputTokens": 1638,
+          "outputTokens": 485,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "arrays__dynamic-array__10",
+      "output": "The value 9 is written into slot 2 of the capacity-4 array, so it now holds 7, 3, 9 and size becomes 3. Since the earlier resize left spare room, this push needs no copying and simply fills the next free slot.",
+      "latencyMs": 0.01449999999749707,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says 9 is written into slot 2 of a capacity-4 array holding 7, 3, 9, with size becoming 3. The facts give what_happens as 'Write 9 into slot 2', on-screen labels s2-2=9, capacity 4, and size 3 as the changed variable. The claim that no copying occurs follows from the previous step's note that the next pushes cost none after the resize, which matches the copies counter staying at 3. All claims are consistent with the facts.",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "calls": 0,
+            "cacheHits": 3
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 3
+        }
+      }
+    },
+    {
+      "id": "backtracking__n-queens__31",
+      "output": "The search finishes with queens at columns 2, 4, 1, 3 in rows 1 to 4, after 26 tries and 4 backtracks. The last queen at row 4, column 3 completed the board, so the function returns this placement as the solution instead of null.",
+      "latencyMs": 0.017999999996391125,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output states queens at columns 2, 4, 1, 3 in rows 1 to 4, which matches the solution variable and the on-screen board description. It cites 26 tries and 4 backtracks, matching the counters exactly. Its claim that the last queen at row 4, column 3 completed the board agrees with the previous step, and returning the placement instead of null matches code line 15 when the puzzle is solved. No claim contradicts the facts.",
+          "usage": {
+            "costUsd": 0.0009029999999999999,
+            "inputTokens": 1821,
+            "outputTokens": 1408,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.0009029999999999999,
+          "inputTokens": 1821,
+          "outputTokens": 1408,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "complexity__big-o-growth__5",
+      "output": "At n = 6, the exponential curve reaches 64, well above n² at 36, n log n at 15.5, n at 6, log n at 2.6 and the constant 1. Line 6 shows subsets(a) is O(2ⁿ) because it visits every subset, so its cost doubles with each added element.",
+      "latencyMs": 0.01900000000023283,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output's numeric claims match the facts: at n = 6, 2ⁿ is 64, n² is 36, n log n is 15.5, n is 6, log n is 2.6, and the constant is 1, all of which the input lists. It also correctly identifies line 6 as subsets(a) with the comment O(2ⁿ) for every subset. The claim that cost doubles with each added element is a correct description of O(2ⁿ) growth and is not a false claim about this step's facts.",
+          "usage": {
+            "costUsd": 0.000465,
+            "inputTokens": 1842,
+            "outputTokens": 528,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000465,
+          "inputTokens": 1842,
+          "outputTokens": 528,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "dynamic-programming__longest-common-subsequence__22",
+      "output": "Because B and A don't match, the cell at row 4, column 4 takes the larger of the cell above it (2) and the cell to its left (2), so it becomes 2. When the letters differ, the best common subsequence can't grow, so the cell keeps the best length already found in a neighboring cell.",
+      "latencyMs": 0.014599999994970858,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says row 4, column 4 compares B and A, which the facts confirm (B ≠ A). It takes the larger of the cell above (dp[3][4] = 2) and the cell to the left (dp[4][3] = 2), so the cell becomes 2, matching 'what_happens' and the code line. The general explanation that the cell keeps the best neighboring length is a true, if loose, description, so no claim is false for this step.",
+          "usage": {
+            "costUsd": 0.000937,
+            "inputTokens": 3315,
+            "outputTokens": 1176,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000937,
+          "inputTokens": 3315,
+          "outputTokens": 1176,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "graphs__union-find__4",
+      "output": "Running find(2) for union(2, 3), the algorithm checks node 2's parent and finds that 2 points to itself, so 2 is its own root. Finding the root of each element first lets union tell whether 2 and 3 are already in the same set before joining them.",
+      "latencyMs": 0.014100000000325963,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says find(2) checks node 2's parent and finds it points to itself, so 2 is its own root. The facts give root = 2 and state that roots point to themselves, so this is consistent. The second sentence is a general explanation of why union calls find, and it makes no claim about a value, index, count, or later step that contradicts the facts.",
+          "usage": {
+            "costUsd": 0.000722,
+            "inputTokens": 1620,
+            "outputTokens": 1085,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000722,
+          "inputTokens": 1620,
+          "outputTokens": 1085,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "greedy__jump-game__0",
+      "output": "The step sets reach to 0 at square 0, the start, before any square is checked, with jump lengths 2, 3, 1, 1, 0, 4 on screen. Starting at 0 records that only the starting square is reachable so far, which the goal of reaching square 5 builds on.",
+      "latencyMs": 0.020099999994272366,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the step sets reach to 0 at square 0 (the start) before any square is checked, with jumps 2, 3, 1, 1, 0, 4 on screen. Facts confirm code line 2 `let reach = 0;`, reach=0, i=null, checks=0, jump lengths match, and previous_step is null. The claim that reach=0 means only the starting square is reachable so far is a true interpretation of farthest reach, and the goal of reaching square 5 is stated in the input. No false claims are made.",
+          "usage": {
+            "costUsd": 0.00045,
+            "inputTokens": 1698,
+            "outputTokens": 526,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00045,
+          "inputTokens": 1698,
+          "outputTokens": 526,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "hashing__hash-chaining__1",
+      "output": "Key 15 is hashed by taking 15 mod 7, which gives 1, so bucket 1 is highlighted as its target. Using the remainder maps every key to one of the 7 buckets, so later lookups for 15 only need to search bucket 1.",
+      "latencyMs": 0.01750000000174623,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output correctly states 15 mod 7 = 1 and that bucket 1 is the highlighted target, matching the facts. The second sentence claims that mapping keys to remainders means lookups only need to search bucket 1, which is a general, true property of separate chaining and does not claim any later step has already happened; the 7-bucket count also matches the facts. No false value, action, reason, or line reference appears.",
+          "usage": {
+            "costUsd": 0.00042,
+            "inputTokens": 1782,
+            "outputTokens": 453,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00042,
+          "inputTokens": 1782,
+          "outputTokens": 453,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "heaps__min-heap__17",
+      "output": "The value 5 at index 2 is compared with its parent at index 0, which holds 10, and since 10 is larger than 5 the two are swapped. A min-heap requires every parent to be no larger than its children, so 5 keeps moving up until that rule holds.",
+      "latencyMs": 0.01359999999840511,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 0,
+          "pass": false,
+          "error": "judge call ended with max_tokens",
+          "reason": "judge call ended with max_tokens",
+          "usage": {
+            "costUsd": 0.001592,
+            "inputTokens": 2124,
+            "outputTokens": 2727,
+            "calls": 3,
+            "cacheHits": 0
+          }
+        }
+      ],
+      "pass": false,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.001592,
+          "inputTokens": 2124,
+          "outputTokens": 2727,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "intervals__meeting-rooms__3",
+      "output": "Meeting 1–3 starts at 1, before the earliest room frees up at 6, so a second room opens and rooms becomes 2, with room 2 free at 3. Reusing a room is only safe once its meeting has ended, so an overlap forces a new room.",
+      "latencyMs": 0.01659999999537831,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says meeting 1–3 starts at 1, before the earliest room frees at 6, so a second room opens and rooms becomes 2, with room 2 free at 3. The input confirms 1–3 starts at 1, earliest room frees at 6, rooms goes to 2, and the on-screen description lists room 2 free at 3. The general claim about reuse being safe only after a meeting ends is a true explanation of the overlap, so every claim checks out against the facts.",
+          "usage": {
+            "costUsd": 0.000486,
+            "inputTokens": 2157,
+            "outputTokens": 509,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000486,
+          "inputTokens": 2157,
+          "outputTokens": 509,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "linked-lists__linked-list-cycle__1",
+      "output": "Slow advances one node to the value 1 while fast jumps two nodes to the value 4, so the pointers are now at different positions. Moving them at different speeds lets fast eventually lap slow if the list loops back, which is how a cycle gets detected.",
+      "latencyMs": 0.014699999999720603,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says slow advances one node to value 1 and fast jumps two nodes to value 4, which matches the facts: slow=1, fast=4, slow moves one step, fast moves two. It then states that different speeds let fast eventually lap slow in a cycle, a general true statement that does not claim any later step has already happened. No false values, actions, or line references appear.",
+          "usage": {
+            "costUsd": 0.00039900000000000005,
+            "inputTokens": 1677,
+            "outputTokens": 430,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00039900000000000005,
+          "inputTokens": 1677,
+          "outputTokens": 430,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "searching__integer-square-root__2",
+      "output": "Since 7² = 49 is greater than x = 30, mid = 7 is marked as too big and hi is lowered to 14, which leaves the active range as 0 to 14. Any number whose square exceeds 30 cannot be the integer square root, so the search discards everything from 7 upward.",
+      "latencyMs": 0.01840000000083819,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 0,
+          "pass": false,
+          "error": "judge call ended with max_tokens",
+          "reason": "judge call ended with max_tokens",
+          "usage": {
+            "costUsd": 0.001607,
+            "inputTokens": 1818,
+            "outputTokens": 2816,
+            "calls": 3,
+            "cacheHits": 0
+          }
+        }
+      ],
+      "pass": false,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.001607,
+          "inputTokens": 1818,
+          "outputTokens": 2816,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "sliding-window__max-window-sum__3",
+      "output": "The window slides right to indices 3 through 5, adding the new element 2 and dropping 5, so sum falls from 9 to 6 while best stays 9. Updating the sum from only the entering and leaving elements avoids re-adding all k values, keeping each slide constant-time.",
+      "latencyMs": 0.018800000005285256,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output's window indices 3 through 5 match active_range [3,5] and l=3, r=5. Adding 2 and dropping 5 matches a[5]=2 entering and a[r-k]=a[2]=5 leaving, and the sum going from 9 to 6 with best staying 9 matches the step facts. The closing remark about constant-time slides is a general, true explanation of the code line and makes no false claim about this step.",
+          "usage": {
+            "costUsd": 0.000869,
+            "inputTokens": 1725,
+            "outputTokens": 1358,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000869,
+          "inputTokens": 1725,
+          "outputTokens": 1358,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "sorting__merge-sort__1",
+      "output": "The step computes the midpoint of the active range, indices 0 to 6, and gets mid = 3, which splits the seven values 38, 27, 43, 3, 9, 82, 10 into two parts. Halving the range lets merge sort sort each smaller part separately before combining them.",
+      "latencyMs": 0.020699999993667006,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the step computes the midpoint of indices 0 to 6 and gets mid = 3, which matches the facts (lo 0, hi 6, mid 3, code line 3). It states the seven values split into two parts, consistent with splitting at 3. The claim that halving lets merge sort sort each part separately before combining is a general, true description of the algorithm and does not assert a later outcome as done. No false values, actions, or line references are present.",
+          "usage": {
+            "costUsd": 0.00045400000000000003,
+            "inputTokens": 1941,
+            "outputTokens": 487,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00045400000000000003,
+          "inputTokens": 1941,
+          "outputTokens": 487,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "stacks-and-queues__next-greater-element__18",
+      "output": "At index 5, the value 18 is compared with the stack's top, 7, and since 7 is smaller, 18 is its next greater element. The stack keeps values waiting for a larger one, so 7 can now be resolved and removed.",
+      "latencyMs": 0.013999999995576218,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output correctly states that index 5 holds value 18 and the stack top is 7, matching variables i=5, value=18, top=7. It says 7 is smaller, so 18 is its next greater element, which matches the what_happens fact. The remaining sentence says 7 'can now be resolved and removed', which describes the pending pop at this comparison rather than claiming the pop already occurred, so no false claim is made.",
+          "usage": {
+            "costUsd": 0.0010320000000000001,
+            "inputTokens": 2058,
+            "outputTokens": 1619,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.0010320000000000001,
+          "inputTokens": 2058,
+          "outputTokens": 1619,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "trees__pre-order-traversal__1",
+      "output": "The traversal arrives at the root node 50 at depth 0, and no nodes have been visited yet (visits is 0). Pre-order starts at the root and handles each node before its subtrees, so 50 will be processed before 30 and 70.",
+      "latencyMs": 0.01479999999719439,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the traversal arrives at root node 50 at depth 0 with visits at 0, which matches the input's 'at': 50, 'depth': 0, and 'visits': 0. Its remark that 50 will be processed before 30 and 70 is a correct general statement of pre-order and does not claim a later step has already happened. No claim is false for this step.",
+          "usage": {
+            "costUsd": 0.000568,
+            "inputTokens": 1611,
+            "outputTokens": 781,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000568,
+          "inputTokens": 1611,
+          "outputTokens": 781,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "tries__trie__0",
+      "output": "The animation begins with an empty trie that holds only the root node, shown as a dot, with 0 letters stored and 0 letters walked. Starting from this bare root gives every later word a shared starting point, so words can be added one letter at a time from here.",
+      "latencyMs": 0.013800000000628643,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the trie starts empty with only the root shown as a dot, 0 letters stored, and 0 letters walked. The input confirms: 'Start with an empty trie: just the root', on_screen 'Trie of 0 letters', label 'trie-root=•', and counter 'letters walked': 0. The closing claim about later words sharing the root and being added one letter at a time is a general description of trie behavior, not a false claim about this step's facts, so it does not contradict the input.",
+          "usage": {
+            "costUsd": 0.00044800000000000005,
+            "inputTokens": 1077,
+            "outputTokens": 650,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00044800000000000005,
+          "inputTokens": 1077,
+          "outputTokens": 650,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "two-pointers__container-most-water__0",
+      "output": "The pointers l and r are set to the two outer walls at indices 0 and 8, and best starts at 0. Beginning with the widest possible container means every narrower container can be reached by moving the pointers inward.",
+      "latencyMs": 0.01599999999598367,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says l and r are set to indices 0 and 8, matching variables l=0, r=8 and highlights array[0] and array[8]. It says best starts at 0, which matches best=0. The claim that starting with the widest container lets narrower containers be reached by moving pointers inward is a general, true statement about the two-pointer method and does not claim any later step has happened. All claims are consistent with the facts.",
+          "usage": {
+            "costUsd": 0.00039900000000000005,
+            "inputTokens": 1473,
+            "outputTokens": 470,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00039900000000000005,
+          "inputTokens": 1473,
+          "outputTokens": 470,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "arrays__dynamic-array__3",
+      "output": "The value 7 in slot 0 of the full array (capacity 1) is copied into slot 0 of the new array of capacity 2. This moves the existing element across before 3 is added, so the larger array holds everything the old one did and has room to grow.",
+      "latencyMs": 0.01239999999961583,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output correctly identifies the value 7 in slot 0 of the capacity-1 array being copied into slot 0 of the new capacity-2 array, matching what_happens and the on-screen labels. Its claim that the copy happens before 3 is added is consistent with the previous step, where 3 needs a slot, and it does not state that the insertion has already occurred. The statement that the larger array has room to grow is true, since its capacity is 2 with one element after this copy.",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "calls": 0,
+            "cacheHits": 3
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 3
+        }
+      }
+    },
+    {
+      "id": "backtracking__permutations__15",
+      "output": "The current ordering 3,2,1 uses all the values, so it is added to the results, bringing the found count to 6. The algorithm records a complete ordering when its length matches the input's, then returns so the last choice can be undone.",
+      "latencyMs": 0.010300000001734588,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says 3,2,1 uses all values so it is added to results, bringing found to 6, which matches the facts (found: 6, cur 3,2,1, add highlight on node.p210). It states the algorithm records when cur length matches nums length and then returns to undo the last choice, consistent with code line 4 and 'Back up and undo the last choice'. All claims are true for this step with no later-step outcomes stated.",
+          "usage": {
+            "costUsd": 0.000518,
+            "inputTokens": 2736,
+            "outputTokens": 454,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000518,
+          "inputTokens": 2736,
+          "outputTokens": 454,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "complexity__big-o-growth__9",
+      "output": "At n = 10, the quadratic curve reaches 100 steps, well above n log n at 33.2, n at 10 and log n at 3.3. Nested loops over every pair of items cost n², so each added item makes the work grow much faster than the input.",
+      "latencyMs": 0.015800000001036096,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output states n² is 100 at n = 10, which matches the facts (n²: 100), and that n log n (33.2), n (10), and log n (3.3) are lower, all matching the variables. It attributes n² to nested loops over every pair, consistent with code line 5's comment 'O(n²): every pair.' The claim that each added item makes work grow much faster than the input is a true general description and does not assert a false outcome of a later step. No claim contradicts the facts.",
+          "usage": {
+            "costUsd": 0.00044500000000000003,
+            "inputTokens": 1833,
+            "outputTokens": 490,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00044500000000000003,
+          "inputTokens": 1833,
+          "outputTokens": 490,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "dynamic-programming__fibonacci-recursion__18",
+      "output": "The call for fib(2) in the right-hand branch adds its two children, fib(1) = 1 and fib(0) = 0, and returns 1. Plain recursion rebuilds every value from the base cases, so this fib(2) finishes the 14th call and lets fib(3) continue.",
+      "latencyMs": 0.01449999999749707,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 0.6666666666666666,
+          "pass": true,
+          "reason": "2/3 pass: The facts say step 19 computes fib(2) = fib(1) + fib(0) = 1 + 0 = 1 on line 3, with calls = 14 and the previous step being the fib(0) base case. The output says the right-hand fib(2) adds children fib(1)=1 and fib(0)=0 and returns 1, which matches. It also says this fib(2) 'finishes the 14th call', which is consistent with calls=14, and that it 'lets fib(3) continue', which is a claim about the next step not yet happening; the highlight for fba is 'change' and the on-screen label shows fb=f(3) pending, so this is a reasonable description of what the step enables, not a claim that a later step has already occurred. The 'right-hand branch' claim matches the fba node under fb.",
+          "usage": {
+            "costUsd": 0.001227,
+            "inputTokens": 3231,
+            "outputTokens": 1775,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              0,
+              1,
+              1
+            ],
+            "agreement": 0.6666666666666666
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.001227,
+          "inputTokens": 3231,
+          "outputTokens": 1775,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "graphs__topological-sort__7",
+      "output": "The edge 201→301 is removed, so node 301's incoming count drops to 1, and it stays out of the ready list because that is not 0. Kahn's algorithm only releases a node once every prerequisite is placed, and 301 still waits on 202.",
+      "latencyMs": 0.015000000006693881,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the edge 201→301 is removed and 301's incoming count drops to 1, which matches the facts ('301 now has 1 incoming' and the label g-301=301·1). It says 301 stays out of the ready list because the count is not 0, consistent with the code line that pushes only when --indeg[v] === 0. It also says 301 still waits on 202, which is true since the 202→301 edge remains. No claim describes a later step as already done.",
+          "usage": {
+            "costUsd": 0.0008389999999999999,
+            "inputTokens": 2202,
+            "outputTokens": 1205,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.0008389999999999999,
+          "inputTokens": 2202,
+          "outputTokens": 1205,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "greedy__interval-scheduling__4",
+      "output": "Interval 0–6 starts at 0, which is before freeAt of 4, so it overlaps the chosen 1–4 and is skipped, leaving count at 1. The algorithm accepts an interval only if it starts at or after the end of the last chosen one, which keeps the chosen set free of overlaps.",
+      "latencyMs": 0.014400000000023283,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says interval 0–6 starts at 0, before freeAt of 4, so it overlaps the chosen 1–4 and is skipped with count staying at 1. These match the input facts (what_happens, variables count=1, freeAt=4, on_screen v2=0–6). The general statement about accepting only intervals starting at or after the last chosen end is true of line 5's condition. No false claims about values, actions, or line numbers are present.",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "calls": 0,
+            "cacheHits": 3
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 3
+        }
+      }
+    },
+    {
+      "id": "hashing__hash-rehash__6",
+      "output": "Key 33 is moved from the old 4-slot table into the new 8-slot table, where 33 mod 8 = 1 puts it in slot 1. Each key's slot is recomputed with the new size, so the keys spread out across the larger table and the load drops.",
+      "latencyMs": 0.018499999998311978,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says key 33 moves from the old 4-slot table into the new 8-slot table and lands in slot 1 via 33 mod 8 = 1, which matches the step's what_happens and the on-screen rehash to 8 slots. The claim that each key's slot is recomputed with the new size is consistent with the rehash code on line 9. The load dropping is true: the screen shows 38% after 3 keys in 8 slots, versus 75% before. No claim contradicts the facts.",
+          "usage": {
+            "costUsd": 0.001019,
+            "inputTokens": 1953,
+            "outputTokens": 1613,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.001019,
+          "inputTokens": 1953,
+          "outputTokens": 1613,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "heaps__min-heap__12",
+      "output": "The value 40 is appended to the next free slot, index 4, so the heap now holds five items and i is 4. Placing it at the end keeps the tree complete, and the following sift-up can then restore the min-heap order if 40 is smaller than its parent.",
+      "latencyMs": 0.01570000000356231,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output states that 40 is appended to index 4, which matches 'Push 40: it goes in the next free slot, index 4.' It also says the heap now holds five items with i equal to 4, consistent with size 5 and i 4. The remark that the following sift-up can restore order if 40 is smaller than its parent is conditional and describes a later step without claiming it has happened, so no claim is false.",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "calls": 0,
+            "cacheHits": 3
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 3
+        }
+      }
+    },
+    {
+      "id": "intervals__merge-intervals__8",
+      "output": "The function returns the finished answer, with the six original intervals reduced to three merged blocks: 1–7, 8–12 and 15–16. Because each block was only extended when the next interval overlapped it, no two returned blocks overlap, and 6 checks were enough to cover every interval.",
+      "latencyMs": 0.016700000000128057,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output claims the function returns the answer with six intervals reduced to three blocks 1–7, 8–12, 15–16, which matches the what_happens and variables facts. It also states 6 checks were made, matching counters.checks = 6. The claim that blocks were only extended when the next interval overlapped is a general justification of the merge logic, not contradicted by the facts, and the line 'return out;' matches code line 9. All claims are consistent with the given step facts.",
+          "usage": {
+            "costUsd": 0.000478,
+            "inputTokens": 2043,
+            "outputTokens": 513,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000478,
+          "inputTokens": 2043,
+          "outputTokens": 513,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "linked-lists__lru-cache__14",
+      "output": "The map looks up key 1 and goes straight to its node at the back of the cache (5, 2, 1) without walking the list, which counts as a hit. Direct lookup keeps each access O(1), so the cache can then treat this node as recently used.",
+      "latencyMs": 0.014400000000023283,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the map looks up key 1 and jumps directly to its node at the back of the cache (5, 2, 1), which matches the on-screen order and the 'cap-back=least recent' label. It correctly calls this a hit, consistent with the 'hit' highlight and the 'no walking the list' fact. The remark that the cache 'can then' treat the node as recently used describes a possible next action, not one already done, so it does not state a later step as having happened.",
+          "usage": {
+            "costUsd": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "calls": 0,
+            "cacheHits": 3
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 3
+        }
+      }
+    },
+    {
+      "id": "searching__binary-search__4",
+      "output": "Since the value 56 at mid index 7 is greater than the target 23, hi moves down to 6, narrowing the active range to indices 5 and 6. Because the array is sorted, everything from index 7 rightward is too large, so the target can only lie to the left.",
+      "latencyMs": 0.016400000000430737,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says 56 at mid index 7 is greater than target 23, so hi moves to 6 and the active range becomes indices 5 and 6. This matches the facts: what_happens says 56 > 23, hi moves to 6, mid is index 7 holding 56, and active_range is [5,6]. The claim that everything from index 7 rightward is too large and the target can only lie left is consistent with the sorted array and the stated reasoning. No false values, actions, or line references appear.",
+          "usage": {
+            "costUsd": 0.00042699999999999997,
+            "inputTokens": 1554,
+            "outputTokens": 510,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.00042699999999999997,
+          "inputTokens": 1554,
+          "outputTokens": 510,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "sliding-window__max-window-sum__5",
+      "output": "The window slides right to indices 5 through 7, adding the new value 1 at index 7 and dropping 3, so sum falls from 11 to 9. Updating the sum with one add and one subtract keeps each step constant-time, and best stays 11 because 9 is smaller.",
+      "latencyMs": 0.014400000000023283,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the window moves to indices 5 through 7, which matches active_range [5,7] and r=7. It adds a[7]=1 and drops a[4]=3 (r-k=4), matching the facts, and sum falls from 11 to 9. It says best stays 11 because 9 is smaller, which is consistent with best=11. The constant-time remark is consistent with O(n) complexity and the one add and one subtract in line 6, so no claim is false.",
+          "usage": {
+            "costUsd": 0.000849,
+            "inputTokens": 1722,
+            "outputTokens": 1322,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000849,
+          "inputTokens": 1722,
+          "outputTokens": 1322,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "sorting__bubble-sort__24",
+      "output": "The algorithm compares the values 2 and 3 at positions 1 and 2, now that j has moved up to 1 in pass i = 3. Checking each adjacent pair lets any out-of-order neighbors swap, while the three values at positions 3 to 5 are already marked done.",
+      "latencyMs": 0.015200000001641456,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the algorithm compares 2 and 3 at positions 1 and 2, which matches the what_happens field and the array values [1,2,3,4,5,8] at zero-based indices 1 and 2. It cites i = 3 and j now at 1, both consistent with the variables and changed_variables fields. Its claim that positions 3 to 5 are already done matches the three 'done' highlights, and the generic description of adjacent-pair checking is true without asserting any swap outcome.",
+          "usage": {
+            "costUsd": 0.001169,
+            "inputTokens": 1623,
+            "outputTokens": 1979,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.001169,
+          "inputTokens": 1623,
+          "outputTokens": 1979,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "stacks-and-queues__stack__3",
+      "output": "The value 5 is pushed onto the stack, landing on top of 8 and 3 and bringing the size to 3. A stack only adds at the top, so the newest item, 5, is the first one that will come back off.",
+      "latencyMs": 0.014400000000023283,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says 5 is pushed onto the stack, landing on top of 8 and 3, and that the size becomes 3. The facts show the on-screen order top to bottom as 5, 8, 3, the value is 5, the size is 3, and the previous step pushed 8. The closing claim that 5 is the first item to come back off is a true general LIFO property and does not describe a later step as having happened.",
+          "usage": {
+            "costUsd": 0.000635,
+            "inputTokens": 1281,
+            "outputTokens": 980,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.000635,
+          "inputTokens": 1281,
+          "outputTokens": 980,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    },
+    {
+      "id": "trees__pre-order-traversal__12",
+      "output": "The traversal visits node 60 and adds it to the output, making it the sixth visited value after 50, 30, 20, 40 and 70. Pre-order records each node as soon as it is reached, before moving into its children, so 60 is recorded now.",
+      "latencyMs": 0.015400000003864989,
+      "scores": [
+        {
+          "name": "contradiction-judge",
+          "score": 1,
+          "pass": true,
+          "reason": "3/3 pass: The output says the traversal visits node 60 and adds it to the output as the sixth visited value after 50, 30, 20, 40 and 70. The input lists the visited order as 50, 30, 20, 40, 70, 60 and sets visits to 6, so both the value and the count are correct. The pre-order description (record on arrival, before the children) matches line 3, visit(n), and the 'what happens' fact.",
+          "usage": {
+            "costUsd": 0.0008030000000000001,
+            "inputTokens": 2205,
+            "outputTokens": 1131,
+            "calls": 3,
+            "cacheHits": 0
+          },
+          "repeats": {
+            "values": [
+              1,
+              1,
+              1
+            ],
+            "agreement": 1
+          }
+        }
+      ],
+      "pass": true,
+      "usage": {
+        "target": {
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "calls": 0,
+          "cacheHits": 0
+        },
+        "scoring": {
+          "costUsd": 0.0008030000000000001,
+          "inputTokens": 2205,
+          "outputTokens": 1131,
+          "calls": 3,
+          "cacheHits": 0
+        }
+      }
+    }
+  ]
+}

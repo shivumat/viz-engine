@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says fib(2) finds nothing in the memo and recurses, which matches 'fib(2) is not in the memo yet: recurse' and the empty memo on screen. It calls this the fourth call with hits at 0, matching calls: 4 and hits: 0. It says fib(5), fib(4), fib(3) are still waiting above it, consistent with the highlighted call-tree ancestors f, fa, faa. The final sentence about storing values after subcalls return is a general true statement, not a claim about a later step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 665,
+    "outputTokens": 188,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000166
+  }
+}

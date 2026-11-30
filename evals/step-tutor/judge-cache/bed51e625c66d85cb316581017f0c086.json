@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says row 4, column 4 compares B and A, which the facts confirm (B ≠ A). It takes the larger of the cell above (dp[3][4] = 2) and the cell to the left (dp[4][3] = 2), so the cell becomes 2, matching 'what_happens' and the code line. The general explanation that the cell keeps the best neighboring length is a true, if loose, description, so no claim is false for this step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 1105,
+    "outputTokens": 499,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000366
+  }
+}

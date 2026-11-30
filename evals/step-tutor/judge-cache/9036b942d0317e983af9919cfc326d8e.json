@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly identifies positions 2 and 3 holding 4 and 5, which matches the array [1,2,4,5,3,8] and the stated comparison. It correctly notes j moved to 2 with i at 1, and that 4 is not greater than 5, so no swap occurs. The closing remark about larger values moving rightward is vague but not contradicted by the facts.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 491,
+    "outputTokens": 369,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000239
+  }
+}

@@ -70,8 +70,22 @@ An LLM judge (`apps/visualizer/evals/step-tutor-judge.eval.ts`, Haiku, 3 repeats
 
 What the planted set can't show: every plant here is mechanical and one sentence long, so a calibrated κ says the judge catches these five shapes of error, not every subtle one. Real contradictions found later should be added to the set.
 
+**Grading the 100 published explanations (30 Nov 2026, owner-approved):**
+
+- **First run: 10 flagged, $0.064.**
+  - 7 of the 10 weren't verdicts: the judge hit its 1,000-token output limit.
+  - eval-kit 0.3.0 counted those as fails, not undecided. That was fixed in eval-kit #29, and the judge's limit is now 2,000 tokens.
+- **Rerun: 5 flagged, 0 undecided, 9 new calls ($0.004), the rest from cache.** The owner read each flag against its step:
+  - **union-find, step 24: a real contradiction the hand labels missed.** "Keeps the two sets separate … and avoids creating a cycle" is false: 0 and 6 already share root 0, and `parent[0] = 0` makes no cycle. Relabelled `wrong-reason`.
+  - Hash rehash step 17 and integer square root step 6: the calibration's two false alarms again.
+  - Integer square root step 3: a false alarm of the same kind as step 6. This generator shows each `hi` update one step after the comparison that causes it, so "hi is lowered to 14" is true of the state but reads as the previous step's work.
+  - Min-heap step 18 (2 of 3 repeats): it read the node id `h0=50` as array index 0. False alarm.
+- **On real explanations, then:** the judge found the 1 contradiction there was (recall 1/1), and 1 of its 5 flags was right.
+- It's a useful second reader that found what one quick human pass missed, but too noisy to gate on its own. Read its flags; don't count them.
+- The labelled rate is now **1/100, 1.0% (95% CI 0.2%–5.4%)**, under the 3% bar. The interval's upper end is above it, so 100 steps still can't promise the bar holds.
+
 ## Limits
 
-- One labeller; a second labeller on 20 of the 100 steps would give agreement (κ) and is the next step.
+- One labeller, plus the LLM judge as a second reader. The judge found one contradiction the labeller had missed; a second human on 20 of the 100 steps would still give a real agreement figure.
 - The sample covers default inputs only, which is all the Tutor serves (custom inputs have none).
 - 100 steps cannot separate 2% from 4% with confidence: the interval is reported precisely so nobody reads more into the number than it holds.

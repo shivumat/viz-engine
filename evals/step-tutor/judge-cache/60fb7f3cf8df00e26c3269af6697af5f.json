@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly states 15 mod 7 = 1 and that bucket 1 is the highlighted target, matching the facts. The second sentence claims that mapping keys to remainders means lookups only need to search bucket 1, which is a general, true property of separate chaining and does not claim any later step has already happened; the 7-bucket count also matches the facts. No false value, action, reason, or line reference appears.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 594,
+    "outputTokens": 149,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000139
+  }
+}

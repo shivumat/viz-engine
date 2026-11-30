@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The facts give l=1 (h=8) and r=5 (h=4), width 4, min height 4, area 16, best 49, with code line 4 computing the area. The output says walls are 8 and 4, area 4 × 4 = 16, below best 49, and that r is the shorter wall to move. All of these match the given values and the what_happens text, and it does not claim the next step has occurred. The output's description is accurate, though it says 'width' only implicitly as r−l; the claims are all true.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 579,
+    "outputTokens": 177,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000152
+  }
+}

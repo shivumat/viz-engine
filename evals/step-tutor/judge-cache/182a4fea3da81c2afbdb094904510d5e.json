@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says meeting 4–8 starts at 4 and room 2 frees at 3, both matching what_happens and previous_step. It says the count stays at 3, which matches rooms: 3 and the counters. Its general statement about reusing a room only when every room is busy is true for this algorithm and does not describe a later step. The on_screen description lists room 2 as free at 8, which conflicts with the step facts, but the output does not repeat that value.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 772,
+    "outputTokens": 642,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000404
+  }
+}

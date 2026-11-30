@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the search tries column 3 in row 4 and finds it attacked by the queen in row 3 along a diagonal, then skips it. The facts state row 4, column 3 is attacked by the queen in row 3 (same diagonal), and line 8 is the safe check with continue, so this matches. The second sentence is a general statement about the safe check keeping queens non-conflicting, which is true and not a claim about a different value or later step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 628,
+    "outputTokens": 159,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000148
+  }
+}

@@ -4,26 +4,26 @@
   "evalKitVersion": "0.3.0",
   "dataset": {
     "name": "step-tutor-sample",
-    "hash": "017bcebc611656431b4f110ef5a51f3545002362303bbfd7a5aa164b662281b2",
+    "hash": "09578c64006c9bae02a31c2c5a4900c23a565d20e62b10a22bc9b78597d10230",
     "size": 100
   },
-  "startedAt": "2026-11-26T08:58:14.453Z",
-  "durationMs": 2.392300000000006,
+  "startedAt": "2026-11-30T05:45:23.253Z",
+  "durationMs": 2.4144000000000005,
   "threshold": 0.97,
   "passed": true,
   "summary": {
     "total": 100,
-    "passed": 100,
-    "failed": 0,
+    "passed": 99,
+    "failed": 1,
     "errors": 0,
-    "passRate": 1,
+    "passRate": 0.99,
     "passRateCi95": [
-      0.9630051925239981,
-      0.9999999999999999
+      0.9455124752390653,
+      0.9982326134344526
     ],
     "latencyMs": {
-      "p50": 0.008299999999991314,
-      "p95": 0.09090000000000487
+      "p50": 0.008199999999987995,
+      "p95": 0.09209999999998786
     },
     "usage": {
       "target": {
@@ -45,8 +45,8 @@
     "scorers": [
       {
         "name": "owner-label",
-        "meanScore": 1,
-        "passRate": 1,
+        "meanScore": 0.99,
+        "passRate": 0.99,
         "errors": 0
       }
     ]
@@ -55,7 +55,7 @@
     {
       "id": "arrays__dynamic-array__23",
       "output": "The run finishes with 8 pushes having cost only 7 copies in total, while the array of capacity 8 holds 7, 3, 9, 4, 1, 6, 2. Doubling makes each resize pay for the pushes that filled it, so the average stays under two copies per push.",
-      "latencyMs": 0.25270000000000437,
+      "latencyMs": 0.2441000000000031,
       "scores": [
         {
           "name": "owner-label",
@@ -84,7 +84,7 @@
     {
       "id": "backtracking__permutations__9",
       "output": "The algorithm pushes 3 onto the current path after 2, so cur becomes 2,3 and only the value 1 is still free. This extends the branch beginning with 2 to explore its second ordering, since the first, 2,1,3, has already been recorded.",
-      "latencyMs": 0.10970000000000368,
+      "latencyMs": 0.11400000000000432,
       "scores": [
         {
           "name": "owner-label",
@@ -113,7 +113,7 @@
     {
       "id": "complexity__big-o-growth__3",
       "output": "At n = 4, the exponential series reaches 16, rising from 8 at n = 3 and now equal to n² = 16. This line shows that checking every subset costs O(2ⁿ), a count that doubles with each added element and will soon outgrow n².",
-      "latencyMs": 0.0981999999999914,
+      "latencyMs": 0.10269999999999868,
       "scores": [
         {
           "name": "owner-label",
@@ -142,7 +142,7 @@
     {
       "id": "dynamic-programming__knapsack__2",
       "output": "At capacity 1, the table compares leaving item 1 (0) against taking it ($1) plus the best value for capacity 0 (0), and writes 1 into the cell for item 1 at capacity 1. Taking the item gives a higher value than leaving it, so the cell keeps the best achievable value for that capacity.",
-      "latencyMs": 0.10290000000000532,
+      "latencyMs": 0.10720000000000596,
       "scores": [
         {
           "name": "owner-label",
@@ -171,7 +171,7 @@
     {
       "id": "graphs__bfs__16",
       "output": "While exploring neighbors of E, the search finds C, which is already marked seen, so it skips C and adds nothing to the queue. Checking the seen set first keeps each node queued only once, so C's recorded distance of 1 stays unchanged.",
-      "latencyMs": 0.059599999999988995,
+      "latencyMs": 0.059499999999985675,
       "scores": [
         {
           "name": "owner-label",
@@ -200,7 +200,7 @@
     {
       "id": "greedy__jump-game__4",
       "output": "At square 3, the jump length of 1 reaches only index 4, so reach stays at 4 and the scan moves on with i at 3. The algorithm keeps the maximum of all reaches so far, which guarantees every index up to reach is still reachable.",
-      "latencyMs": 0.04470000000000596,
+      "latencyMs": 0.04559999999997899,
       "scores": [
         {
           "name": "owner-label",
@@ -229,7 +229,7 @@
     {
       "id": "hashing__hash-chaining__15",
       "output": "Key 22 is appended to the end of bucket 1's chain, which now holds 15, 8, 22, so length becomes 3. The walk past 15 and 8 found no 22, so the key is added only because it is not already present, avoiding duplicates.",
-      "latencyMs": 0.03249999999999886,
+      "latencyMs": 0.034099999999995134,
       "scores": [
         {
           "name": "owner-label",
@@ -258,7 +258,7 @@
     {
       "id": "heaps__min-heap__16",
       "output": "The value 5 has just swapped with its parent 70 and now sits at index 2, so the index i is updated to 2. The sift-up continues because 5 may still be smaller than its new parent, and a min-heap needs every parent to be no larger than its children.",
-      "latencyMs": 0.028300000000001546,
+      "latencyMs": 0.02949999999998454,
       "scores": [
         {
           "name": "owner-label",
@@ -287,7 +287,7 @@
     {
       "id": "intervals__merge-intervals__4",
       "output": "Interval 5–7 starts at 5, which falls inside the current block 1–6, so the block's end stretches to 7 and the merged interval becomes 1–7. Because the intervals are processed in start order, an overlap with the last merged block can be absorbed by extending that block instead of adding a new one.",
-      "latencyMs": 0.09090000000000487,
+      "latencyMs": 0.09209999999998786,
       "scores": [
         {
           "name": "owner-label",
@@ -316,7 +316,7 @@
     {
       "id": "linked-lists__lru-cache__0",
       "output": "The cache starts empty with room for 3 entries, so size is 0 and both hits and misses are 0. It sets up the list, ordered most recent first, and the map so that each later access to a key can be tracked in O(1) time.",
-      "latencyMs": 0.06729999999998881,
+      "latencyMs": 0.06919999999999504,
       "scores": [
         {
           "name": "owner-label",
@@ -345,7 +345,7 @@
     {
       "id": "searching__binary-search__3",
       "output": "The midpoint of the active range, indices 5 to 9, is computed as index 7, which holds 56. Picking the middle lets the next comparison with the target 23 discard about half of the remaining candidates.",
-      "latencyMs": 0.04060000000001196,
+      "latencyMs": 0.041200000000003456,
       "scores": [
         {
           "name": "owner-label",
@@ -374,7 +374,7 @@
     {
       "id": "sliding-window__max-window-sum__4",
       "output": "The window slides right to cover indices 4 through 6, adding 6 and dropping 1, so the sum becomes 11 and best is updated to 11. Comparing each new sum against best ensures best always holds the largest sum among the size-3 windows seen so far.",
-      "latencyMs": 0.039600000000007185,
+      "latencyMs": 0.04019999999999868,
       "scores": [
         {
           "name": "owner-label",
@@ -403,7 +403,7 @@
     {
       "id": "sorting__merge-sort__29",
       "output": "The merge compares 27 from the left half with 82 from the right half, finds 27 is not greater, and writes 27 at index 3. Taking the smaller front value each time keeps the merged output in sorted order.",
-      "latencyMs": 0.03669999999999618,
+      "latencyMs": 0.03690000000000282,
       "scores": [
         {
           "name": "owner-label",
@@ -432,7 +432,7 @@
     {
       "id": "stacks-and-queues__stack__8",
       "output": "Pop removes the top value, 7, from the stack, which currently reads 7, 8, 3 from top to bottom, with size still showing 3 as the value is taken. A stack is last-in, first-out, so the most recently pushed item, 7, must be the one that comes off first.",
-      "latencyMs": 0.021900000000016462,
+      "latencyMs": 0.02199999999999136,
       "scores": [
         {
           "name": "owner-label",
@@ -461,7 +461,7 @@
     {
       "id": "trees__pre-order-traversal__15",
       "output": "The traversal finishes with all 7 nodes marked done, and the visit order reads 50, 30, 20, 40, 70, 60, 80. Pre-order visits each node before its subtrees, so every node is counted exactly once, giving visits = 7.",
-      "latencyMs": 0.0146000000000015,
+      "latencyMs": 0.01490000000001146,
       "scores": [
         {
           "name": "owner-label",
@@ -490,7 +490,7 @@
     {
       "id": "tries__trie__11",
       "output": "While inserting \"cat\", the walk reaches 'a' under \"c\", finds that node already present, and reuses it, so the prefix becomes \"ca\". Sharing existing nodes keeps common prefixes stored once, so only letters not yet in the trie need new nodes.",
-      "latencyMs": 0.012000000000000455,
+      "latencyMs": 0.01269999999999527,
       "scores": [
         {
           "name": "owner-label",
@@ -519,7 +519,7 @@
     {
       "id": "two-pointers__container-most-water__6",
       "output": "With l at 1 and r at 4, the container has width 3 and height min(8, 5), so its area is 15, which doesn't beat best at 49. The shorter wall at r limits the height, and keeping it while narrowing the width can never give a larger area, so r is the one to move.",
-      "latencyMs": 0.02009999999998513,
+      "latencyMs": 0.02039999999999509,
       "scores": [
         {
           "name": "owner-label",
@@ -548,7 +548,7 @@
     {
       "id": "arrays__dynamic-array__5",
       "output": "The value 3 is written into slot 1 of the new capacity-2 array, so size becomes 2 and the array now holds 7, 3. This push fits only because the previous resize made room, so it needs no copying and the copies counter stays at 1.",
-      "latencyMs": 0.014199999999988222,
+      "latencyMs": 0.014299999999991542,
       "scores": [
         {
           "name": "owner-label",
@@ -577,7 +577,7 @@
     {
       "id": "backtracking__n-queens__15",
       "output": "The search tries column 3 in row 4 and finds it attacked by the queen in row 3 along a diagonal, so it skips that square and moves on. This check keeps every placed queen safe from the others, so only conflict-free squares are ever kept.",
-      "latencyMs": 0.011799999999993815,
+      "latencyMs": 0.012299999999981992,
       "scores": [
         {
           "name": "owner-label",
@@ -606,7 +606,7 @@
     {
       "id": "complexity__big-o-growth__8",
       "output": "At n = 9, the 2ⁿ curve climbs to 512 steps and leaves the chart, while n² is only 81 and n log n is 28.5. Exponential growth doubles the work with every added item (256 at n = 8 became 512), so subsets(a) quickly becomes impractical.",
-      "latencyMs": 0.011600000000015598,
+      "latencyMs": 0.01269999999999527,
       "scores": [
         {
           "name": "owner-label",
@@ -635,7 +635,7 @@
     {
       "id": "dynamic-programming__fibonacci-memo__3",
       "output": "The call for fib(2) finds nothing in the empty memo, so it recurses; this is the fourth call, with fib(5), fib(4) and fib(3) still waiting above it and no hits yet. Recursing is needed because a value can only be stored once its subcalls have returned.",
-      "latencyMs": 0.030799999999999272,
+      "latencyMs": 0.03469999999998663,
       "scores": [
         {
           "name": "owner-label",
@@ -664,15 +664,16 @@
     {
       "id": "graphs__union-find__23",
       "output": "Nodes 0 and 6 are compared and found to share the same root, 0, so no parent pointer is changed. Skipping the join when the roots match keeps the two sets separate from any false merge and avoids creating a cycle.",
-      "latencyMs": 0.026399999999995316,
+      "latencyMs": 0.030599999999992633,
       "scores": [
         {
           "name": "owner-label",
-          "score": 1,
-          "pass": true
+          "score": 0,
+          "pass": false,
+          "reason": "wrong-reason: 0 and 6 already share root 0: there are no two sets to keep apart, and parent[0] = 0 would create no cycle. Found by the LLM judge, confirmed by the owner (30 Nov)."
         }
       ],
-      "pass": true,
+      "pass": false,
       "usage": {
         "target": {
           "costUsd": 0,
@@ -693,7 +694,7 @@
     {
       "id": "greedy__interval-scheduling__1",
       "output": "The intervals 1–4, 3–5, 0–6, 5–7, 3–9, 6–10, 8–11 and 12–16 are sorted by finish time, and count is still 0 with nothing chosen yet. Ordering by earliest finish means each pick leaves the most room for the intervals that remain.",
-      "latencyMs": 0.023500000000012733,
+      "latencyMs": 0.04210000000000491,
       "scores": [
         {
           "name": "owner-label",
@@ -722,7 +723,7 @@
     {
       "id": "hashing__hash-rehash__16",
       "output": "The key 5 is re-inserted into the new 16-slot table, where 5 mod 16 gives slot 5. Rehashing recomputes every key's slot against the larger capacity, so the keys end up spread out and the load drops to 38%.",
-      "latencyMs": 0.013499999999993406,
+      "latencyMs": 0.035699999999991405,
       "scores": [
         {
           "name": "owner-label",
@@ -751,7 +752,7 @@
     {
       "id": "heaps__min-heap__28",
       "output": "The newly pushed 30 at index 4 is compared with its parent at index 1, which holds 40, and since 40 > 30 the two are swapped so 30 moves up. A min-heap requires every parent to be no larger than its children, so the larger parent cannot stay above the smaller value.",
-      "latencyMs": 0.015099999999989677,
+      "latencyMs": 0.023200000000002774,
       "scores": [
         {
           "name": "owner-label",
@@ -780,7 +781,7 @@
     {
       "id": "intervals__meeting-rooms__4",
       "output": "Meeting 2–5 starts at 2, but the earliest room frees at 3, so it cannot reuse one and takes a new room, raising rooms to 3. A meeting can only reuse a room that has already freed, so when none has, the room count must grow.",
-      "latencyMs": 0.00929999999999609,
+      "latencyMs": 0.01310000000000855,
       "scores": [
         {
           "name": "owner-label",
@@ -809,7 +810,7 @@
     {
       "id": "linked-lists__linked-list-delete__1",
       "output": "The search compares the target 9 with the value 7 at cur, finds they differ, and counts one comparison before moving on. Because the node to delete must be found first, the walk continues until the next node holds 9, so the deletion can relink around it.",
-      "latencyMs": 0.007499999999993179,
+      "latencyMs": 0.010099999999994225,
       "scores": [
         {
           "name": "owner-label",
@@ -838,7 +839,7 @@
     {
       "id": "searching__binary-search__2",
       "output": "Since the value 16 at index 4 is less than the target 23, lo moves to 5, shrinking the active range to indices 5 through 9. Because the array is sorted, everything at or left of index 4 is too small, so the target can only lie to the right.",
-      "latencyMs": 0.0069000000000016826,
+      "latencyMs": 0.009700000000009368,
       "scores": [
         {
           "name": "owner-label",
@@ -867,7 +868,7 @@
     {
       "id": "sliding-window__max-window-sum__6",
       "output": "The function returns best, 11, which is the sum of the window 3, 2, 6 at indices 4 to 6, now marked done. Because every window of size k = 3 has been checked and none beat 11, this is guaranteed to be the maximum.",
-      "latencyMs": 0.011599999999987176,
+      "latencyMs": 0.011499999999983856,
       "scores": [
         {
           "name": "owner-label",
@@ -896,7 +897,7 @@
     {
       "id": "sorting__bubble-sort__23",
       "output": "Pass 4 begins with j at 0, comparing the values 1 and 2 at positions 0 and 1, while the 4, 5 and 8 at the right are already marked done. Bubble sort checks each adjacent pair in the unsorted part, swapping only if the left value is larger, so the finished tail is skipped.",
-      "latencyMs": 0.008399999999994634,
+      "latencyMs": 0.008099999999984675,
       "scores": [
         {
           "name": "owner-label",
@@ -925,7 +926,7 @@
     {
       "id": "stacks-and-queues__deque__8",
       "output": "Unshift 1 moves the head back one slot, wrapping around to slot 6, and writes 1 there, so size becomes 4 and the deque reads 1, 2, 4, 5 from front to back. Wrapping the head this way lets the front grow in constant time without shifting any existing items.",
-      "latencyMs": 0.0069000000000016826,
+      "latencyMs": 0.006799999999998363,
       "scores": [
         {
           "name": "owner-label",
@@ -954,7 +955,7 @@
     {
       "id": "trees__bst-delete__3",
       "output": "The value 80 from the successor node is copied into the node that held 70, the one marked for deletion. Because 80 is the smallest value in 70's right subtree, putting it there keeps every left value smaller and every right value larger.",
-      "latencyMs": 0.006300000000010186,
+      "latencyMs": 0.006199999999978445,
       "scores": [
         {
           "name": "owner-label",
@@ -983,7 +984,7 @@
     {
       "id": "tries__trie__13",
       "output": "The node for the final 't' in \"cat\" gets a checkmark, marking it as the end of a complete word. This flag lets search tell \"cat\" apart from a mere prefix, since the path c-a-t also sits beside \"car\" and \"cart\".",
-      "latencyMs": 0.013299999999986767,
+      "latencyMs": 0.013700000000000045,
       "scores": [
         {
           "name": "owner-label",
@@ -1012,7 +1013,7 @@
     {
       "id": "two-pointers__container-most-water__5",
       "output": "With l at 1 and r at 5, the walls are 8 and 4, so the area is 4 × 4 = 16, which falls short of best, 49. The shorter wall, r, is the one to move, since the taller wall can never do better with a narrower width.",
-      "latencyMs": 0.008700000000004593,
+      "latencyMs": 0.008199999999987995,
       "scores": [
         {
           "name": "owner-label",
@@ -1041,7 +1042,7 @@
     {
       "id": "arrays__dynamic-array__19",
       "output": "The pop returns 8 from slot 4 and drops size to 4, so the array now holds 7, 3, 9, 4 and slot 4 is marked freed. Capacity stays 8, because removing an element only moves the size boundary and needs no reallocation or copying.",
-      "latencyMs": 0.00719999999998322,
+      "latencyMs": 0.006699999999995043,
       "scores": [
         {
           "name": "owner-label",
@@ -1070,7 +1071,7 @@
     {
       "id": "backtracking__n-queens__7",
       "output": "The algorithm tests column 3 in row 3 and finds it attacked by the queen in row 1 along a diagonal, so it skips this square. Rejecting every attacked square means only safe positions get a queen, and no backtracking has been needed yet.",
-      "latencyMs": 0.0069000000000016826,
+      "latencyMs": 0.006799999999998363,
       "scores": [
         {
           "name": "owner-label",
@@ -1099,7 +1100,7 @@
     {
       "id": "complexity__big-o-growth__15",
       "output": "At n = 16, the chart shows the quadratic curve at 256 steps, well above n log n at 64, n at 16 and log n at 4. Looping over every pair of items costs n times n, so this cost grows much faster than the others as n increases.",
-      "latencyMs": 0.020700000000005048,
+      "latencyMs": 0.02049999999999841,
       "scores": [
         {
           "name": "owner-label",
@@ -1128,7 +1129,7 @@
     {
       "id": "dynamic-programming__longest-common-subsequence__1",
       "output": "Because A and B differ, cell (1,1) takes the larger of the cell above (0) and the cell to its left (0), so it is filled with 0. When the letters don't match, the best common subsequence can't grow here, so it simply inherits the better of the two shorter prefixes' results.",
-      "latencyMs": 0.008900000000011232,
+      "latencyMs": 0.008299999999991314,
       "scores": [
         {
           "name": "owner-label",
@@ -1157,7 +1158,7 @@
     {
       "id": "graphs__dfs__8",
       "output": "The search checks neighbor E of C, finds it not yet visited, and moves along edge C–E to go deeper from C to E. DFS always follows an unvisited neighbor as far as possible, and the call stack, now holding A, B, D and C, lets it backtrack later.",
-      "latencyMs": 0.0072000000000116415,
+      "latencyMs": 0.006699999999995043,
       "scores": [
         {
           "name": "owner-label",
@@ -1186,7 +1187,7 @@
     {
       "id": "greedy__interval-scheduling__6",
       "output": "The interval 3–9 starts at 3, which is before freeAt, 7, so it overlaps the chosen 5–7 and is skipped, leaving count at 2. Skipping it keeps the chosen intervals non-overlapping, so the greedy choice of earliest finish stays valid.",
-      "latencyMs": 0.009500000000002728,
+      "latencyMs": 0.00909999999998945,
       "scores": [
         {
           "name": "owner-label",
@@ -1215,7 +1216,7 @@
     {
       "id": "hashing__hash-linear-probing__11",
       "output": "The key 22 is hashed with 22 mod 10 to get slot 2, which is the first slot to try, and slot 2 already holds 12. Starting at the home slot is the rule for linear probing, and the occupied slot means the search must probe onward.",
-      "latencyMs": 0.012000000000000455,
+      "latencyMs": 0.011799999999993815,
       "scores": [
         {
           "name": "owner-label",
@@ -1244,7 +1245,7 @@
     {
       "id": "heaps__min-heap__25",
       "output": "The smaller child, 20 at index 1, is compared with the 40 that was moved to the root at index 0, and since 20 is smaller the two swap. Swapping the smaller child upward restores the min-heap rule that every parent is no larger than its children.",
-      "latencyMs": 0.008299999999991314,
+      "latencyMs": 0.008000000000009777,
       "scores": [
         {
           "name": "owner-label",
@@ -1273,7 +1274,7 @@
     {
       "id": "intervals__merge-intervals__6",
       "output": "Interval 9–12 starts at 9, inside the last merged block 8–10, so that block is stretched to 8–12. Merging overlapping intervals this way keeps the merged list free of overlaps, since 9 falls within the existing block.",
-      "latencyMs": 0.0069000000000016826,
+      "latencyMs": 0.006600000000020145,
       "scores": [
         {
           "name": "owner-label",
@@ -1302,7 +1303,7 @@
     {
       "id": "linked-lists__merge-sorted-lists__0",
       "output": "The merge begins by creating a placeholder node with value 0 and pointing tail at it, while the merged list is still empty and no comparisons have been made. This dummy start gives the result list an anchor, so each smaller head from list a (1, 4, 7, 10) or list b (2, 3, 8, 12) can be appended uniformly.",
-      "latencyMs": 0.006499999999988404,
+      "latencyMs": 0.006200000000006867,
       "scores": [
         {
           "name": "owner-label",
@@ -1331,7 +1332,7 @@
     {
       "id": "searching__integer-square-root__5",
       "output": "Since mid is 6 and its square 36 exceeds x = 30, this step marks index 6 as too big and moves hi down to mid - 1. The search keeps only candidates whose squares could still be at most 30, while ans stays at 5, the best valid root found so far.",
-      "latencyMs": 0.010500000000007503,
+      "latencyMs": 0.010599999999982401,
       "scores": [
         {
           "name": "owner-label",
@@ -1360,7 +1361,7 @@
     {
       "id": "sliding-window__max-window-sum__2",
       "output": "The window slides right to cover indices 2 through 4, adding 3 and dropping 1, so the sum becomes 9 and best is updated from 8 to 9. Keeping best as the running maximum means it always holds the largest sum among all size-3 windows seen so far.",
-      "latencyMs": 0.008000000000009777,
+      "latencyMs": 0.007800000000003138,
       "scores": [
         {
           "name": "owner-label",
@@ -1389,7 +1390,7 @@
     {
       "id": "sorting__bubble-sort__14",
       "output": "The algorithm compares the values at positions 2 and 3, which are 4 and 5, after j moved to 2 in this pass (i is 1). Since 4 is not greater than 5, this adjacent pair is already in order, so no swap is needed and the larger values keep moving rightward.",
-      "latencyMs": 0.006599999999991724,
+      "latencyMs": 0.006499999999988404,
       "scores": [
         {
           "name": "owner-label",
@@ -1418,7 +1419,7 @@
     {
       "id": "stacks-and-queues__circular-buffer__3",
       "output": "The value 3 is written into slot 2, which is the tail, so the ring now holds 1, 2, 3 starting from head at slot 0, and size becomes 3. The slot is head plus the old size, wrapped around the ring of 6, so each new value lands directly after the last one.",
-      "latencyMs": 0.006000000000000227,
+      "latencyMs": 0.005799999999993588,
       "scores": [
         {
           "name": "owner-label",
@@ -1476,7 +1477,7 @@
     {
       "id": "tries__trie__25",
       "output": "The search for \"cat\" moves from \"c\" to its child 'a', so the prefix walked so far is \"ca\". The trie stores one shared path per prefix, so following existing links confirms each letter of the word is present before the final check.",
-      "latencyMs": 0.008000000000009777,
+      "latencyMs": 0.007900000000006457,
       "scores": [
         {
           "name": "owner-label",
@@ -1505,7 +1506,7 @@
     {
       "id": "two-pointers__two-sum-sorted__6",
       "output": "The sum 17 is less than the target 19, so l moves right to index 2, leaving the active range from index 2 to 6. Because the array is sorted, only a larger left value can raise the sum, so keeping l where it was could never reach 19.",
-      "latencyMs": 0.006800000000026785,
+      "latencyMs": 0.006599999999991724,
       "scores": [
         {
           "name": "owner-label",
@@ -1534,7 +1535,7 @@
     {
       "id": "arrays__dynamic-array__18",
       "output": "The value 8 is written into slot 4 of the new capacity-8 array, so size becomes 5 and the array holds 7, 3, 9, 4, 8. This push needs no resize because capacity 8 leaves room, which is why the previous step's 4 copies are now paying off with cheap pushes.",
-      "latencyMs": 0.006000000000000227,
+      "latencyMs": 0.006100000000003547,
       "scores": [
         {
           "name": "owner-label",
@@ -1563,7 +1564,7 @@
     {
       "id": "backtracking__n-queens__21",
       "output": "Row 2 has no safe square, so the queen in row 1 is removed, leaving the board with no queens and row at 1, col at 1. Backtracking guarantees the search abandons this dead-end placement and tries further right instead of retrying the same squares.",
-      "latencyMs": 0.010500000000007503,
+      "latencyMs": 0.010099999999994225,
       "scores": [
         {
           "name": "owner-label",
@@ -1592,7 +1593,7 @@
     {
       "id": "complexity__big-o-growth__13",
       "output": "At n = 14, the quadratic series is highlighted at 196 steps, far above n log n at 53.3, n at 14 and log n at 3.8. Comparing every pair of items costs n² steps, which is why it climbs so much faster than the slower-growing curves.",
-      "latencyMs": 0.008100000000013097,
+      "latencyMs": 0.0075999999999964984,
       "scores": [
         {
           "name": "owner-label",
@@ -1621,7 +1622,7 @@
     {
       "id": "dynamic-programming__fibonacci-recursion__10",
       "output": "The call fib(1) hits the base case with n equal to 1 and returns 1, which brings the call count to 9. This is the same fib(1) already computed elsewhere in the tree, but plain recursion recomputes it, and the base case stops the recursion here.",
-      "latencyMs": 0.006600000000020145,
+      "latencyMs": 0.006399999999985084,
       "scores": [
         {
           "name": "owner-label",
@@ -1650,7 +1651,7 @@
     {
       "id": "graphs__dfs__16",
       "output": "Node C has no unvisited neighbours left, so its call finishes and returns, leaving A, B and D on the call stack. This is how depth-first search backtracks: a node is only left once every neighbour has been visited, and all six nodes are now marked done.",
-      "latencyMs": 0.006000000000000227,
+      "latencyMs": 0.005799999999993588,
       "scores": [
         {
           "name": "owner-label",
@@ -1679,7 +1680,7 @@
     {
       "id": "greedy__jump-game__3",
       "output": "At square 2, the jump length is 1, so it reaches only square 3, and the farthest reach stays at 4. The algorithm keeps the maximum of all reaches seen so far, so a shorter jump never lowers what is already known to be reachable.",
-      "latencyMs": 0.010600000000010823,
+      "latencyMs": 0.010199999999997544,
       "scores": [
         {
           "name": "owner-label",
@@ -1708,7 +1709,7 @@
     {
       "id": "hashing__hash-linear-probing__16",
       "output": "The insertions are finished: 7 of the 10 slots are filled, a load factor of 0.70, and it took 8 probes in total. Staying at about this level matters because linear probing keeps its O(1) average time only while the table is under roughly 70% full.",
-      "latencyMs": 0.008099999999984675,
+      "latencyMs": 0.007699999999999818,
       "scores": [
         {
           "name": "owner-label",
@@ -1737,7 +1738,7 @@
     {
       "id": "heaps__min-heap__21",
       "output": "The smaller child, 10 at index 2, is compared with 70 at the root, and since 10 is smaller the two values swap. This sift-down restores the min-heap rule that every parent is no larger than its children, moving 70 down while 10 rises.",
-      "latencyMs": 0.0069000000000016826,
+      "latencyMs": 0.006400000000013506,
       "scores": [
         {
           "name": "owner-label",
@@ -1766,7 +1767,7 @@
     {
       "id": "intervals__meeting-rooms__5",
       "output": "Meeting 4–8 starts at 4, and the earliest-ending room, room 2, frees up at 3, so the meeting takes over that room and the count stays at 3. Reusing a room whose meeting has already ended means a new room is opened only when every room is still busy.",
-      "latencyMs": 0.006200000000006867,
+      "latencyMs": 0.005699999999990268,
       "scores": [
         {
           "name": "owner-label",
@@ -1795,7 +1796,7 @@
     {
       "id": "linked-lists__reverse-linked-list__13",
       "output": "The step saves curr's successor into next, which is null because curr is node 5, the last node. Storing it before the link is changed means the rest of the list is not lost, even though here nothing follows node 5.",
-      "latencyMs": 0.010099999999994225,
+      "latencyMs": 0.010500000000007503,
       "scores": [
         {
           "name": "owner-label",
@@ -1882,7 +1883,7 @@
     {
       "id": "sorting__merge-sort__17",
       "output": "The step splits the subarray at indices 4 to 5, holding 9 and 82, by setting mid to 4 while hi shrinks to 5. Halving the range this way keeps dividing the work until single elements remain, which are trivially sorted and ready to merge.",
-      "latencyMs": 0.006000000000000227,
+      "latencyMs": 0.005899999999996908,
       "scores": [
         {
           "name": "owner-label",
@@ -1911,7 +1912,7 @@
     {
       "id": "stacks-and-queues__next-greater-element__10",
       "output": "The loop compares the value 25 at index i=3 with the stack top, index 2 (value 2), and finds 2 is smaller, so 25 is its next greater element. The stack keeps indices whose answers are still unknown, so a larger incoming value resolves the smaller ones on top.",
-      "latencyMs": 0.010400000000004184,
+      "latencyMs": 0.010099999999994225,
       "scores": [
         {
           "name": "owner-label",
@@ -1940,7 +1941,7 @@
     {
       "id": "trees__post-order-traversal__6",
       "output": "The traversal visits node 40, adding it to the output after 20, so the visited count reaches 2. Post-order handles a node only after its children are finished, so 40 can be visited now that nothing beneath it remains.",
-      "latencyMs": 0.008000000000009777,
+      "latencyMs": 0.0075999999999964984,
       "scores": [
         {
           "name": "owner-label",
@@ -1969,7 +1970,7 @@
     {
       "id": "tries__trie__16",
       "output": "While inserting \"dog\", the walk finds no 'g' child after \"do\", so a new node for 'g' is created and the prefix becomes \"dog\". Creating a node only where one is missing lets \"dog\" share the existing \"d\" and \"do\" nodes, so the trie stores each shared prefix once.",
-      "latencyMs": 0.006799999999998363,
+      "latencyMs": 0.006399999999985084,
       "scores": [
         {
           "name": "owner-label",
@@ -1998,7 +1999,7 @@
     {
       "id": "two-pointers__two-sum-sorted__0",
       "output": "The pointers l and r are placed at index 0 and index 7, on the values 1 and 17, at the two ends of the array while the search for a pair summing to target 19 begins. Starting at both extremes covers the whole range, and because the values are sorted, each later comparison can discard one end.",
-      "latencyMs": 0.006000000000000227,
+      "latencyMs": 0.005799999999993588,
       "scores": [
         {
           "name": "owner-label",
@@ -2027,7 +2028,7 @@
     {
       "id": "arrays__dynamic-array__10",
       "output": "The value 9 is written into slot 2 of the capacity-4 array, so it now holds 7, 3, 9 and size becomes 3. Since the earlier resize left spare room, this push needs no copying and simply fills the next free slot.",
-      "latencyMs": 0.010300000000000864,
+      "latencyMs": 0.010000000000019327,
       "scores": [
         {
           "name": "owner-label",
@@ -2056,7 +2057,7 @@
     {
       "id": "backtracking__n-queens__31",
       "output": "The search finishes with queens at columns 2, 4, 1, 3 in rows 1 to 4, after 26 tries and 4 backtracks. The last queen at row 4, column 3 completed the board, so the function returns this placement as the solution instead of null.",
-      "latencyMs": 0.008100000000013097,
+      "latencyMs": 0.007800000000003138,
       "scores": [
         {
           "name": "owner-label",
@@ -2085,7 +2086,7 @@
     {
       "id": "complexity__big-o-growth__5",
       "output": "At n = 6, the exponential curve reaches 64, well above n² at 36, n log n at 15.5, n at 6, log n at 2.6 and the constant 1. Line 6 shows subsets(a) is O(2ⁿ) because it visits every subset, so its cost doubles with each added element.",
-      "latencyMs": 0.006799999999998363,
+      "latencyMs": 0.006500000000016826,
       "scores": [
         {
           "name": "owner-label",
@@ -2114,7 +2115,7 @@
     {
       "id": "dynamic-programming__longest-common-subsequence__22",
       "output": "Because B and A don't match, the cell at row 4, column 4 takes the larger of the cell above it (2) and the cell to its left (2), so it becomes 2. When the letters differ, the best common subsequence can't grow, so the cell keeps the best length already found in a neighboring cell.",
-      "latencyMs": 0.005799999999993588,
+      "latencyMs": 0.005899999999996908,
       "scores": [
         {
           "name": "owner-label",
@@ -2172,7 +2173,7 @@
     {
       "id": "greedy__jump-game__0",
       "output": "The step sets reach to 0 at square 0, the start, before any square is checked, with jump lengths 2, 3, 1, 1, 0, 4 on screen. Starting at 0 records that only the starting square is reachable so far, which the goal of reaching square 5 builds on.",
-      "latencyMs": 0.008000000000009777,
+      "latencyMs": 0.007900000000006457,
       "scores": [
         {
           "name": "owner-label",
@@ -2201,7 +2202,7 @@
     {
       "id": "hashing__hash-chaining__1",
       "output": "Key 15 is hashed by taking 15 mod 7, which gives 1, so bucket 1 is highlighted as its target. Using the remainder maps every key to one of the 7 buckets, so later lookups for 15 only need to search bucket 1.",
-      "latencyMs": 0.006799999999998363,
+      "latencyMs": 0.006500000000016826,
       "scores": [
         {
           "name": "owner-label",
@@ -2230,7 +2231,7 @@
     {
       "id": "heaps__min-heap__17",
       "output": "The value 5 at index 2 is compared with its parent at index 0, which holds 10, and since 10 is larger than 5 the two are swapped. A min-heap requires every parent to be no larger than its children, so 5 keeps moving up until that rule holds.",
-      "latencyMs": 0.006000000000000227,
+      "latencyMs": 0.005799999999993588,
       "scores": [
         {
           "name": "owner-label",
@@ -2259,7 +2260,7 @@
     {
       "id": "intervals__meeting-rooms__3",
       "output": "Meeting 1–3 starts at 1, before the earliest room frees up at 6, so a second room opens and rooms becomes 2, with room 2 free at 3. Reusing a room is only safe once its meeting has ended, so an overlap forces a new room.",
-      "latencyMs": 0.01120000000000232,
+      "latencyMs": 0.011599999999987176,
       "scores": [
         {
           "name": "owner-label",
@@ -2288,7 +2289,7 @@
     {
       "id": "linked-lists__linked-list-cycle__1",
       "output": "Slow advances one node to the value 1 while fast jumps two nodes to the value 4, so the pointers are now at different positions. Moving them at different speeds lets fast eventually lap slow if the list loops back, which is how a cycle gets detected.",
-      "latencyMs": 0.00899999999998613,
+      "latencyMs": 0.00919999999999277,
       "scores": [
         {
           "name": "owner-label",
@@ -2317,7 +2318,7 @@
     {
       "id": "searching__integer-square-root__2",
       "output": "Since 7² = 49 is greater than x = 30, mid = 7 is marked as too big and hi is lowered to 14, which leaves the active range as 0 to 14. Any number whose square exceeds 30 cannot be the integer square root, so the search discards everything from 7 upward.",
-      "latencyMs": 0.007800000000003138,
+      "latencyMs": 0.006599999999991724,
       "scores": [
         {
           "name": "owner-label",
@@ -2346,7 +2347,7 @@
     {
       "id": "sliding-window__max-window-sum__3",
       "output": "The window slides right to indices 3 through 5, adding the new element 2 and dropping 5, so sum falls from 9 to 6 while best stays 9. Updating the sum from only the entering and leaving elements avoids re-adding all k values, keeping each slide constant-time.",
-      "latencyMs": 0.006000000000000227,
+      "latencyMs": 0.005899999999996908,
       "scores": [
         {
           "name": "owner-label",
@@ -2375,7 +2376,7 @@
     {
       "id": "sorting__merge-sort__1",
       "output": "The step computes the midpoint of the active range, indices 0 to 6, and gets mid = 3, which splits the seven values 38, 27, 43, 3, 9, 82, 10 into two parts. Halving the range lets merge sort sort each smaller part separately before combining them.",
-      "latencyMs": 0.010199999999997544,
+      "latencyMs": 0.010300000000000864,
       "scores": [
         {
           "name": "owner-label",
@@ -2404,7 +2405,7 @@
     {
       "id": "stacks-and-queues__next-greater-element__18",
       "output": "At index 5, the value 18 is compared with the stack's top, 7, and since 7 is smaller, 18 is its next greater element. The stack keeps values waiting for a larger one, so 7 can now be resolved and removed.",
-      "latencyMs": 0.007899999999978036,
+      "latencyMs": 0.00760000000002492,
       "scores": [
         {
           "name": "owner-label",
@@ -2433,7 +2434,7 @@
     {
       "id": "trees__pre-order-traversal__1",
       "output": "The traversal arrives at the root node 50 at depth 0, and no nodes have been visited yet (visits is 0). Pre-order starts at the root and handles each node before its subtrees, so 50 will be processed before 30 and 70.",
-      "latencyMs": 0.006599999999991724,
+      "latencyMs": 0.006399999999985084,
       "scores": [
         {
           "name": "owner-label",
@@ -2462,7 +2463,7 @@
     {
       "id": "tries__trie__0",
       "output": "The animation begins with an empty trie that holds only the root node, shown as a dot, with 0 letters stored and 0 letters walked. Starting from this bare root gives every later word a shared starting point, so words can be added one letter at a time from here.",
-      "latencyMs": 0.005899999999996908,
+      "latencyMs": 0.005799999999993588,
       "scores": [
         {
           "name": "owner-label",
@@ -2491,7 +2492,7 @@
     {
       "id": "two-pointers__container-most-water__0",
       "output": "The pointers l and r are set to the two outer walls at indices 0 and 8, and best starts at 0. Beginning with the widest possible container means every narrower container can be reached by moving the pointers inward.",
-      "latencyMs": 0.010099999999994225,
+      "latencyMs": 0.010300000000000864,
       "scores": [
         {
           "name": "owner-label",
@@ -2549,7 +2550,7 @@
     {
       "id": "backtracking__permutations__15",
       "output": "The current ordering 3,2,1 uses all the values, so it is added to the results, bringing the found count to 6. The algorithm records a complete ordering when its length matches the input's, then returns so the last choice can be undone.",
-      "latencyMs": 0.006599999999991724,
+      "latencyMs": 0.006500000000016826,
       "scores": [
         {
           "name": "owner-label",
@@ -2607,7 +2608,7 @@
     {
       "id": "dynamic-programming__fibonacci-recursion__18",
       "output": "The call for fib(2) in the right-hand branch adds its two children, fib(1) = 1 and fib(0) = 0, and returns 1. Plain recursion rebuilds every value from the base cases, so this fib(2) finishes the 14th call and lets fib(3) continue.",
-      "latencyMs": 0.010300000000000864,
+      "latencyMs": 0.010199999999997544,
       "scores": [
         {
           "name": "owner-label",
@@ -2636,7 +2637,7 @@
     {
       "id": "graphs__topological-sort__7",
       "output": "The edge 201→301 is removed, so node 301's incoming count drops to 1, and it stays out of the ready list because that is not 0. Kahn's algorithm only releases a node once every prerequisite is placed, and 301 still waits on 202.",
-      "latencyMs": 0.007900000000006457,
+      "latencyMs": 0.007699999999999818,
       "scores": [
         {
           "name": "owner-label",
@@ -2665,7 +2666,7 @@
     {
       "id": "greedy__interval-scheduling__4",
       "output": "Interval 0–6 starts at 0, which is before freeAt of 4, so it overlaps the chosen 1–4 and is skipped, leaving count at 1. The algorithm accepts an interval only if it starts at or after the end of the last chosen one, which keeps the chosen set free of overlaps.",
-      "latencyMs": 0.006699999999995043,
+      "latencyMs": 0.006400000000013506,
       "scores": [
         {
           "name": "owner-label",
@@ -2694,7 +2695,7 @@
     {
       "id": "hashing__hash-rehash__6",
       "output": "Key 33 is moved from the old 4-slot table into the new 8-slot table, where 33 mod 8 = 1 puts it in slot 1. Each key's slot is recomputed with the new size, so the keys spread out across the larger table and the load drops.",
-      "latencyMs": 0.006099999999975125,
+      "latencyMs": 0.005699999999990268,
       "scores": [
         {
           "name": "owner-label",
@@ -2723,7 +2724,7 @@
     {
       "id": "heaps__min-heap__12",
       "output": "The value 40 is appended to the next free slot, index 4, so the heap now holds five items and i is 4. Placing it at the end keeps the tree complete, and the following sift-up can then restore the min-heap order if 40 is smaller than its parent.",
-      "latencyMs": 0.009999999999990905,
+      "latencyMs": 0.010199999999997544,
       "scores": [
         {
           "name": "owner-label",
@@ -2752,7 +2753,7 @@
     {
       "id": "intervals__merge-intervals__8",
       "output": "The function returns the finished answer, with the six original intervals reduced to three merged blocks: 1–7, 8–12 and 15–16. Because each block was only extended when the next interval overlapped it, no two returned blocks overlap, and 6 checks were enough to cover every interval.",
-      "latencyMs": 0.007800000000003138,
+      "latencyMs": 0.007899999999978036,
       "scores": [
         {
           "name": "owner-label",
@@ -2781,7 +2782,7 @@
     {
       "id": "linked-lists__lru-cache__14",
       "output": "The map looks up key 1 and goes straight to its node at the back of the cache (5, 2, 1) without walking the list, which counts as a hit. Direct lookup keeps each access O(1), so the cache can then treat this node as recently used.",
-      "latencyMs": 0.006700000000023465,
+      "latencyMs": 0.006599999999991724,
       "scores": [
         {
           "name": "owner-label",
@@ -2810,7 +2811,7 @@
     {
       "id": "searching__binary-search__4",
       "output": "Since the value 56 at mid index 7 is greater than the target 23, hi moves down to 6, narrowing the active range to indices 5 and 6. Because the array is sorted, everything from index 7 rightward is too large, so the target can only lie to the left.",
-      "latencyMs": 0.006100000000003547,
+      "latencyMs": 0.00580000000002201,
       "scores": [
         {
           "name": "owner-label",
@@ -2839,7 +2840,7 @@
     {
       "id": "sliding-window__max-window-sum__5",
       "output": "The window slides right to indices 5 through 7, adding the new value 1 at index 7 and dropping 3, so sum falls from 11 to 9. Updating the sum with one add and one subtract keeps each step constant-time, and best stays 11 because 9 is smaller.",
-      "latencyMs": 0.010300000000000864,
+      "latencyMs": 0.010199999999997544,
       "scores": [
         {
           "name": "owner-label",
@@ -2868,7 +2869,7 @@
     {
       "id": "sorting__bubble-sort__24",
       "output": "The algorithm compares the values 2 and 3 at positions 1 and 2, now that j has moved up to 1 in pass i = 3. Checking each adjacent pair lets any out-of-order neighbors swap, while the three values at positions 3 to 5 are already marked done.",
-      "latencyMs": 0.008000000000009777,
+      "latencyMs": 0.007899999999978036,
       "scores": [
         {
           "name": "owner-label",
@@ -2926,7 +2927,7 @@
     {
       "id": "trees__pre-order-traversal__12",
       "output": "The traversal visits node 60 and adds it to the output, making it the sixth visited value after 50, 30, 20, 40 and 70. Pre-order records each node as soon as it is reached, before moving into its children, so 60 is recorded now.",
-      "latencyMs": 0.005899999999996908,
+      "latencyMs": 0.006100000000003547,
       "scores": [
         {
           "name": "owner-label",

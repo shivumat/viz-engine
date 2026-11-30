@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output's claims match the facts: the cache is empty with room for 3, size is 0, and hits and misses are both 0. It describes the list as ordered most recent first, which matches the on-screen label 'cap-front=most recent', and it mentions the map, which is in the labels. The O(1) remark is a vague, true complexity note about later accesses, not a claim that any later step has occurred.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 395,
+    "outputTokens": 305,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000198
+  }
+}

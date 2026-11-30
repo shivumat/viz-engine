@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says removing edge 201→301 drops node 301's incoming count to 1, which matches the facts (\"301 now has 1 incoming\" and the label g-301=301·1). It says 301 stays out of the ready list because the count is not 0, which matches the line-6 check `--indeg[v] === 0` with v=301. It also says 301 still waits on 202, which is true since edge 202→301 exists and 202 is still in ready, not yet processed. No false values, actions, reasons, or later-step outcomes are claimed.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 734,
+    "outputTokens": 444,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000301
+  }
+}

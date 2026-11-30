@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The step is line 2 (let reach = 0), with i null, reach 0, checks 0, and the start node highlighted; the output says reach is set to 0 at square 0 before any square is checked, which matches. The claim that the jump lengths are 2, 3, 1, 1, 0, 4 matches the on-screen description. The explanation that only the starting square is reachable so far is a true reading of reach = 0, and nothing claimed is false for this step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 566,
+    "outputTokens": 165,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000145
+  }
+}
