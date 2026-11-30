@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the map looks up key 1 and goes directly to its node without walking the list, which matches 'the map finds its node directly, no walking the list' and the hit outcome. It places the node at the back of the cache (5, 2, 1), which is accurate since key 1 is the least recent item at the back. The claim that O(1) lookup lets the cache treat this node as recently used is a forward-looking statement about the next move rather than a false claim about this step, and it does not state the move as already done. No false values, counts, or line numbers appear.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 577,
+    "outputTokens": 189,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000158
+  }
+}

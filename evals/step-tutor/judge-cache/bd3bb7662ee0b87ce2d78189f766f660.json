@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly states that key 5 is re-inserted with 5 mod 16 = slot 5, matching what_happens. However, it claims the load 'drops to 38%' as a result of this step, but changed_variables is empty, so the load does not change here. The facts show a 38% load at this step, so this claim is false for this step.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 838,
+    "outputTokens": 654,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000416
+  }
+}

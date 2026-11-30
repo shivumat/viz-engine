@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly states mid is index 7 holding 56 and that the active range is 5 to 9. However, it then claims 'mid is index 5, holding 23', which contradicts the facts: mid is 7 and array[5] is 23 is lo, not mid. This is a false value claim, so the output fails the rubric.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 559,
+    "outputTokens": 122,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000122
+  }
+}

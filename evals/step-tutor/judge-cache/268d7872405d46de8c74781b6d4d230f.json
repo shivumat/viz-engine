@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly cites 6² = 36 > 30 and the line hi = mid - 1, and ans = 5 matches the facts. However, it says this step moves hi down to mid - 1, while the facts list changed_variables as only lo and mid, and show hi still at 6. That claim about hi changing at this step conflicts with the given facts, so it is false for this step.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 600,
+    "outputTokens": 614,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000373
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says mid is index 7 holding 56, which matches the facts (mid=7, array[7]=56). It then says the midpoint of range 5 to 9 is computed as index 7, which is correct since floor((5+9)/2)=7. However, it claims 'By now, mid is index 5, holding 23', which contradicts the facts: mid is 7 at this step, and index 5 (value 23) is lo, not mid. That is a false claim about the current state, so the output fails.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 559,
+    "outputTokens": 174,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000148
+  }
+}

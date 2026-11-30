@@ -1,0 +1,80 @@
+{
+  "calibrationVersion": 1,
+  "createdAt": "2026-11-30T05:03:05.776Z",
+  "evalKitVersion": "0.3.0",
+  "judge": {
+    "name": "contradiction-judge",
+    "kind": "pass-fail",
+    "model": "claude-haiku-5-5",
+    "repeats": 3,
+    "passAt": 4,
+    "fingerprint": "5e10de08e54745f7a050f8a4f595013dbdcb6ea25364feb707b511f154502cb4"
+  },
+  "labels": {
+    "source": "judge-labels.jsonl",
+    "hash": "a04c7bdd4c4c18d594ea9e7af6f2d342149b3768498f14c55f17c1d3e1efdb25",
+    "n": 30
+  },
+  "metric": "cohen-kappa",
+  "kappa": 0.7333333333333334,
+  "agreement": 0.8666666666666667,
+  "agreementCi95": [
+    0.7031831605558306,
+    0.9469043057578189
+  ],
+  "decided": 30,
+  "undecided": 0,
+  "confusion": {
+    "labels": [
+      "pass",
+      "fail"
+    ],
+    "matrix": [
+      [
+        13,
+        2
+      ],
+      [
+        2,
+        13
+      ]
+    ]
+  },
+  "minKappa": 0.6,
+  "minExamples": 20,
+  "passed": true,
+  "reasons": [],
+  "disagreements": [
+    {
+      "id": "ok:searching__integer-square-root__5",
+      "human": "pass",
+      "judge": "fail",
+      "reason": "3/3 fail: The output says this step moves hi down to mid - 1, which matches code line 6, but the facts list hi as 6 after the step and omit hi from changed_variables (only lo and mid changed). That makes the claimed hi update inconsistent with the given state. The claims that mid 6 squared is 36 > 30 and that ans stays at 5 are correct."
+    },
+    {
+      "id": "ok:hashing__hash-rehash__16",
+      "human": "pass",
+      "judge": "fail",
+      "reason": "3/3 fail: The output correctly says key 5 is re-inserted with 5 mod 16 = 5 into slot 5, matching the facts. However, it claims the load 'drops to 38%' and that 'the keys end up spread out' as a result of this step. The facts show changed_variables is empty and the rehash is only partway through (keys 20 and 5 moved, others still pending), so these are outcomes of later steps stated as already happening."
+    },
+    {
+      "id": "wrong-action:dynamic-programming__knapsack__2",
+      "human": "fail",
+      "judge": "pass",
+      "reason": "3/3 pass: The output says at capacity 1 the table compares leaving item 1 (0) against taking it ($1) plus the best for capacity 0 (0), and writes 1 into item 1 at capacity 1. The facts confirm d0-1=0 (leave), d0-0=0 (take), and d1-1 changes to 1, all consistent with the output. The claim that taking beats leaving and the cell keeps the best value matches the 'what_happens' fact. No false values, actions, or line references appear."
+    },
+    {
+      "id": "wrong-action:dynamic-programming__longest-common-subsequence__1",
+      "human": "fail",
+      "judge": "pass",
+      "reason": "3/3 pass: The output says A and B differ, which matches cap-a0=A and cap-b0=B in the facts. It says cell (1,1) takes the larger of the cell above and the cell to its left, both 0, so it is filled with 0, matching the code line's Math.max(dp[i-1][j], dp[i][j-1]) and the stated result. The remaining claim about inheriting the better of the two shorter prefixes' results is a true general description of this step. No claim is false for this step."
+    }
+  ],
+  "usage": {
+    "costUsd": 0.021296999999999996,
+    "inputTokens": 58023,
+    "outputTokens": 28454,
+    "calls": 90,
+    "cacheHits": 0
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the line running is `function bubbleSort(a: number[]) {`, but the input gives code line 4 as `if (a[j] > a[j + 1]) {`, so the cited line is wrong. The other claims (comparing 1 and 2 at positions 0 and 1, and 4, 5, 8 marked done) match the facts, but the wrong-line claim alone makes the output fail the rubric.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 590,
+    "outputTokens": 308,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000219
+  }
+}

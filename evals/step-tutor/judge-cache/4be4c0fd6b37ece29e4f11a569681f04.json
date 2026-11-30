@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly says square 2 has jump length 1, reaches square 3, and leaves reach at 4. However, its final sentence claims that 'from square 4 we reach at most 4' 'by now', but the facts show i=2 is the current index and square 4 (nums[4]=0) has not been processed yet. That treats a later step's outcome as already happened, which the rubric fails.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 784,
+    "outputTokens": 521,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000344
+  }
+}

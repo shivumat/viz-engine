@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says 'At n = 17, the chart shows the quadratic curve at 256 steps', but the step facts show the current step is n = 16, where n² is 256; n = 17 is a later step not yet reached, so this is a false claim about the current state. It also mislabels the value as being at n = 17 when the chart reads 256 at n = 16. The other claims (n log n at 64, n at 16, log n at 4, pairwise loop is n×n) are consistent with the facts, but the n = 17 claim is a wrong value/index.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 618,
+    "outputTokens": 192,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000163
+  }
+}

@@ -27,5 +27,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter "@shivumat/visualizer..." run build
+      # The Step Tutor judge still agrees with people: rebuilds the calibration set and re-measures
+      # κ from the committed judge cache. No API key here, so it can never spend.
+      - run: pnpm -C apps/visualizer run eval:judge:check
       - run: pnpm -C apps/visualizer exec playwright install --with-deps chromium
       - run: pnpm -C apps/visualizer run test:e2e

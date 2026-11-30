@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output claims the code line running is `root = new Map<string, Trie>(); end = false;`, but the input's code line is line 3, the insert method `insert(w: string) { let n: Trie = this; for (const c of w) n = n.child(c); n.end = true; }`. That is a wrong line of code, so the output fails the rubric. The checkmark on the 't' node for ",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 541,
+    "outputTokens": 145,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000132
+  }
+}

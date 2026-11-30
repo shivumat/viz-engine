@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly states 15 mod 7 = 1 and that bucket 1 is highlighted, matching the facts. The claim that 15 is 'the smallest value in play' is false, since the facts give no such information and the key 15 is not stated as the minimum; this is an unsupported false reason for the step. The remaining claim about lookups searching bucket 1 is a general truth, not a false statement about this step.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 610,
+    "outputTokens": 151,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000142
+  }
+}

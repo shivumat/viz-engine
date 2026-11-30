@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly states that mid is 6, that 36 exceeds 30, and that ans stays at 5. However, it claims this step moves hi down to mid - 1, while the facts list changed_variables as only lo and mid and show hi = 6 with no change. That claim contradicts the given state, so the output makes a false claim about this step.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 600,
+    "outputTokens": 651,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000391
+  }
+}

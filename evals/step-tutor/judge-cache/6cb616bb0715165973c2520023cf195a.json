@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the smaller child, 20 at index 1, is compared with 40 at the root (index 0). The facts give i=0, child=1, the root value 40 from the previous step, and what_happens says 20 is the smaller child and is smaller than 40, so they swap. The closing remark about restoring the min-heap rule is a general, true statement and makes no false claim about this step or a later one.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 649,
+    "outputTokens": 350,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000245
+  }
+}

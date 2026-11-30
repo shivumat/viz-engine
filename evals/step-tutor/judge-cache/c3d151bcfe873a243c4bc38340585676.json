@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the algorithm tests row 3, column 3 and finds it attacked by the queen in row 1 along a diagonal, which matches the facts (the queen at row 1 column 1 lies on that diagonal). It says the square is skipped, matching the `continue` on line 8, and that no backtracking has happened yet, matching backtracks = 0. It makes no claim about a later step, so every claim is true for this step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 584,
+    "outputTokens": 493,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 559,
+    "costUsd": 0.000375
+  }
+}

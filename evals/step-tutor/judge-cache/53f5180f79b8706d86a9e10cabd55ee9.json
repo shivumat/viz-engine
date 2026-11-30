@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output claims the line running is `function reverse(head: ListNode | null) {`, but the input states code_line is number 4, `const next = curr.next;`. That is the wrong line of code, which the rubric explicitly lists as a failure. The other claims (next is null, curr is node 5) are consistent with the facts.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 604,
+    "outputTokens": 121,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000126
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says A and B differ, which matches cap-a0=A and cap-b0=B in the facts. It says cell (1,1) takes the larger of the cell above and the cell to its left, both 0, so it is filled with 0, matching the code line's Math.max(dp[i-1][j], dp[i][j-1]) and the stated result. The remaining claim about inheriting the better of the two shorter prefixes' results is a true general description of this step. No claim is false for this step.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 928,
+    "outputTokens": 407,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000302
+  }
+}

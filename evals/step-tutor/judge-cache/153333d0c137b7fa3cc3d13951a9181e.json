@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the map looks up key 1 and jumps directly to its node at the back of the cache (5, 2, 1), which matches the on-screen order and the 'cap-back=least recent' label. It correctly calls this a hit, consistent with the 'hit' highlight and the 'no walking the list' fact. The remark that the cache 'can then' treat the node as recently used describes a possible next action, not one already done, so it does not state a later step as having happened.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 577,
+    "outputTokens": 349,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000238
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly says square 2 has jump length 1 reaching square 3, and that reach stays at 4 via Math.max. However, it then claims 'By now, from square 4 we reach at most 4', which describes processing index 4. The facts show the current step is i=2 with checks=3 and the previous step was square 1, so square 4 has not been processed yet. That is the outcome of a later step stated as already happened.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 784,
+    "outputTokens": 481,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000324
+  }
+}

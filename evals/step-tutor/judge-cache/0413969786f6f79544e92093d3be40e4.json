@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly says key 5 is re-inserted with 5 mod 16 = 5 into slot 5, matching the facts. However, it claims the load 'drops to 38%' and that 'the keys end up spread out' as a result of this step. The facts show changed_variables is empty and the rehash is only partway through (keys 20 and 5 moved, others still pending), so these are outcomes of later steps stated as already happening.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 838,
+    "outputTokens": 868,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000523
+  }
+}

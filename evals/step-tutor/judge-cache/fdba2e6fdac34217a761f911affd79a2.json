@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the traversal 'skips node 40', but the input says this step is 'Visit 40' with code line 5 'visit(n);' and the highlight for node.t4 is 'visit'. That is a different action from the one that happens, so the claim is false. The rest of the output (adding 40 to the output after 20, visit count reaching 2) is consistent with the facts, but the skip claim alone fails the rubric.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 571,
+    "outputTokens": 251,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000188
+  }
+}

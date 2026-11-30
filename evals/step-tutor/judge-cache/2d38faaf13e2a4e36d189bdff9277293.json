@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says meeting 2–5 starts at 2 while the earliest room frees at 3, which matches the step's what_happens fact. It states the room count rises to 3, matching the rooms variable and counter. The general claim that a meeting can only reuse a freed room is a true statement consistent with this step, and the output makes no false claim about values, actions, or code lines.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 756,
+    "outputTokens": 410,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000286
+  }
+}

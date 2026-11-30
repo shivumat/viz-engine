@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output says the smaller child 20 at index 1 is compared with 40 at the root (index 0) and they swap, which matches the facts: i=0, child=1, 20 is the smaller child and smaller than 40, and the previous step moved 40 to the root. It makes no claims about later steps, counters, or wrong code lines. The restoration-of-heap-property remark is a true general statement about the step's purpose.",
+    "verdict": "pass"
+  },
+  "usage": {
+    "inputTokens": 649,
+    "outputTokens": 152,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000146
+  }
+}

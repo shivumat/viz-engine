@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly states that 16 at index 4 is less than the target 23, that lo moves to 5, and that the active range becomes indices 5 through 9. However, its final claim that this happens 'because 23 is the smallest value in play' is false: the array contains 2, 5, 8, 12, and 16, all smaller than 23. The actual reason is only that 16 < 23, so this false justification violates the rubric.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 538,
+    "outputTokens": 430,
+    "cacheReadTokens": 559,
+    "cacheWriteTokens": 0,
+    "costUsd": 0.000274
+  }
+}
