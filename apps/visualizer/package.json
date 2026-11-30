@@ -40,7 +40,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.1",
-    "@shivumat/eval-kit": "0.3.0",
+    "@shivumat/eval-kit": "0.3.2",
     "@shivumat/llm-client": "0.3.1",
     "@types/node": "24.19.2",
     "@types/react": "19.3.0",
