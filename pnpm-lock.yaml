@@ -79,8 +79,8 @@ importers:
         specifier: 1.65.1
         version: 1.65.1
       '@shivumat/eval-kit':
-        specifier: 0.3.0
-        version: 0.3.0
+        specifier: 0.3.2
+        version: 0.3.2
       '@shivumat/llm-client':
         specifier: 0.3.1
         version: 0.3.1(@opentelemetry/api@1.10.0)
@@ -759,8 +759,8 @@ packages:
       prettier: ^3.10.0
       typescript: ~6.0.3
 
-  '@shivumat/eval-kit@0.3.0':
-    resolution: {integrity: sha512-j7t4YWtmbDKfwMuQ11UVgmdEVSOeuSPnvIg0TuqYU7N95oUkxvMKVjTSW1EXgt6eLsCqpP9miURidxSwvK81qQ==}
+  '@shivumat/eval-kit@0.3.2':
+    resolution: {integrity: sha512-XDYaqD9U0UdsHPsf4BEBgj5Ufu0LaPV8fBTXzP6sG9BAXRB0SwMY17r+2QcKLr5r51rZU0gi3Va6Z9aPIMX9VQ==}
     engines: {node: '>=24'}
     hasBin: true
 
@@ -2128,7 +2128,7 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@shivumat/eval-kit@0.3.0':
+  '@shivumat/eval-kit@0.3.2':
     dependencies:
       zod: 4.6.7
 
