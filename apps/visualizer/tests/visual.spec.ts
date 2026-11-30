@@ -6,8 +6,9 @@
  *   (fonts and anti-aliasing differ). Locally and in the main e2e job these tests are skipped;
  *   the `visual` CI job runs them with VR=1.
  * - Reduced motion on and CSS animations off, so every shot is a step at rest.
- * - The WebGL canvas is masked: its pixels have their own test, and software rendering is not
- *   guaranteed to be bit-identical. The HTML numbers over it are still compared.
+ * - The WebGL canvas is masked: software rendering is not guaranteed to be bit-identical. The
+ *   mask covers the canvas's whole box, numbers over it included; the e2e suite checks those
+ *   (the formula text, and the pixel colour of the filled column).
  */
 import { expect, test } from "@playwright/test";
 
