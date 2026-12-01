@@ -52,7 +52,9 @@ jobs:
         run: pnpm -C apps/visualizer exec size-limit
       - name: Start the production server and warm it up
         # Lighthouse's simulated throttling charges a cold server's first responses to the first
-        # page it measures, so every page is requested once before measuring.
+        # page it measures, so every page is requested once before measuring. Then one throwaway
+        # Lighthouse run: the runner's first Chrome launch runs everything several times slower
+        # (on shivumat.me it scored one page 50, with 5 s of TBT), and its report is discarded.
         run: |
           (pnpm -C apps/visualizer exec next start -p 4310 > next.log 2>&1 &)
           for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:4310/ && break; sleep 1; done
@@ -60,6 +62,10 @@ jobs:
                    /backtracking/n-queens /dynamic-programming/knapsack /complexity/big-o-growth; do
             curl -sf -o /dev/null "http://localhost:4310$p"
           done
+          cd apps/visualizer
+          LH=$(node -p 'require("module").createRequire(require.resolve("@lhci/cli/package.json")).resolve("lighthouse/cli/index.js")')
+          node "$LH" http://localhost:4310/ --quiet \
+            --chrome-flags="--headless=new --no-sandbox" --output=json --output-path="$RUNNER_TEMP/warm-up.json"
       # Collect, keep the reports, then assert: `autorun` skips the upload when an assertion
       # fails, which is exactly when the reports are needed.
       - name: Lighthouse (phone)
