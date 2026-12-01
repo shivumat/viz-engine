@@ -1,4 +1,12 @@
 /* Visualizer layout on @shivumat/tokens. The step sentence leads; the array is the stage. */
+/* The lab mood's display face, loaded by next/font in app/layout.tsx (preloaded, with a
+   metric-matched fallback); the rest of the token's stack is kept behind it. */
+[data-mood="lab"] {
+  --tk-font-display:
+    var(--vz-font-display), "IBM Plex Sans", "IBM Plex Sans Fallback", ui-sans-serif, system-ui,
+    sans-serif;
+}
+
 body {
   margin: 0;
   background: var(--tk-bg);

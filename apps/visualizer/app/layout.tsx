@@ -3,7 +3,6 @@ import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
-import "@fontsource-variable/bricolage-grotesque/wght.css";
 import "@shivumat/tokens/tokens.css";
 import "@shivumat/tokens/viz.css";
 import "@shivumat/tokens/base.css";
@@ -16,11 +15,28 @@ import "./globals.css";
 
 import { moods, toHex } from "@shivumat/tokens";
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteAnalytics } from "../components/SiteAnalytics";
 import { benchCss } from "../lib/bench-theme";
 import { LAUNCHED, SITE_NAME, SITE_URL } from "../lib/site";
+
+/**
+ * The lab mood's display face (the bench's narration and titles). Loaded through next/font, not
+ * the fontsource stylesheet, for two things the stylesheet can't do: a preload, so the face is
+ * usually there before first paint, and a fallback with Bricolage's metrics, so text set in the
+ * fallback takes the same space. Without them, the swap re-wrapped the narration into a larger
+ * box after the scripts had run, and Lighthouse counted that late repaint as the page's LCP.
+ * Same file as before (latin subset, variable weight); globals.css points --tk-font-display at it.
+ */
+const display = localFont({
+  src: "../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2",
+  weight: "200 800",
+  display: "swap",
+  variable: "--vz-font-display",
+  adjustFontFallback: "Arial",
+});
 
 export const metadata: Metadata = {
   title: { default: "DSA Visualizer", template: "%s · DSA Visualizer" },
@@ -42,7 +58,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-mood="marginalia">
+    <html lang="en" data-mood="marginalia" className={display.variable}>
       <head>
         {/* Bench theme: token values, generated at build time (lib/bench-theme.ts). */}
         <style dangerouslySetInnerHTML={{ __html: benchCss }} />
