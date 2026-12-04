@@ -1,0 +1,5 @@
+# The judge is pinned to Haiku, the model its calibration was measured with.
+default: [claude-haiku-5-5]
+routes:
+  - task: eval-kit.judge.*
+    models: [claude-haiku-5-5]

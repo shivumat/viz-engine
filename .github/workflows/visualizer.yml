@@ -8,6 +8,7 @@ on:
       - "apps/visualizer/**"
       - "packages/**"
       - "evals/**"
+      - "!evals/gateway/**"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
