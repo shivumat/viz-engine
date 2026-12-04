@@ -5,13 +5,15 @@
 # zeros = no key set up yet).
 #
 # A run re-judges the 30 labelled explanations 3 times each on Haiku, about 90 calls and a few
-# cents. The caps stop a runaway loop; the eval file adds its own $0.50 ledger.
+# cents. The judge sends calls in parallel (4 workers, 3 repeats each), so the burst allows a whole
+# run: at 20 the gateway refused 16 calls and the run failed. The dollar caps stop a runaway loop;
+# the eval file adds its own $0.50 ledger.
 global: { dailyUsd: 1 }
 projects:
   - id: viz-engine
     keys:
       - sha256: "d446974e46c26d9a16dda42c9291f5fcd204f4129e5b690df1b94a2a2afd8e5f"
         label: "2026-12-04"
-    limits: { requestsPerMinute: 120, burst: 20 }
+    limits: { requestsPerMinute: 600, burst: 120 }
     budgets:
       dailyUsd: 0.5
