@@ -1,0 +1,17 @@
+# llm-gateway config for the Step Tutor judge's live re-measurement in CI (D51). The gateway runs
+# inside the job (shivumat/config gateway-eval.yml) and reads this folder. Only the SHA-256 of the
+# key lives here; the key itself is the LLM_GATEWAY_KEY Actions secret. `node
+# scripts/gateway-key.mjs` makes a new key, stores it as that secret and writes its hash below (all
+# zeros = no key set up yet).
+#
+# A run re-judges the 30 labelled explanations 3 times each on Haiku, about 90 calls and a few
+# cents. The caps stop a runaway loop; the eval file adds its own $0.50 ledger.
+global: { dailyUsd: 1 }
+projects:
+  - id: viz-engine
+    keys:
+      - sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+        label: "not set up yet"
+    limits: { requestsPerMinute: 120, burst: 20 }
+    budgets:
+      dailyUsd: 0.5

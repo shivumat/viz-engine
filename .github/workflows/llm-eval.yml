@@ -1,0 +1,41 @@
+name: llm-eval
+
+# The Step Tutor's contradiction judge re-measured live against the 30 human labels, every call
+# through llm-gateway (D51). The gateway runs inside the job with evals/gateway as its config, so
+# the run is capped by the gateway's budgets and the job summary shows its cost per task. It uses
+# an empty judge cache, so it checks today's model, not the committed answers (visualizer.yml
+# already re-checks those for free).
+#
+# Paid (about 90 Haiku calls, a few cents) and about 3 Actions minutes (D49), so it runs only on
+# pull requests that change the judge or its labels, and by hand. Grading all 100 published
+# explanations stays a manual, owner-approved run (pnpm -C apps/visualizer eval:judge).
+on:
+  pull_request:
+    paths:
+      - apps/visualizer/evals/step-tutor-judge.eval.ts
+      - apps/visualizer/scripts/plant.ts
+      - evals/step-tutor/judge-labels.jsonl
+      - evals/step-tutor/judge-calibration.json
+      - evals/gateway/**
+      - .github/workflows/llm-eval.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: llm-eval-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live-eval:
+    uses: shivumat/config/.github/workflows/gateway-eval.yml@v0.5.0
+    with:
+      run: >-
+        pnpm --filter "@shivumat/visualizer^..." run build &&
+        STEP_TUTOR_JUDGE_CACHE="$RUNNER_TEMP/judge-cache" pnpm -C apps/visualizer run eval:judge:check
+      config-dir: evals/gateway
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      LLM_GATEWAY_KEY: ${{ secrets.LLM_GATEWAY_KEY }}
+      GATEWAY_DATABASE_URL: ${{ secrets.GATEWAY_DATABASE_URL }}

@@ -13,7 +13,11 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineEval, fromExamples, judge, type JudgeClient } from "@shivumat/eval-kit";
-import { AnthropicProvider, createBudgetLedger, createLlmClient } from "@shivumat/llm-client";
+import {
+  AnthropicProvider,
+  createBudgetLedger,
+  createLlmClientFromEnv,
+} from "@shivumat/llm-client";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -38,11 +42,13 @@ export const RUBRIC = [
 ].join(" ");
 
 // Made on first use, so a cache-only check never needs an API key. The ledger is a hard cap.
-let client: ReturnType<typeof createLlmClient> | undefined;
+// LLM_TRANSPORT=gateway (with LLM_GATEWAY_URL and LLM_GATEWAY_KEY) sends the calls through
+// llm-gateway instead of straight to Anthropic, which is how CI runs it (D51).
+let client: ReturnType<typeof createLlmClientFromEnv> | undefined;
 const lazyClient: JudgeClient = {
   complete: (request) =>
-    (client ??= createLlmClient({
-      provider: new AnthropicProvider(),
+    (client ??= createLlmClientFromEnv({
+      provider: () => new AnthropicProvider(),
       defaultModel: "claude-haiku-5-5",
       // A hard cap per run; JUDGE_BUDGET_USD raises it for the 100-step run.
       ledger: createBudgetLedger({ perRunUsd: Number(process.env["JUDGE_BUDGET_USD"] ?? 0.5) }),
@@ -68,7 +74,9 @@ export default defineEval<Record<string, unknown>, string, never>({
       // those decided nothing. Neither the fingerprint nor the cache key includes this, so the
       // calibration stays valid and only the cut-off calls are asked again.
       maxOutputTokens: 2000,
-      cache: here("../../../evals/step-tutor/judge-cache"),
+      // STEP_TUTOR_JUDGE_CACHE points the cache elsewhere; an empty folder makes every call real
+      // (the CI re-measurement through the gateway).
+      cache: process.env["STEP_TUTOR_JUDGE_CACHE"] ?? here("../../../evals/step-tutor/judge-cache"),
       calibration: here("../../../evals/step-tutor/judge-calibration.json"),
     }),
   ],
