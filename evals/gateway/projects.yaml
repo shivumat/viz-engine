@@ -10,8 +10,8 @@ global: { dailyUsd: 1 }
 projects:
   - id: viz-engine
     keys:
-      - sha256: "0000000000000000000000000000000000000000000000000000000000000000"
-        label: "not set up yet"
+      - sha256: "d446974e46c26d9a16dda42c9291f5fcd204f4129e5b690df1b94a2a2afd8e5f"
+        label: "2026-12-04"
     limits: { requestsPerMinute: 120, burst: 20 }
     budgets:
       dailyUsd: 0.5
