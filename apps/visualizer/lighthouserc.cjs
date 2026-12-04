@@ -28,6 +28,11 @@ module.exports = {
       numberOfRuns: 3,
       settings: {
         ...(desktop ? { preset: "desktop" } : {}),
+        // The phone's CPU slowdown, fitted to this runner (scripts/lh-cpu-multiplier.mjs); CI
+        // sets it, and a local run keeps Lighthouse's default of 4.
+        ...(!desktop && process.env.LH_CPU_MULTIPLIER
+          ? { throttling: { cpuSlowdownMultiplier: Number(process.env.LH_CPU_MULTIPLIER) } }
+          : {}),
         chromeFlags: "--headless=new --no-sandbox",
       },
     },
@@ -46,7 +51,8 @@ module.exports = {
     },
     upload: {
       target: "filesystem",
-      outputDir: `.lighthouseci/report-${desktop ? "desktop" : "mobile"}`,
+      // Outside .lighthouseci, which the next form factor's `collect` clears.
+      outputDir: `lighthouse-reports/${desktop ? "desktop" : "mobile"}`,
     },
   },
 };

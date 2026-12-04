@@ -76,6 +76,20 @@ jobs:
           LH=$(node -p 'require("module").createRequire(require.resolve("@lhci/cli/package.json")).resolve("lighthouse/cli/index.js")')
           node "$LH" http://localhost:4310/ --quiet \
             --chrome-flags="--headless=new --no-sandbox" --output=json --output-path="$RUNNER_TEMP/warm-up.json"
+      - name: Fit the phone's CPU slowdown to this runner
+        # Runner speed varies by almost 2x (benchmarkIndex 2,150 to 3,883), and Lighthouse's
+        # simulated phone is the runner's CPU slowed 4x, so a slow runner failed pages near the
+        # phone bar on its own. One more run (the warm-up's first Chrome launch is too slow to
+        # measure with) reads the runner's speed; scripts/lh-cpu-multiplier.mjs scales the slowdown
+        # to the runner the bar was set on, never above 4.
+        working-directory: apps/visualizer
+        run: |
+          LH=$(node -p 'require("module").createRequire(require.resolve("@lhci/cli/package.json")).resolve("lighthouse/cli/index.js")')
+          node "$LH" http://localhost:4310/ --quiet --only-categories=performance \
+            --chrome-flags="--headless=new --no-sandbox" --output=json --output-path="$RUNNER_TEMP/calibrate.json"
+          M=$(node scripts/lh-cpu-multiplier.mjs "$RUNNER_TEMP/calibrate.json" 2> "$RUNNER_TEMP/calibrate.txt")
+          echo "LH_CPU_MULTIPLIER=$M" >> "$GITHUB_ENV"
+          echo "Lighthouse phone: $(cat "$RUNNER_TEMP/calibrate.txt")" >> "$GITHUB_STEP_SUMMARY"
       # Collect, keep the reports, then assert: `autorun` skips the upload when an assertion
       # fails, which is exactly when the reports are needed.
       - name: Lighthouse (phone)
@@ -99,9 +113,9 @@ jobs:
         if: always()
         with:
           name: lighthouse-reports
-          path: apps/visualizer/.lighthouseci/
-          # .lighthouseci is a dot-folder, which upload-artifact skips unless told otherwise.
-          include-hidden-files: true
+          # One folder per form factor (lighthouserc.cjs). .lighthouseci holds only the last
+          # form factor's raw runs, because each `collect` clears it.
+          path: apps/visualizer/lighthouse-reports/
           if-no-files-found: ignore
 
   # Visual regression (D48): 32 screenshots against baselines made in this exact container, so
