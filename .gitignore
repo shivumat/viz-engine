@@ -28,3 +28,4 @@ apps/visualizer/.tutor/
 
 # Lighthouse CI reports (written by lhci in apps/visualizer)
 apps/visualizer/.lighthouseci/
+apps/visualizer/lighthouse-reports/
