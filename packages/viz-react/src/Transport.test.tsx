@@ -10,7 +10,7 @@ import { Transport } from "./instruments.js";
 
 const player = {} as Player;
 const state = (index: number): PlayerState => ({
-  mode: "paused",
+  mode: "idle",
   index,
   progress: 0,
   speed: 1,
