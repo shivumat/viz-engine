@@ -9,7 +9,7 @@ A TypeScript engine that turns any algorithm, written as a generator, into a scr
 [![ci](https://github.com/shivumat/viz-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/shivumat/viz-engine/actions/workflows/ci.yml)
 ![status: active](https://img.shields.io/badge/status-active-brightgreen)
 
-**Try it:** https://visualizer-nine-alpha.vercel.app (58 algorithms in 17 topics). Step back, scrub, compare sorts, answer "what happens next?", and ask the Tutor about any step.
+**Try it:** https://visualizer-nine-alpha.vercel.app (57 algorithms in 17 topics). Step back, scrub, compare sorts, answer "what happens next?", and ask the Tutor about any step.
 
 ## Run it locally
 
