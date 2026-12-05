@@ -84,7 +84,7 @@ Every number links to how it was measured.
 | Trace memory, 151,513 steps (bubble sort, n = 450) | 94 MB, against 580 MB for full snapshots | [Trace recorder note](docs/notes/trace-recorder.md#measured-151513-steps-bubble-sort-on-450-values-node-24) |
 | Random access to any step, p95                     | 0.029 ms                                 | Same run                                                                                                    |
 | Mobile INP at 4× CPU slowdown, worst of 6 pages    | 192 ms (bar: under 200 ms)               | [v0.3 go/no-go](docs/notes/v0.3-go-no-go.md#mobile-inp-at-4-cpu)                                            |
-| Step Tutor contradictions                          | 0 of 100 hand-checked steps              | [Eval report](https://www.shivumat.me/evals/step-tutor), [method](docs/evals/step-tutor.md)                 |
+| Step Tutor contradictions                          | 1 of 100 hand-checked steps (withdrawn)  | [Eval report](https://www.shivumat.me/evals/step-tutor), [method](docs/evals/step-tutor.md)                 |
 | Tutor judge agreement with hand labels             | κ 0.733 on 30 labels                     | [Method](docs/evals/step-tutor.md), run live in CI                                                          |
 
 CI also fails a pull request below Lighthouse 0.9 on a phone, 0.95 on desktop or 100 for accessibility on 8 pages, on any axe violation, or past the first-load JavaScript budgets in [`.size-limit.js`](apps/visualizer/.size-limit.js).
