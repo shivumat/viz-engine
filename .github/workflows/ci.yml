@@ -1,7 +1,11 @@
 name: ci
 
-# Pull requests, plus a weekly full run (Node 24 and 26) and manual runs. Not on push to main:
-# Actions minutes are capped (D49), and main only receives merged, already-checked PRs.
+# Pull requests, plus a weekly full run (Node 24 and 26) and manual runs.
+#
+# This is a copy of shivumat/config's reusable node-ci.yml (v0.4.0), not a call to it: viz-engine
+# is public and config is private, and GitHub doesn't let a public repo call a private repo's
+# reusable workflow (the call failed as a "workflow file issue" once this repo went public).
+# Keep the steps in step with config when it changes.
 on:
   pull_request:
   schedule:
@@ -16,5 +20,45 @@ permissions:
   contents: read
 
 jobs:
-  ci:
-    uses: shivumat/config/.github/workflows/node-ci.yml@v0.4.0
+  build:
+    name: lint · typecheck · test · build (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ${{ fromJSON(github.event_name == 'pull_request' && '["24"]' || '["24", "26"]') }}
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history for the secret scan.
+          fetch-depth: 0
+      # The secret scan runs first, once per run (the first leg), from the gitleaks binary verified
+      # against its checksums file.
+      - name: Install gitleaks
+        if: ${{ strategy.job-index == 0 }}
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          file="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$file" "$base/$file"
+          curl -sSfL -o checksums.txt "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          grep " $file\$" checksums.txt | sha256sum -c -
+          tar -xzf "$file" gitleaks
+          rm -f "$file" checksums.txt
+      - name: Scan full git history
+        if: ${{ strategy.job-index == 0 }}
+        # HEAD only: scan the history of the commit under test, not other fetched branches.
+        run: ${{ runner.temp }}/gitleaks git --log-opts=HEAD --redact --verbose --exit-code 1 .
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run --if-present lint
+      - run: pnpm run --if-present typecheck
+      - run: pnpm run --if-present test
+      - run: pnpm run --if-present build
