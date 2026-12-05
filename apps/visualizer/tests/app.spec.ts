@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { CATALOG } from "../lib/catalog";
+import { LAUNCHED } from "../lib/site";
 
 const pages = ["/", "/sorting/compare", ...CATALOG.map(({ meta }) => `/${meta.topic}/${meta.id}`)];
 const viewports = [
@@ -448,8 +449,11 @@ test("SEO: sitemap lists every page, pages carry OG images, canonical and JSON-L
   expect(ld["@type"]).toBe("LearningResource");
   const img = await request.get("/graphs/dijkstra/opengraph-image");
   expect(img.headers()["content-type"]).toBe("image/png");
-  // Not indexable until launch.
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  // Indexable once launched (lib/site.ts LAUNCHED); noindex before.
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    LAUNCHED ? /^index, follow$/ : /noindex/,
+  );
 });
 
 test.describe("lab mood on the bench (D40)", () => {

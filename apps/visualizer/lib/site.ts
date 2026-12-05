@@ -2,7 +2,7 @@
  * Where the site lives and whether it is launched. Until launch (D37, week 10) every page
  * carries noindex; flipping LAUNCHED is the one change that makes the site indexable.
  */
-export const LAUNCHED = false;
+export const LAUNCHED = true;
 
 export const SITE_URL = (
   process.env["NEXT_PUBLIC_SITE_URL"] ??
