@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Link href="/" className="vz-brand">
             DSA Visualizer
           </Link>
-          <span className="vz-badge">preview</span>
+          {LAUNCHED ? null : <span className="vz-badge">preview</span>}
         </header>
         <main id="main" className="vz-main">
           {children}
