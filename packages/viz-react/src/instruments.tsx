@@ -171,7 +171,11 @@ export interface TransportProps {
   speeds?: readonly number[];
 }
 
-/** Media-style transport: icon buttons (with names), a round Play, speed as a segmented control. */
+/**
+ * Media-style transport: icon buttons (with names), a round Play, speed as a segmented control.
+ * The step buttons use aria-disabled, not disabled: a button disabled while it has focus (Previous
+ * on reaching step 1) drops keyboard focus to the page (found in the NVDA + Firefox pass, Dec 2026).
+ */
 export function Transport({ state, player, speeds = [0.5, 1, 2, 4] }: TransportProps) {
   const last = state.length - 1;
   const atStart = state.index === 0 && state.progress === 0;
@@ -183,8 +187,8 @@ export function Transport({ state, player, speeds = [0.5, 1, 2, 4] }: TransportP
         <button
           type="button"
           className="vr-icon-button"
-          onClick={() => player.seek(0)}
-          disabled={atStart}
+          onClick={() => !atStart && player.seek(0)}
+          aria-disabled={atStart || undefined}
           aria-label="First step"
           title="First step (Home)"
         >
@@ -193,8 +197,8 @@ export function Transport({ state, player, speeds = [0.5, 1, 2, 4] }: TransportP
         <button
           type="button"
           className="vr-icon-button"
-          onClick={() => player.stepBack()}
-          disabled={atStart}
+          onClick={() => !atStart && player.stepBack()}
+          aria-disabled={atStart || undefined}
           aria-label="Previous step"
           title="Previous step (←)"
         >
@@ -212,8 +216,8 @@ export function Transport({ state, player, speeds = [0.5, 1, 2, 4] }: TransportP
         <button
           type="button"
           className="vr-icon-button"
-          onClick={() => player.stepForward()}
-          disabled={atEnd}
+          onClick={() => !atEnd && player.stepForward()}
+          aria-disabled={atEnd || undefined}
           aria-label="Next step"
           title="Next step (→)"
         >
@@ -222,8 +226,8 @@ export function Transport({ state, player, speeds = [0.5, 1, 2, 4] }: TransportP
         <button
           type="button"
           className="vr-icon-button"
-          onClick={() => player.seek(last)}
-          disabled={atEnd}
+          onClick={() => !atEnd && player.seek(last)}
+          aria-disabled={atEnd || undefined}
           aria-label="Last step"
           title="Last step (End)"
         >
