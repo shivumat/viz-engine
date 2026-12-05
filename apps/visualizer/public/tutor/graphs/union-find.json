@@ -29,7 +29,7 @@
     "In this step, find(0) starts at node 0, sees that its parent is itself, and so identifies 0 as the root. The union(0, 6) call needs the root of each element's set, so that it can join the two sets by their roots.",
     "The step runs find(6) for union(0, 6), following parents from node 6 through node 4 up to the root 0. Finding each element's root first lets union tell whether 0 and 6 already share a set, and path compression (line 2) shortens the route for later lookups.",
     "Node 6 now points directly at the root 0, so the parent link that used to go through other nodes is replaced by a single link. Flattening the path this way makes later finds on 6 reach the root in one step, keeping operations almost O(1).",
-    "Nodes 0 and 6 are compared and found to share the same root, 0, so no parent pointer is changed. Skipping the join when the roots match keeps the two sets separate from any false merge and avoids creating a cycle.",
+    null,
     "The final step shows the structure holding 2 sets across the eight nodes, after 14 finds, with the last pair, 0 and 6, already sharing root 0. No more joins are needed, so the count of sets stays at 2, which is the number of distinct roots left."
   ]
 }

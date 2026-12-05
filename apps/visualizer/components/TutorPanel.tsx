@@ -112,7 +112,7 @@ export function TutorPanel({
         </p>
         <p className="vz-tutor-provenance">
           Written ahead of time for this input and checked against the step’s data. In 100
-          hand-checked steps, none contradicted the step.{" "}
+          hand-checked steps, one contradicted its step, and it has been withdrawn.{" "}
           <a href={EVAL_URL}>How this was measured</a>
         </p>
       </>
