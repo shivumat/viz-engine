@@ -696,11 +696,12 @@
   fill: currentColor;
 }
 
-.vr-icon-button:hover:not(:disabled) {
+.vr-icon-button:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--tk-raised);
 }
 
-.vr-icon-button:disabled {
+.vr-icon-button:disabled,
+.vr-icon-button[aria-disabled="true"] {
   opacity: 0.35;
   cursor: not-allowed;
 }
@@ -718,7 +719,7 @@
   background: var(--tk-accent-strong);
 }
 
-.vr-icon-button:active:not(:disabled),
+.vr-icon-button:active:not(:disabled, [aria-disabled="true"]),
 .vr-play-button:active {
   transform: scale(0.95);
 }
