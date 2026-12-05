@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" width="1000" height="520" role="img" aria-labelledby="t d">
+  <title id="t">How viz-engine turns an algorithm into frames</title>
+  <desc id="d">An algorithm is a pure generator that yields one step per action, with the code line, a narration sentence, the state, the variables and the cost. The trace recorder stores a patch per step and a full checkpoint every 64 steps, so 151,513 steps take 94 MB instead of 580 MB, and any step is rebuilt with a p95 of 0.029 ms. The player is a state machine driven by an injected clock (play, pause, step, scrub, predict), with a unit test for every transition. Each frame is a pure function of the player's time: step i, step i plus 1 and the progress between them, so dragging back shows exactly the frames seen going forwards. Views draw bars, layers, graphs, grids, code, variables and cost, and each step is also a sentence for screen readers. From the same trace, the Step Tutor shows explanations written ahead of time and checked against each step's data (1 of 100 hand-checked contradicted its step and was withdrawn), and a share link opens any step directly, with a preview image of that step.</desc>
+  <style>
+    .paper { fill: #f1f8fa; }
+    .box { fill: #fbfeff; stroke: #6b7d8b; stroke-width: 1.5; }
+    .box.key { stroke: #005ee3; stroke-width: 2.5; }
+    .band { fill: #e6f0f3; stroke: #6b7d8b; stroke-width: 1; }
+    text { font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; fill: #0b1723; }
+    .h1 { font-family: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+    .title { font-size: 17px; font-weight: 600; }
+    .title.small { font-size: 16px; }
+    .sub, .label { font-size: 13px; fill: #445160; }
+    .sub.accent { fill: #005ee3; }
+    .mono { font-family: "IBM Plex Mono", Consolas, monospace; font-size: 12.5px; fill: #0b1723; }
+    .note { font-size: 12.5px; fill: #445160; }
+    .note.strong { fill: #0b1723; }
+    .edge { fill: none; stroke: #0b1723; stroke-width: 1.5; marker-end: url(#a); }
+    .edge.soft { stroke: #445160; stroke-dasharray: 4 4; marker-end: url(#am); }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0b1723"/></marker>
+    <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#445160"/></marker>
+  </defs>
+  <rect class="paper" width="1000" height="520"/>
+  <text class="h1" x="40" y="50" text-anchor="start">How an algorithm becomes frames</text>
+  <text class="sub" x="40" y="76" text-anchor="start">Record once, rebuild any step on demand, and draw every frame as a pure function of the player's time.</text>
+  <rect class="box " x="40" y="112" width="168" height="150" rx="8"/>
+  <text class="title" x="54" y="140">Algorithm</text>
+  <text class="sub mono" x="54" y="164">function* run(input)</text>
+  <text class="sub" x="54" y="182">one yield per action:</text>
+  <text class="sub" x="54" y="200">code line, narration,</text>
+  <text class="sub" x="54" y="218">state, variables, cost</text>
+  <rect class="box " x="232" y="112" width="184" height="150" rx="8"/>
+  <text class="title" x="246" y="140">Trace recorder</text>
+  <text class="sub mono" x="246" y="164">recordTrace()</text>
+  <text class="sub" x="246" y="182">a patch per step,</text>
+  <text class="sub" x="246" y="200">a checkpoint every 64</text>
+  <text class="sub" x="246" y="218">steps</text>
+  <rect class="box " x="440" y="112" width="176" height="150" rx="8"/>
+  <text class="title" x="454" y="140">Player</text>
+  <text class="sub" x="454" y="164">a state machine on an</text>
+  <text class="sub" x="454" y="182">injected clock: play,</text>
+  <text class="sub" x="454" y="200">pause, step, scrub,</text>
+  <text class="sub" x="454" y="218">predict</text>
+  <rect class="box key" x="640" y="112" width="152" height="150" rx="8"/>
+  <text class="title" x="654" y="140">Frame at t</text>
+  <text class="sub" x="654" y="164">step i, step i + 1</text>
+  <text class="sub" x="654" y="182">and the progress</text>
+  <text class="sub" x="654" y="200">between them</text>
+  <rect class="box " x="816" y="112" width="144" height="150" rx="8"/>
+  <text class="title" x="830" y="140">Views</text>
+  <text class="sub" x="830" y="164">bars, layers,</text>
+  <text class="sub" x="830" y="182">graphs, grids, code,</text>
+  <text class="sub" x="830" y="200">variables, cost</text>
+  <path class="edge " d="M210 187 H226"/>
+  <path class="edge " d="M418 187 H434"/>
+  <path class="edge " d="M618 187 H634"/>
+  <path class="edge " d="M794 187 H810"/>
+  <text class="note strong" x="42" y="290" text-anchor="start">pure and deterministic:</text>
+  <text class="note" x="42" y="308" text-anchor="start">same input, same steps</text>
+  <text class="note strong" x="234" y="290" text-anchor="start">151,513 steps in 94 MB</text>
+  <text class="note" x="234" y="308" text-anchor="start">(full snapshots: 580 MB)</text>
+  <text class="note" x="234" y="326" text-anchor="start">any step, p95 0.029 ms</text>
+  <text class="note strong" x="442" y="290" text-anchor="start">every transition has</text>
+  <text class="note" x="442" y="308" text-anchor="start">a unit test</text>
+  <text class="note strong" x="642" y="290" text-anchor="start">drag back: exactly the</text>
+  <text class="note" x="642" y="308" text-anchor="start">frames you saw forwards</text>
+  <text class="note strong" x="818" y="290" text-anchor="start">each step also a</text>
+  <text class="note" x="818" y="308" text-anchor="start">sentence for screen</text>
+  <text class="note" x="818" y="326" text-anchor="start">readers (aria-live)</text>
+  <rect class="band" x="40" y="378" width="452" height="96" rx="8"/>
+  <text class="title small" x="56" y="406" text-anchor="start">Step Tutor</text>
+  <text class="sub" x="56" y="428" text-anchor="start">Explanations written ahead of time for each preset input,</text>
+  <text class="sub" x="56" y="446" text-anchor="start">each checked against its step's data. No live model calls.</text>
+  <text class="sub accent" x="56" y="464" text-anchor="start">Hand-checked: 1 of 100 contradicted its step, and was withdrawn.</text>
+  <rect class="band" x="508" y="378" width="452" height="96" rx="8"/>
+  <text class="title small" x="524" y="406" text-anchor="start">Share a step</text>
+  <text class="sub" x="524" y="428" text-anchor="start">?step=N opens any step: the trace rebuilds it from</text>
+  <text class="sub" x="524" y="446" text-anchor="start">the nearest checkpoint, without replaying from the start.</text>
+  <text class="sub" x="524" y="464" text-anchor="start">The link preview is an image of that step.</text>
+  <path class="edge soft" d="M324 340 V372"/>
+  <path class="edge soft" d="M382 340 C 382 348, 700 338, 700 372"/>
+</svg>

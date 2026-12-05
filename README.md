@@ -2,7 +2,14 @@
 
 A TypeScript engine that turns any algorithm, written as a generator, into a scrubbable step-by-step animation, and the DSA Visualizer built on it.
 
-![The DSA Visualizer on merge sort: the recursion as layers, the code line being run, the variables that changed, and the cost against its bound](docs/media/visualizer.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/media/poster-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/poster-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/loop-dark.gif">
+  <img src="docs/media/loop-light.gif" width="800" alt="The live Visualizer on merge sort: the step strip is dragged forwards and then back, and the recursion layers, the highlighted code line, the variables and the cost meters move with it, frame for frame in both directions.">
+</picture>
+
+A 48-second trailer with sound and captions is on [shivumat.me](https://www.shivumat.me/#pkg-visualizer).
 
 <!-- Max 3 badges: CI, npm version, maintenance status. -->
 
@@ -90,6 +97,11 @@ Every number links to how it was measured.
 CI also fails a pull request below Lighthouse 0.9 on a phone, 0.95 on desktop or 100 for accessibility on 8 pages, on any axe violation, or past the first-load JavaScript budgets in [`.size-limit.js`](apps/visualizer/.size-limit.js).
 
 ## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/how-it-works-dark.svg">
+  <img src="docs/media/how-it-works-light.svg" width="800" alt="An algorithm is a generator yielding one step per action. The trace recorder stores a patch per step and a checkpoint every 64 steps (151,513 steps in 94 MB, against 580 MB for full snapshots; any step p95 0.029 ms). A clock-driven player drives time, each frame is a pure function of that time, and the views draw it with a screen-reader sentence per step. The Step Tutor and share links read the same trace.">
+</picture>
 
 1. **Record.** `recordTrace` runs the generator once and stores each step as a small patch against the previous one, with a full checkpoint every 64 steps. Any step is rebuilt from the nearest checkpoint, so a share link can open at step 5,000 without replaying from the start ([note](docs/notes/trace-recorder.md)).
 2. **Play.** The player is a state machine driven by an injected clock: play, pause, step, scrub and predict are transitions with unit tests ([note](docs/notes/player.md)).
