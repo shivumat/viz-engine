@@ -185,7 +185,8 @@ body {
 
 @media (min-width: 64rem) {
   .vz-site,
-  .vz-main {
+  .vz-main,
+  .vz-footer {
     padding-inline: var(--tk-space-8);
   }
 }
@@ -865,6 +866,15 @@ body {
   text-wrap: balance;
 }
 
+/* Between about 375 and 394px the bold title fits on one line in the metric-matched fallback
+   (sized from the 400 weight) but wraps in Plex, so the font swap shifted the hero 37px (CLS 0.13).
+   Below 25rem the title always takes two lines, in either font. */
+@media (max-width: 25rem) {
+  .vz-hero-title {
+    max-inline-size: 10.5em;
+  }
+}
+
 .vz-hero .vz-lede {
   text-wrap: pretty;
 }
@@ -1429,8 +1439,9 @@ body {
 }
 
 .vz-footer {
-  margin-block-start: var(--tk-space-16);
-  padding-block: var(--tk-space-6);
+  max-width: 88rem;
+  margin: var(--tk-space-16) auto 0;
+  padding: var(--tk-space-6) var(--tk-space-4);
   border-top: 1px solid var(--tk-line);
   color: var(--tk-muted);
   font-size: var(--tk-text-body-sm);
