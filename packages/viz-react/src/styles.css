@@ -23,11 +23,34 @@
   min-width: 0;
 }
 
+/*
+ * Sideways-scrolling figures show a shadow on the side that has more to see, and none when the
+ * figure fits. CSS only: the two covers scroll with the content (background-attachment: local)
+ * and hide the two shadows (fixed to the box) at whichever end is reached. Hosts on another
+ * background set --vr-scroll-bg to it.
+ */
 .vr-array-scroll {
+  --vr-scroll-bg: var(--tk-bg);
+  --vr-scroll-shade: color-mix(in oklab, var(--tk-fg) 22%, transparent);
   overflow-x: auto;
   padding: var(--tk-space-1);
   border-radius: var(--tk-radius-md);
   overscroll-behavior-x: contain;
+  background:
+    linear-gradient(to right, var(--vr-scroll-bg) 40%, transparent) left center / 2.5rem 100%
+      no-repeat local,
+    linear-gradient(to left, var(--vr-scroll-bg) 40%, transparent) right center / 2.5rem 100%
+      no-repeat local,
+    linear-gradient(to right, var(--vr-scroll-shade), transparent) left center / 0.875rem 100%
+      no-repeat scroll,
+    linear-gradient(to left, var(--vr-scroll-shade), transparent) right center / 0.875rem 100%
+      no-repeat scroll;
+}
+
+.vr-scroll-hint {
+  margin: var(--tk-space-1) 0 0;
+  font-size: var(--tk-text-body-sm);
+  color: var(--tk-muted);
 }
 
 .vr-array-scroll svg {
