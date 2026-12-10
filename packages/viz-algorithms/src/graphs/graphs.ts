@@ -794,7 +794,28 @@ export const gridBfs: Algorithm<GridInput, SceneState> = {
           });
         }
       }
-      return { nodes, edges: [], alt: `Grid ${w} by ${h}; ${dist.size} cells reached so far.` };
+      // The queue as a row under the grid, front first (the same channel graph BFS uses):
+      // each entry carries its cell's distance, so the waves read left to right without colour.
+      if (queue.length) {
+        const qy = h * 0.85 + 0.5;
+        nodes.push(caption("queue", "queue", 0, qy));
+        queue.forEach(([qx, qy2], i) =>
+          nodes.push({
+            id: `q-c${qx}-${qy2}`,
+            label: String(dist.get(key(qx, qy2)) ?? ""),
+            x: 0.85 * (i + 1),
+            y: qy,
+          }),
+        );
+      }
+      const waiting = queue.length
+        ? ` Queue, front first: ${queue.map(([qx, qy2]) => dist.get(key(qx, qy2))).join(", ")}.`
+        : "";
+      return {
+        nodes,
+        edges: [],
+        alt: `Grid ${w} by ${h}; ${dist.size} cells reached so far.${waiting}`,
+      };
     };
     yield {
       line: 2,
@@ -852,6 +873,7 @@ export const gridBfs: Algorithm<GridInput, SceneState> = {
           highlights: [
             hl(`c${x}-${y}`, "active"),
             ...fresh.map(([fx, fy]) => hl(`c${fx}-${fy}`, "change")),
+            ...fresh.map(([fx, fy]) => hl(`q-c${fx}-${fy}`, "change")),
           ],
           counters: { visits },
         };

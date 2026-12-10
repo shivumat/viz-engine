@@ -7,7 +7,7 @@
 import type { SceneState, StepYield } from "@shivumat/viz-core";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { bfs, dfs, dijkstra, topoSort, unionFind } from "./index.js";
+import { bfs, dfs, dijkstra, gridBfs, topoSort, unionFind } from "./index.js";
 
 const names = ["A", "B", "C", "D", "E", "F"];
 const graphs = fc
@@ -160,6 +160,50 @@ describe("union-find actions", () => {
             if (d.joined) expect(parentOf(step.state, Number(d.rb))).toBe(d.ra);
             else expect(d.ra).toBe(d.rb);
           }
+        }
+      }),
+      { numRuns: 200 },
+    );
+  });
+});
+
+describe("grid BFS queue", () => {
+  const grids = fc
+    .array(fc.array(fc.constantFrom(".", ".", ".", "#"), { minLength: 2, maxLength: 6 }), {
+      minLength: 2,
+      maxLength: 5,
+    })
+    .map((cells) => {
+      const w = Math.max(...cells.map((r) => r.length));
+      const rows = cells.map((r) => r.join("").padEnd(w, "."));
+      rows[0] = `S${rows[0]?.slice(1) ?? ""}`;
+      const last = rows.length - 1;
+      rows[last] = `${rows[last]?.slice(0, -1) ?? ""}E`;
+      return rows;
+    });
+
+  it("draws the queue as a row, front first, one entry per queued cell, labelled by distance", () => {
+    fc.assert(
+      fc.property(grids, (rows) => {
+        for (const step of gridBfs.run({ rows }) as Iterable<StepYield<SceneState>>) {
+          const queued = step.state.nodes.filter((n) => n.id.startsWith("q-"));
+          if (typeof step.vars["queued"] === "number")
+            expect(queued).toHaveLength(step.vars["queued"]);
+          // FIFO: entries left to right, distances never drop and span at most two waves.
+          const xs = queued.map((n) => n.x);
+          expect(xs).toEqual([...xs].sort((a, b) => a - b));
+          const ds = queued.map((n) => Number(n.label));
+          expect(ds).toEqual([...ds].sort((a, b) => a - b));
+          if (ds.length) expect((ds.at(-1) ?? 0) - (ds[0] ?? 0)).toBeLessThanOrEqual(1);
+          // Each entry's label is the distance its grid cell shows.
+          for (const q of queued) {
+            const cell = step.state.nodes.find((n) => n.id === q.id.slice(2));
+            if (cell && cell.label !== "S" && cell.label !== "E") expect(q.label).toBe(cell.label);
+          }
+          if (queued.length)
+            expect(step.state.nodes.some((n) => n.id === "cap-queue" && n.label === "queue")).toBe(
+              true,
+            );
         }
       }),
       { numRuns: 200 },
