@@ -6,7 +6,12 @@ export { ArrayView, type ArrayTransition, type ArrayViewProps } from "./ArrayVie
 export { BarsView, type BarsViewProps } from "./BarsView.js";
 export { ChartView, type ChartViewProps } from "./ChartView.js";
 export { LanesView, type LanesViewProps } from "./LanesView.js";
-export { SceneView, type SceneTransition, type SceneViewProps } from "./SceneView.js";
+export {
+  SceneView,
+  type SceneTransition,
+  type SceneTwins,
+  type SceneViewProps,
+} from "./SceneView.js";
 export {
   CostMeter,
   stepKind,

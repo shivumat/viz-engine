@@ -5,7 +5,7 @@
  * pinned on the right, so the moving picture and the line it runs are always seen together.
  * The viz-core player drives time; the tween engine draws in-between frames.
  */
-import type { ArrayState } from "@shivumat/viz-algorithms";
+import { heapTwins, type ArrayState } from "@shivumat/viz-algorithms";
 import type { ChartState, SceneState, Trace } from "@shivumat/viz-core";
 import {
   BarsView,
@@ -154,6 +154,14 @@ export function Visualizer({
   }, [ready, state.index, state.mode]);
 
   const step = trace.steps[state.index];
+  // The heap is drawn twice (tree and array): hovering or focusing either copy rings both.
+  const twins = useMemo(
+    () =>
+      trace.algorithm.id === "min-heap" && step && isScene(step.state)
+        ? heapTwins(step.state)
+        : undefined,
+    [trace.algorithm.id, step],
+  );
   if (!step) return null;
   const following = state.progress > 0 ? trace.steps[state.index + 1] : undefined;
   const previous = trace.steps[state.index - 1];
@@ -272,6 +280,7 @@ export function Visualizer({
                 highlights={step.highlights}
                 action={step.action}
                 physics={BENCH_PHYSICS}
+                twins={twins}
                 next={
                   following && isScene(following.state)
                     ? {

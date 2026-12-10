@@ -6,7 +6,7 @@ import {
   type VizState,
 } from "@shivumat/viz-core";
 import { physicsFor, type Physics } from "@shivumat/tokens/choreo";
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import { sceneMarks } from "./semantics/scene.js";
 
 const NODE_W = 52;
@@ -34,6 +34,12 @@ export interface SceneTransition {
   action?: StepAction | undefined;
 }
 
+/**
+ * Nodes drawn twice, as two views of one element (a heap's tree node and its array cell).
+ * Keyed by node id: the twin's id and an accessible name for the node.
+ */
+export type SceneTwins = ReadonlyMap<string, { twin: string; name: string }>;
+
 export interface SceneViewProps {
   scene: SceneState;
   highlights: readonly Highlight[];
@@ -43,6 +49,11 @@ export interface SceneViewProps {
   /** What the shown step did (D47): its explanation is drawn finished at rest. */
   action?: StepAction | undefined;
   physics?: Physics | undefined;
+  /**
+   * Twinned nodes become focusable; hovering or focusing one marks it and its twin
+   * (`data-twin`), so the reader sees the same element in both views.
+   */
+  twins?: SceneTwins | undefined;
 }
 
 const PRIORITY: readonly VizState[] = ["fail", "change", "compare", "active", "evidence", "done"];
@@ -78,7 +89,12 @@ export function SceneView({
   label = "Structure",
   action,
   physics = physicsFor("notebook"),
+  twins,
 }: SceneViewProps) {
+  const [linked, setLinked] = useState<string | null>(null);
+  const twinned = twins !== undefined && twins.size > 0;
+  const linkedTwin = linked ? twins?.get(linked)?.twin : undefined;
+  const isLinked = (id: string) => linked !== null && (id === linked || id === linkedTwin);
   const descriptionId = useId();
   const arrowId = useId().replace(/:/g, "");
   const ref = useRef<HTMLDivElement>(null);
@@ -132,8 +148,11 @@ export function SceneView({
             height: "auto",
           }}
           viewBox={`0 0 ${width} ${height}`}
-          aria-hidden="true"
-          focusable="false"
+          // With twins the nodes are focusable, so the drawing can't be hidden: it becomes a
+          // group whose only exposed children are the named twin nodes.
+          {...(twinned
+            ? { role: "group", "aria-label": `${label}: each value in both views` }
+            : { "aria-hidden": true, focusable: "false" })}
         >
           <defs>
             <marker
@@ -160,43 +179,45 @@ export function SceneView({
             </marker>
           </defs>
 
-          {frame.edges.map((ed) => {
-            const x1 = px(ed.x1);
-            const y1 = py(ed.y1);
-            const end = inset(x1, y1, px(ed.x2), py(ed.y2), shapeOf.get(ed.to) === "circle");
-            const start = inset(px(ed.x2), py(ed.y2), x1, y1, shapeOf.get(ed.from) === "circle");
-            const hx = start.x + (end.x - start.x) * ed.drawn;
-            const hy = start.y + (end.y - start.y) * ed.drawn;
-            if (ed.drawn <= 0.01) return null;
-            const edgeMark = marks.get(`edge:${ed.id}`);
-            return (
-              <g
-                key={ed.id}
-                className="vr-edge-group"
-                data-viz={edgeMark?.state}
-                opacity={ed.opacity === 1 ? undefined : ed.opacity}
-              >
-                <line
-                  className="vr-edge"
-                  x1={start.x}
-                  y1={start.y}
-                  x2={hx}
-                  y2={hy}
-                  markerEnd={!ed.undirected && ed.drawn > 0.6 ? `url(#${arrowId})` : undefined}
-                />
-                {ed.label && ed.drawn > 0.6 ? (
-                  <text
-                    className="vr-edge-label"
-                    x={(start.x + end.x) / 2}
-                    y={(start.y + end.y) / 2 - 6}
-                    textAnchor="middle"
-                  >
-                    {ed.label}
-                  </text>
-                ) : null}
-              </g>
-            );
-          })}
+          <g aria-hidden={twinned || undefined}>
+            {frame.edges.map((ed) => {
+              const x1 = px(ed.x1);
+              const y1 = py(ed.y1);
+              const end = inset(x1, y1, px(ed.x2), py(ed.y2), shapeOf.get(ed.to) === "circle");
+              const start = inset(px(ed.x2), py(ed.y2), x1, y1, shapeOf.get(ed.from) === "circle");
+              const hx = start.x + (end.x - start.x) * ed.drawn;
+              const hy = start.y + (end.y - start.y) * ed.drawn;
+              if (ed.drawn <= 0.01) return null;
+              const edgeMark = marks.get(`edge:${ed.id}`);
+              return (
+                <g
+                  key={ed.id}
+                  className="vr-edge-group"
+                  data-viz={edgeMark?.state}
+                  opacity={ed.opacity === 1 ? undefined : ed.opacity}
+                >
+                  <line
+                    className="vr-edge"
+                    x1={start.x}
+                    y1={start.y}
+                    x2={hx}
+                    y2={hy}
+                    markerEnd={!ed.undirected && ed.drawn > 0.6 ? `url(#${arrowId})` : undefined}
+                  />
+                  {ed.label && ed.drawn > 0.6 ? (
+                    <text
+                      className="vr-edge-label"
+                      x={(start.x + end.x) / 2}
+                      y={(start.y + end.y) / 2 - 6}
+                      textAnchor="middle"
+                    >
+                      {ed.label}
+                    </text>
+                  ) : null}
+                </g>
+              );
+            })}
+          </g>
 
           {(() => {
             // The step's reasoning on top (semantics/scene.ts): pulses, verdict chips, index arcs.
@@ -209,7 +230,7 @@ export function SceneView({
             });
             const at = new Map(frame.nodes.map((n) => [n.id, [px(n.x), py(n.y)] as const]));
             return (
-              <g className="vr-why">
+              <g className="vr-why" aria-hidden={twinned || undefined}>
                 {why.arcs.map((a, k) => {
                   const f = at.get(a.from);
                   const t = at.get(a.to);
@@ -301,6 +322,7 @@ export function SceneView({
               return (
                 <text
                   key={n.id}
+                  aria-hidden={twinned || undefined}
                   className="vr-node-caption"
                   data-mark={mark?.state}
                   x={cx}
@@ -313,14 +335,43 @@ export function SceneView({
                 </text>
               );
             }
+            const twin = twins?.get(n.id);
+            const link = twin
+              ? {
+                  tabIndex: 0,
+                  role: "img",
+                  "aria-label": twin.name,
+                  "data-twin": isLinked(n.id) ? "" : undefined,
+                  onPointerEnter: () => setLinked(n.id),
+                  onPointerLeave: () => setLinked((cur) => (cur === n.id ? null : cur)),
+                  onFocus: () => setLinked(n.id),
+                  onBlur: () => setLinked((cur) => (cur === n.id ? null : cur)),
+                }
+              : { "aria-hidden": twinned || undefined };
             return (
               <g
                 key={n.id}
                 className="vr-node"
                 data-viz={mark?.state}
+                {...link}
                 transform={`translate(${cx} ${cy}) scale(${n.scale})`}
                 opacity={n.opacity === 1 ? undefined : n.opacity}
               >
+                {twin && isLinked(n.id) ? (
+                  // A ring outside the shape, so the step's own state stays readable underneath.
+                  n.shape === "circle" ? (
+                    <circle className="vr-node-twin" r={R + 6} />
+                  ) : (
+                    <rect
+                      className="vr-node-twin"
+                      x={-Math.max(NODE_W, n.w * unit) / 2 - 6}
+                      y={-NODE_H / 2 - 6}
+                      width={Math.max(NODE_W, n.w * unit) + 12}
+                      height={NODE_H + 12}
+                      rx={10}
+                    />
+                  )
+                ) : null}
                 {n.shape === "circle" ? (
                   <circle className="vr-node-shape" r={R} />
                 ) : (

@@ -731,6 +731,38 @@ test("Dijkstra explains a relaxation, and the heap shows its rule and index arit
   ).toEqual([]);
 });
 
+test("the heap's tree and array light up together on hover and on focus", async ({ page }) => {
+  await page.goto("/heaps/min-heap?step=12");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  const linked = page.locator(".vz-stage .vr-node[data-twin]");
+  await expect(linked).toHaveCount(0);
+
+  // Hover a cell in the array: it and its tree node are both marked.
+  const cell = page.locator('.vz-stage .vr-node[aria-label$="at array index 2"]');
+  await cell.hover();
+  await expect(linked).toHaveCount(2);
+  await expect(
+    page.locator('.vz-stage .vr-node[data-twin][aria-label$="in the tree, array index 2"]'),
+  ).toHaveCount(1);
+  await page.mouse.move(0, 0);
+  await expect(linked).toHaveCount(0);
+
+  // Focus a tree node from the keyboard: same pair, and leaving it clears the mark.
+  const node = page.locator('.vz-stage .vr-node[aria-label$="in the tree, array index 1"]');
+  await node.focus();
+  await expect(linked).toHaveCount(2);
+  await expect(
+    page.locator('.vz-stage .vr-node[data-twin][aria-label$="at array index 1"]'),
+  ).toHaveCount(1);
+  await node.blur();
+  await expect(linked).toHaveCount(0);
+
+  const results = await new AxeBuilder({ page }).include(".vz-stage").analyze();
+  expect(
+    results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"),
+  ).toEqual([]);
+});
+
 test("predict-lite: a keyboard-only reader can answer, reveal and skip (D46)", async ({ page }) => {
   await page.goto("/searching/binary-search");
   await page.locator(".vz-bench[data-ready]").waitFor();

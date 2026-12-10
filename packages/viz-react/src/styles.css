@@ -966,6 +966,19 @@
   fill: color-mix(in oklch, var(--tk-fg) 14%, var(--tk-raised));
 }
 
+/* Twins (a heap's tree node and its array cell): hovering or focusing one rings both. The ring
+   is solid and thick, unlike any state's dash, so it reads apart from the step's own marks. */
+.vr-node[tabindex] {
+  cursor: default;
+  outline: none;
+}
+
+.vr-node-twin {
+  fill: none;
+  stroke: var(--tk-focus);
+  stroke-width: var(--tk-focus-width, 3px);
+}
+
 .vr-node-caption {
   fill: var(--tk-muted);
   font-family: var(--tk-font-sans);

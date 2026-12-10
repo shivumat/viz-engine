@@ -42,12 +42,15 @@ export const minHeap: Algorithm<OpsInput, SceneState> = {
         caption("array", "array", -1.2, arrayY),
       ];
       const edges: SceneEdge[] = [];
+      // The whole tree, then the whole array: the order keyboard focus walks them in.
       heap.forEach((item, i) => {
         const { x, y } = heapSlot(i, L);
         nodes.push({ id: item.id, label: String(item.value), x, y, shape: "circle" });
-        nodes.push({ id: `arr-${item.id}`, label: String(item.value), x: i, y: arrayY });
         if (i > 0)
           edges.push({ id: `edge.${item.id}`, from: heap[(i - 1) >> 1]?.id ?? "", to: item.id });
+      });
+      heap.forEach((item, i) => {
+        nodes.push({ id: `arr-${item.id}`, label: String(item.value), x: i, y: arrayY });
       });
       return {
         nodes,
@@ -260,3 +263,19 @@ export const minHeap: Algorithm<OpsInput, SceneState> = {
     }
   },
 };
+
+/**
+ * The heap's twins for the scene view: each tree node with its array cell, named by the
+ * index they share, so hovering or focusing either one lights up both.
+ */
+export function heapTwins(scene: SceneState): Map<string, { twin: string; name: string }> {
+  const twins = new Map<string, { twin: string; name: string }>();
+  for (const cell of scene.nodes) {
+    if (!cell.id.startsWith("arr-")) continue;
+    const treeId = cell.id.slice("arr-".length);
+    if (!scene.nodes.some((n) => n.id === treeId)) continue;
+    twins.set(cell.id, { twin: treeId, name: `${cell.label} at array index ${cell.x}` });
+    twins.set(treeId, { twin: cell.id, name: `${cell.label} in the tree, array index ${cell.x}` });
+  }
+  return twins;
+}
