@@ -28,11 +28,13 @@ import { LAUNCHED, SITE_NAME, SITE_URL } from "../lib/site";
  * usually there before first paint, and a fallback with Bricolage's metrics, so text set in the
  * fallback takes the same space. Without them, the swap re-wrapped the narration into a larger
  * box after the scripts had run, and Lighthouse counted that late repaint as the page's LCP.
- * Same file as before (latin subset, variable weight); globals.css points --tk-font-display at it.
+ * The file is a static 650 cut of the latin variable font (assets/fonts/README.md): the narration
+ * is the only text in this face, so the other weights were 19 KB nobody saw. globals.css points
+ * --tk-font-display at it.
  */
 const display = localFont({
-  src: "../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2",
-  weight: "200 800",
+  src: "../assets/fonts/bricolage-grotesque-latin-650.woff2",
+  weight: "650",
   display: "swap",
   variable: "--vz-font-display",
   adjustFontFallback: "Arial",
