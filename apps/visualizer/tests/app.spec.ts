@@ -17,6 +17,17 @@ for (const path of pages) {
         await page.emulateMedia({ colorScheme: scheme });
         await page.goto(path === "/" ? path : `${path}?step=${path.includes("merge") ? 12 : 3}`);
         await page.evaluate(() => document.fonts.ready);
+        // Let the entrance finish first: mid-fade text is half its contrast, and axe sampling it
+        // failed about 1 run in 10. Looping animations are left alone.
+        if (path !== "/") await page.locator(".vz-bench[data-ready]").first().waitFor();
+        await page.evaluate(() =>
+          Promise.all(
+            document
+              .getAnimations()
+              .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+              .map((a) => a.finished.catch(() => undefined)),
+          ),
+        );
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
           .analyze();
@@ -248,6 +259,38 @@ test.describe("custom input", () => {
     await expect(page.locator(".vz-input-values")).toHaveText("2, 7, 11, 15");
     await page.keyboard.press("End");
     await expect(page.locator(".vr-narration")).toHaveText(/9 is the target: indices 0 and 1/);
+  });
+
+  test("a link it can't use says why, opens on the default, and drops the bad part", async ({
+    page,
+  }) => {
+    const issue = page.locator(".vz-link-issue");
+
+    await page.goto("/sorting/merge-sort?values=3,x,5&step=4");
+    await page.locator(".vz-bench[data-ready]").waitFor();
+    await expect(issue).toHaveText(/input couldn't be used.*"x" is not a whole number/);
+    await expect(issue).toHaveAttribute("role", "status");
+    await expect(page.locator(".vz-input-badge")).toHaveCount(0);
+    await expect(page).not.toHaveURL(/values=|step=/);
+
+    await page.goto("/sorting/merge-sort?step=9999");
+    await page.locator(".vz-bench[data-ready]").waitFor();
+    await expect(issue).toHaveText(
+      /step 9999, but this run has steps 1 to \d+, so it starts at step 1/,
+    );
+    await expect(page.locator(".vr-step-now")).toHaveText("1");
+    await expect(page).not.toHaveURL(/step=/);
+
+    await page.goto(`/sorting/merge-sort?values=${"1,".repeat(1100)}1`);
+    await page.locator(".vz-bench[data-ready]").waitFor();
+    await expect(issue).toHaveText(/longer than 2 KB/);
+    await expect(page).not.toHaveURL(/values=/);
+
+    // Running your own input clears the message.
+    await page.getByRole("button", { name: "Try your own" }).click();
+    await page.getByRole("textbox", { name: "Values" }).fill("3, 1, 2");
+    await page.getByRole("button", { name: "Run it" }).click();
+    await expect(issue).toHaveCount(0);
   });
 });
 
@@ -570,6 +613,21 @@ test.describe("analytics (PM W1 spec)", () => {
     await page.goto("/sorting/insertion-sort");
     await page.waitForTimeout(300);
     expect((await page.evaluate(events)).filter((n) => n === "session_start")).toHaveLength(0);
+  });
+
+  test("a copy the browser refuses says so on the button, not only to screen readers", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      navigator.clipboard.writeText = () => Promise.reject(new Error("denied"));
+    });
+    await page.goto("/sorting/bubble-sort?step=3");
+    await page.locator(".vz-bench[data-ready]").waitFor();
+    await page.getByRole("button", { name: "Copy link to this step" }).click();
+    await expect(
+      page.getByRole("button", { name: "Couldn't copy: use the address bar" }),
+    ).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Couldn't copy" })).toHaveCount(1);
   });
 
   test("sends nothing when the browser asks not to be tracked", async ({ page }) => {

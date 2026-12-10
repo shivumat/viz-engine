@@ -139,9 +139,11 @@ export function Visualizer({
 
   useEffect(() => {
     const fromUrl = Number(new URLSearchParams(window.location.search).get("step"));
-    if (Number.isInteger(fromUrl) && fromUrl >= 1) player.seek(fromUrl - 1);
+    // A step the run doesn't have is ignored here; AlgorithmBench tells the person why.
+    if (Number.isInteger(fromUrl) && fromUrl >= 1 && fromUrl <= trace.steps.length)
+      player.seek(fromUrl - 1);
     setReady(true);
-  }, [player]);
+  }, [player, trace]);
 
   useEffect(() => {
     if (!ready || state.mode === "playing" || state.mode === "scrubbing") return;

@@ -64,7 +64,11 @@ export function ShareStep({ index }: { index: number }) {
   return (
     <>
       <button type="button" className="vz-sound" data-tk-lift onClick={copy}>
-        {status === "copied" ? "Link copied" : "Copy link to this step"}
+        {status === "copied"
+          ? "Link copied"
+          : status === "failed"
+            ? "Couldn't copy: use the address bar"
+            : "Copy link to this step"}
       </button>
       <span className="vr-sr-only" role="status">
         {status === "copied"
