@@ -662,6 +662,18 @@ test("a compare step shows the balance: the beam and the relation as text (D47)"
   await expect(page.locator(".vr-bracket")).toHaveCount(0);
 });
 
+test("the layers figure says it scrolls sideways only when it is wider than its box", async ({
+  page,
+}) => {
+  const hint = page.locator(".vr-scroll-hint");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/sorting/merge-sort?step=8");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await expect(hint).toHaveText("Scroll sideways for the whole figure");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(hint).toHaveCount(0);
+});
+
 test("merge sort shows its recursion as layers, and can switch to bars (D47)", async ({ page }) => {
   await page.goto("/sorting/merge-sort?step=8");
   await page.locator(".vz-bench[data-ready]").waitFor();
