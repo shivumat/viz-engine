@@ -11,6 +11,7 @@ import {
   listDelete,
   listInsertSorted,
   listMerge,
+  heapTwins,
   minHeap,
   ringBuffer,
   traversal,
@@ -44,6 +45,23 @@ const uniq = (min: number, max: number) =>
   fc.uniqueArray(small, { minLength: min, maxLength: max });
 
 describe("min-heap", () => {
+  it("pairs every tree node with its array cell, both ways, and names the shared index", () => {
+    const t = trace(minHeap, { ops: ["50", "20", "70", "10"] });
+    const scene = last(t);
+    const twins = heapTwins(scene);
+    const values = scene.nodes.filter((n) => n.id.startsWith("arr-"));
+    expect(values).toHaveLength(4);
+    for (const cell of values) {
+      const treeId = cell.id.slice("arr-".length);
+      expect(twins.get(cell.id)?.twin).toBe(treeId);
+      expect(twins.get(treeId)?.twin).toBe(cell.id);
+      expect(twins.get(cell.id)?.name).toBe(`${cell.label} at array index ${cell.x}`);
+      expect(twins.get(treeId)?.name).toBe(`${cell.label} in the tree, array index ${cell.x}`);
+    }
+    // Captions have no twin.
+    expect(twins.has("tree")).toBe(false);
+    expect(twins.size).toBe(8);
+  });
   it("keeps the heap property and the right values after any pushes and pops", () => {
     const ops = fc.array(
       fc.oneof(small.map(String), small.map(String), fc.constant("pop"), fc.constant("peek")),

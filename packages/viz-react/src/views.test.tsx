@@ -4,6 +4,7 @@ import { parseTrace } from "@shivumat/viz-core/schema";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ArrayView } from "./ArrayView.js";
+import { SceneView } from "./SceneView.js";
 import { cellHighlights, changedVars, describeArray } from "./describe.js";
 import { CodePanel, CostPanel, Narration, VariablesPanel, revealInBox } from "./panels.js";
 
@@ -171,5 +172,34 @@ describe("revealInBox", () => {
     const b = box(100);
     revealInBox(b, rect(600, 620));
     expect(b.scrollTop).toBe(0);
+  });
+});
+
+describe("SceneView twins", () => {
+  const scene = {
+    nodes: [
+      { id: "h0", label: "5", x: 0, y: 0, shape: "circle" as const },
+      { id: "arr-h0", label: "5", x: 0, y: 2 },
+      { id: "solo", label: "9", x: 1, y: 2 },
+    ],
+    edges: [],
+  };
+  it("makes a node with a twin focusable and names it, and leaves the rest alone", () => {
+    const twins = new Map([
+      ["h0", { twin: "arr-h0", name: "5 in the tree, array index 0" }],
+      ["arr-h0", { twin: "h0", name: "5 at array index 0" }],
+    ]);
+    const html = renderToStaticMarkup(<SceneView scene={scene} highlights={[]} twins={twins} />);
+    expect(html).toContain('aria-label="5 in the tree, array index 0"');
+    expect(html).toContain('aria-label="5 at array index 0"');
+    // The scroll box plus the two twins; the drawing is a group, no longer hidden.
+    expect(html.match(/tabindex="0"/g)).toHaveLength(3);
+    expect(html).not.toContain('focusable="false"');
+    expect(html).toContain('role="group" aria-label="Structure: each value in both views"');
+  });
+  it("adds nothing without twins", () => {
+    const html = renderToStaticMarkup(<SceneView scene={scene} highlights={[]} />);
+    expect(html.match(/tabindex="0"/g)).toHaveLength(1);
+    expect(html).toContain('aria-hidden="true" focusable="false"');
   });
 });

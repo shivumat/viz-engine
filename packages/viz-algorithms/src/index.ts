@@ -13,7 +13,7 @@ export { heapSort, quickSort, selectionSort } from "./sorting/more-sorts.js";
 export { maxArea, maxWindowSum, type WindowInput } from "./two-pointers/windows.js";
 export { integerSqrt, rotatedSearch } from "./searching/more-search.js";
 export { nextGreater } from "./structures/monotonic.js";
-export { minHeap } from "./structures/heap.js";
+export { heapTwins, minHeap } from "./structures/heap.js";
 export {
   bstDelete,
   bstLca,
