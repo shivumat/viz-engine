@@ -866,6 +866,15 @@ body {
   text-wrap: balance;
 }
 
+/* Between about 375 and 394px the bold title fits on one line in the metric-matched fallback
+   (sized from the 400 weight) but wraps in Plex, so the font swap shifted the hero 37px (CLS 0.13).
+   Below 25rem the title always takes two lines, in either font. */
+@media (max-width: 25rem) {
+  .vz-hero-title {
+    max-inline-size: 10.5em;
+  }
+}
+
 .vz-hero .vz-lede {
   text-wrap: pretty;
 }
