@@ -8,6 +8,7 @@
 import type { ArrayState } from "@shivumat/viz-algorithms";
 import type { Trace } from "@shivumat/viz-core";
 import { Transport, usePlayer, usePlayerKeys, usePrefersReducedMotion } from "@shivumat/viz-react";
+import { useShortcutsOn } from "../lib/shortcuts";
 import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
 import { CATALOG, parseInput, randomInput, type AlgorithmDef } from "../lib/catalog";
 import { ArrayStage } from "./Visualizer";
@@ -108,7 +109,7 @@ function Race({
   );
   const length = Math.max(lt?.steps.length ?? 1, rt?.steps.length ?? 1);
   const [state, player] = usePlayer(length, { stepMs: 450 });
-  usePlayerKeys(player);
+  usePlayerKeys(player, useShortcutsOn());
   const reducedMotion = usePrefersReducedMotion();
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
