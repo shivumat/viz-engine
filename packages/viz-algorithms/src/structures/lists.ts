@@ -142,7 +142,7 @@ export const listDelete: Algorithm<ListTargetInput, SceneState> = {
           narration:
             i === 0
               ? `The head is ${target}: the new head is the next node.`
-              : `Found ${target}. Point ${cells[i - 1]?.value}.next past it.`,
+              : `Found ${target}. The node before it is ${cells[i - 1]?.value}.`,
           state: rowScene(cells),
           vars: { v: target },
           highlights: [
@@ -151,6 +151,28 @@ export const listDelete: Algorithm<ListTargetInput, SceneState> = {
           ],
           counters: { comparisons },
         };
+        const prev = cells[i - 1];
+        if (prev) {
+          // The relink, before the node goes: it drops below the row and prev's arrow jumps past it.
+          const relinked = rowScene(cells);
+          const nextId = cells[i + 1]?.id ?? "null";
+          relinked.nodes = relinked.nodes.map((n) => (n.id === cell.id ? { ...n, y: 1 } : n));
+          relinked.edges = relinked.edges.map((e) =>
+            e.id === `next.${prev.id}` ? { ...e, to: nextId } : e,
+          );
+          yield {
+            line: 5,
+            narration: `${prev.value}.next now skips ${target} and points at ${cells[i + 1]?.value ?? "null"}. Nothing points at ${target} any more.`,
+            state: relinked,
+            vars: { v: target },
+            highlights: [
+              hl(cell.id, "fail", "delete"),
+              hl(prev.id, "active", "prev"),
+              { target: `edge.next.${prev.id}`, state: "change" },
+            ],
+            counters: { comparisons },
+          };
+        }
         cells.splice(i, 1);
         yield {
           line: 6,
