@@ -185,7 +185,8 @@ body {
 
 @media (min-width: 64rem) {
   .vz-site,
-  .vz-main {
+  .vz-main,
+  .vz-footer {
     padding-inline: var(--tk-space-8);
   }
 }
@@ -1429,8 +1430,9 @@ body {
 }
 
 .vz-footer {
-  margin-block-start: var(--tk-space-16);
-  padding-block: var(--tk-space-6);
+  max-width: 88rem;
+  margin: var(--tk-space-16) auto 0;
+  padding: var(--tk-space-6) var(--tk-space-4);
   border-top: 1px solid var(--tk-line);
   color: var(--tk-muted);
   font-size: var(--tk-text-body-sm);

@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ArrayView } from "./ArrayView.js";
 import { cellHighlights, changedVars, describeArray } from "./describe.js";
-import { CodePanel, CostPanel, Narration, VariablesPanel } from "./panels.js";
+import { CodePanel, CostPanel, Narration, VariablesPanel, revealInBox } from "./panels.js";
 
 const trace = (name: string): Trace =>
   parseTrace(
@@ -145,5 +145,31 @@ describe("panels follow the step", () => {
     const html = renderToStaticMarkup(<Narration step={step(bubble, 2)} />);
     expect(html).toContain('aria-live="polite"');
     expect(html).toContain("3 is greater than 1, so swap them.");
+  });
+});
+
+describe("revealInBox", () => {
+  const rect = (top: number, bottom: number) => ({
+    getBoundingClientRect: () => ({ top, bottom }),
+  });
+  const box = (scrollHeight: number) => ({
+    scrollTop: 0,
+    clientHeight: 100,
+    scrollHeight,
+    ...rect(0, 100),
+  });
+
+  it("scrolls a box that overflows so the target line is inside it", () => {
+    const b = box(400);
+    revealInBox(b, rect(130, 150));
+    expect(b.scrollTop).toBe(50);
+    revealInBox(b, rect(-30, -10));
+    expect(b.scrollTop).toBe(20);
+  });
+
+  it("leaves a box that doesn't overflow alone (and never touches the page)", () => {
+    const b = box(100);
+    revealInBox(b, rect(600, 620));
+    expect(b.scrollTop).toBe(0);
   });
 });

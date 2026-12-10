@@ -34,11 +34,36 @@ export interface CodePanelProps {
 }
 
 /** The algorithm's code with the current line tinted and barred, and announced as the current line. */
+/** The parts of an element `revealInBox` reads and writes, so it can be tested without a DOM. */
+interface ScrollBox {
+  scrollTop: number;
+  clientHeight: number;
+  scrollHeight: number;
+  getBoundingClientRect(): { top: number; bottom: number };
+}
+
+/**
+ * Scrolls `box` (and only `box`) so `target` is inside it. `scrollIntoView` would also scroll
+ * every ancestor, the window included: on a phone, where the code panel sits below the stage,
+ * that pulled the page down to the panel on load and on every step.
+ */
+export function revealInBox(
+  box: ScrollBox,
+  target: { getBoundingClientRect(): { top: number; bottom: number } },
+): void {
+  if (box.scrollHeight <= box.clientHeight) return;
+  const b = box.getBoundingClientRect();
+  const t = target.getBoundingClientRect();
+  if (t.top < b.top) box.scrollTop -= b.top - t.top;
+  else if (t.bottom > b.bottom) box.scrollTop += t.bottom - b.bottom;
+}
+
 export function CodePanel({ code, line, headingLevel }: CodePanelProps) {
+  const boxRef = useRef<HTMLPreElement>(null);
   const currentRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    // Keep the current line in view without animating the scroll.
-    currentRef.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    // Keep the current line in view inside the panel, never by scrolling the page.
+    if (boxRef.current && currentRef.current) revealInBox(boxRef.current, currentRef.current);
   }, [line]);
   const status = line === null ? "Not on a line" : `Line ${line} of ${code.lines.length}`;
   return (
@@ -46,7 +71,12 @@ export function CodePanel({ code, line, headingLevel }: CodePanelProps) {
       <p className="vr-panel-meta" aria-live="polite">
         {status}
       </p>
-      <pre className="vr-code" tabIndex={0} aria-label={`Code, ${status.toLowerCase()}`}>
+      <pre
+        ref={boxRef}
+        className="vr-code"
+        tabIndex={0}
+        aria-label={`Code, ${status.toLowerCase()}`}
+      >
         <code>
           {code.lines.map((text, i) => {
             const current = i + 1 === line;
