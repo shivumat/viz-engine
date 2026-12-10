@@ -298,7 +298,7 @@ export const bstDelete: Algorithm<TreeTargetInput, SceneState> = {
         narration: `Now remove the old ${succ.value} node; it has at most a right child.`,
         state: scene(),
         vars: { key: target, successor: succ.value },
-        highlights: [hl(found.id, "change"), hl(succ.id, "fail")],
+        highlights: [hl(found.id, "change", "copy"), hl(succ.id, "fail", "delete")],
         counters: { comparisons },
       };
       if (succParent === found) succParent.right = succ.right;

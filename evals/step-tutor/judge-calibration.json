@@ -1,7 +1,7 @@
 {
   "calibrationVersion": 1,
-  "createdAt": "2026-11-30T05:03:05.776Z",
-  "evalKitVersion": "0.3.0",
+  "createdAt": "2026-12-10T10:05:24.933Z",
+  "evalKitVersion": "0.3.2",
   "judge": {
     "name": "contradiction-judge",
     "kind": "pass-fail",
@@ -12,7 +12,7 @@
   },
   "labels": {
     "source": "judge-labels.jsonl",
-    "hash": "a04c7bdd4c4c18d594ea9e7af6f2d342149b3768498f14c55f17c1d3e1efdb25",
+    "hash": "7cb4cc239c5654e8789fad7da8332b40f0dc7d875ee7a0eb262f767891a86026",
     "n": 30
   },
   "metric": "cohen-kappa",
@@ -71,10 +71,10 @@
     }
   ],
   "usage": {
-    "costUsd": 0.021296999999999996,
-    "inputTokens": 58023,
-    "outputTokens": 28454,
-    "calls": 90,
-    "cacheHits": 0
+    "costUsd": 0.000971,
+    "inputTokens": 1491,
+    "outputTokens": 1224,
+    "calls": 3,
+    "cacheHits": 87
   }
 }

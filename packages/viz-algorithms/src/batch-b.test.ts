@@ -31,10 +31,12 @@ function wellFormed(t: Trace<SceneState>) {
   expect(() => parseTrace(t)).not.toThrow();
   for (const step of t.steps) {
     const ids = new Set(step.state.nodes.map((n) => n.id));
+    const edgeIds = new Set(step.state.edges.map((e) => `edge.${e.id}`));
     for (const h of step.highlights)
-      expect(ids.has(h.target.replace(/^node\./, "")), `${h.target} at step ${step.index}`).toBe(
-        true,
-      );
+      expect(
+        edgeIds.has(h.target) || ids.has(h.target.replace(/^node\./, "")),
+        `${h.target} at step ${step.index}`,
+      ).toBe(true);
     for (const e of step.state.edges) expect(ids.has(e.from) && ids.has(e.to)).toBe(true);
   }
 }
@@ -135,6 +137,12 @@ describe("BST delete and LCA", () => {
     );
   });
 
+  it("two-child delete captions both copies of the successor, so they differ without colour", () => {
+    const t = trace(bstDelete, { values: [50, 30, 70, 20, 40, 60, 80, 65], target: 50 });
+    const remove = t.steps.find((s) => /remove the old/.test(s.narration));
+    const labels = remove?.highlights.map((h) => `${h.state}:${h.label ?? ""}`).sort();
+    expect(labels).toEqual(["change:copy", "fail:delete"]);
+  });
   it("LCA matches a reference ancestor search", () => {
     fc.assert(
       fc.property(uniq(2, 12), fc.nat(), fc.nat(), (values, i, j) => {
@@ -226,6 +234,21 @@ describe("linked lists", () => {
       }),
       RUNS,
     );
+  });
+  it("delete shows the relink before the node goes: the node drops out of the row, prev points past it", () => {
+    const t = trace(listDelete, { values: [7, 4, 9, 1, 6], target: 9 });
+    const relink = t.steps.find((s) => s.highlights.some((h) => h.target.startsWith("edge.")));
+    expect(relink, "a step highlights the new link").toBeDefined();
+    const nodes = new Map(relink?.state.nodes.map((n) => [n.id, n]));
+    expect(nodes.get("n2")?.y).toBeGreaterThan(nodes.get("n1")?.y ?? 0);
+    expect(relink?.state.edges).toContainEqual(expect.objectContaining({ from: "n1", to: "n3" }));
+    expect(relink?.highlights).toContainEqual(
+      expect.objectContaining({ target: "node.n2", state: "fail", label: "delete" }),
+    );
+    expect(relink?.highlights).toContainEqual(
+      expect.objectContaining({ state: "change", target: expect.stringMatching(/^edge\./) }),
+    );
+    expect(order(last(t))).toEqual([7, 4, 1, 6]);
   });
   it("cycle detection reports a cycle exactly when there is one", () => {
     fc.assert(

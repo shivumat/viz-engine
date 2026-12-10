@@ -1,0 +1,15 @@
+{
+  "promptVersion": "1",
+  "model": "claude-haiku-5-5",
+  "output": {
+    "reasoning": "The output correctly states that cur=7 is compared with v=9, they differ, and one comparison is counted. However, it then says 'By now, found 9,' which is false for this step: the facts show cur at 7 with the search still moving on, and the 9 is only found in a later step. That claims a later outcome as already happened, so the output fails.",
+    "verdict": "fail"
+  },
+  "usage": {
+    "inputTokens": 497,
+    "outputTokens": 423,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 559,
+    "costUsd": 0.000331
+  }
+}
