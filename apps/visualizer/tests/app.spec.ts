@@ -69,6 +69,34 @@ test("keyboard steps, the URL is shareable, and a shared link opens on its step"
   await expect(page.getByRole("button", { name: "Previous step" })).toBeEnabled();
 });
 
+test("? opens the keyboard sheet, and turning single-key shortcuts off stops them", async ({
+  page,
+}) => {
+  await page.goto("/sorting/bubble-sort");
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  const step = page.getByRole("slider", { name: "Step" });
+  await page.keyboard.press("?");
+  const sheet = page.getByRole("dialog", { name: "Keyboard" });
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole("checkbox").uncheck();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await page.keyboard.press("ArrowRight");
+  await expect(step).toHaveAttribute("aria-valuetext", /^Step 1 of/);
+  await page.keyboard.press("?");
+  await expect(sheet).toBeHidden();
+  // The choice is remembered, and the button still opens the sheet to turn them back on.
+  await page.reload();
+  await page.locator(".vz-bench[data-ready]").waitFor();
+  await page.keyboard.press("ArrowRight");
+  await expect(step).toHaveAttribute("aria-valuetext", /^Step 1 of/);
+  await page.getByRole("button", { name: "Keys" }).click();
+  await sheet.getByRole("checkbox").check();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("ArrowRight");
+  await expect(step).toHaveAttribute("aria-valuetext", /^Step 2 of/);
+});
+
 test("home links to every algorithm and unknown pages 404", async ({ page }) => {
   await page.goto("/#topic-sorting");
   await page.getByRole("link", { name: /Merge sort/ }).click();

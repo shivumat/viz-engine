@@ -1444,3 +1444,62 @@ body {
 .vz-footer a {
   color: var(--tk-accent);
 }
+
+/* Keyboard sheet (components/KeyboardHelp.tsx), on the palette's dialog surface. */
+.vz-keys-box {
+  display: grid;
+  gap: var(--tk-space-3);
+  max-block-size: inherit;
+  overflow-y: auto;
+  padding: var(--tk-space-4);
+}
+
+.vz-keys-title {
+  margin: 0;
+  font-size: var(--tk-text-title);
+}
+
+.vz-keys-table {
+  border-collapse: collapse;
+  font-size: var(--tk-text-body-sm);
+}
+
+.vz-keys-table th,
+.vz-keys-table td {
+  padding: var(--tk-space-2) 0;
+  border-bottom: 1px solid var(--tk-line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.vz-keys-table th {
+  padding-inline-end: var(--tk-space-4);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.vz-keys-table kbd {
+  display: inline-block;
+  margin-inline-end: var(--tk-space-1);
+  padding: 0 var(--tk-space-1);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-sm);
+  font-family: var(--tk-font-mono);
+  font-size: var(--tk-text-caption);
+}
+
+.vz-keys-switch {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--tk-space-2);
+  align-items: start;
+  margin: 0;
+  font-size: var(--tk-text-body-sm);
+}
+
+.vz-keys-switch input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-block-start: 0.1rem;
+  accent-color: var(--tk-accent);
+}
