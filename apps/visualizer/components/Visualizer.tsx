@@ -37,7 +37,9 @@ import { physicsFor } from "@shivumat/tokens/choreo";
 import { createSonifier } from "@shivumat/tokens/moods";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { StageState } from "../lib/catalog";
+import { useShortcutsOn } from "../lib/shortcuts";
 import { ShareStep, useBenchAnalytics } from "./BenchAnalytics";
+import { KeyboardHelp } from "./KeyboardHelp";
 import { SoundToggle, useLabEffects } from "./LabEffects";
 import { SurfaceView } from "./SurfaceView";
 import { PredictCard, PredictToggle, usePredictPreference } from "./PredictCard";
@@ -77,7 +79,7 @@ export function Visualizer({
   });
   const hasQuestions = useMemo(() => trace.steps.some((s) => s.predict), [trace]);
   const question = state.mode === "predicting" ? trace.steps[state.index + 1]?.predict : undefined;
-  usePlayerKeys(player);
+  usePlayerKeys(player, useShortcutsOn());
   const reducedMotion = usePrefersReducedMotion();
   const [ready, setReady] = useState(false);
   const [sheet, setSheet] = useState<Sheet>("code");
@@ -388,10 +390,11 @@ export function Visualizer({
             />
           ) : null}
           <ShareStep index={state.index} />
+          <KeyboardHelp />
         </div>
         <p className="vz-hint">
           <kbd>Space</kbd> play · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>Home</kbd> <kbd>End</kbd>{" "}
-          jump · drag the strip to scrub
+          jump · drag the strip to scrub · <kbd>?</kbd> all keys
         </p>
       </div>
     </div>

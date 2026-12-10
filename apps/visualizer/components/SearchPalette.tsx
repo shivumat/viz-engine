@@ -6,6 +6,7 @@
  * trapped and restored natively) and the ARIA combobox pattern with a listbox of links.
  */
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useShortcutsOn } from "../lib/shortcuts";
 import type { IndexEntry } from "./TopicIndex";
 
 const normal = (s: string) =>
@@ -26,6 +27,7 @@ export function SearchPalette({
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const ids = { input: useId(), list: useId(), status: useId() };
+  const singleKeys = useShortcutsOn();
 
   const terms = useMemo(() => normal(query).split(/\s+/).filter(Boolean), [query]);
   const results = useMemo(
@@ -53,14 +55,15 @@ export function SearchPalette({
       const typing =
         e.target instanceof HTMLElement &&
         e.target.closest("input, textarea, select, [contenteditable]");
-      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
+      // Ctrl/⌘+K always works; the bare "/" only while single-key shortcuts are on (WCAG 2.1.4).
+      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing && singleKeys)) {
         e.preventDefault();
         open();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [singleKeys]);
 
   const go = (href: string | undefined) => {
     if (href) window.location.assign(href);

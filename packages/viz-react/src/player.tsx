@@ -59,10 +59,12 @@ export function usePrefersReducedMotion(): boolean {
 
 /**
  * Global shortcuts while the page has focus: Space play/pause, ← → step, Home/End jump.
- * Ignored while typing in a field or when a control that uses those keys has focus.
+ * Ignored while typing in a field or when a control that uses those keys has focus. Pass
+ * `enabled: false` when the reader has turned single-key shortcuts off (WCAG 2.1.4).
  */
-export function usePlayerKeys(player: Player): void {
+export function usePlayerKeys(player: Player, enabled = true): void {
   useEffect(() => {
+    if (!enabled) return;
     function onKey(e: globalThis.KeyboardEvent) {
       // A control (the strip, a slider) already handled it: don't act twice.
       if (e.defaultPrevented) return;
@@ -87,7 +89,7 @@ export function usePlayerKeys(player: Player): void {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [player]);
+  }, [player, enabled]);
 }
 
 export interface Marker {
