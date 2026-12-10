@@ -10,7 +10,7 @@ import {
   travel,
   type Physics,
 } from "@shivumat/tokens/choreo";
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { RangeNode } from "./semantics/recursion.js";
 
 /** Merge lanes: the two halves being merged and how much of each has gone up. */
@@ -60,6 +60,26 @@ const slotOf = (target: string | undefined) => {
   return m ? Number(m[1]) : undefined;
 };
 
+/** The figure never shrinks below this, so phones scroll it sideways to keep its labels readable. */
+const LAYERS_MIN_WIDTH = 560;
+
+/** Whether a scroll box's content is wider than the box, kept current as either resizes. */
+function useOverflowsX<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [overflows, setOverflows] = useState(false);
+  useEffect(() => {
+    const box = ref.current;
+    if (!box || typeof ResizeObserver === "undefined") return;
+    const check = () => setOverflows(box.scrollWidth > box.clientWidth + 1);
+    const observer = new ResizeObserver(check);
+    observer.observe(box);
+    if (box.firstElementChild) observer.observe(box.firstElementChild);
+    check();
+    return () => observer.disconnect();
+  }, []);
+  return [ref, overflows] as const;
+}
+
 /**
  * Divide and conquer as layers (D47): each range of the recursion sits on its own layer in 2.5D,
  * one layer per level of depth. Halves descend when a range splits; during a merge each value
@@ -79,6 +99,7 @@ export function LayersView({
   action,
 }: LayersViewProps) {
   const descId = useId();
+  const [scrollRef, overflows] = useOverflowsX<HTMLDivElement>();
   const current = layouts[index] ?? [];
   const all = layouts[layouts.length - 1] ?? current;
   const n = values.length;
@@ -302,6 +323,7 @@ export function LayersView({
   return (
     <figure className="vr-layers" aria-label={label} aria-describedby={descId}>
       <div
+        ref={scrollRef}
         className="vr-array-scroll"
         tabIndex={0}
         role="group"
@@ -314,7 +336,7 @@ export function LayersView({
           // Readable on phones: the figure keeps a minimum width and scrolls sideways.
           style={{
             width: "100%",
-            minWidth: Math.min(width + 56, 560),
+            minWidth: Math.min(width + 56, LAYERS_MIN_WIDTH),
             height: "auto",
             overflow: "visible",
           }}
@@ -333,6 +355,13 @@ export function LayersView({
           {nodes}
         </svg>
       </div>
+      {/* Only while the figure is wider than its box; screen readers already hear "scrolls
+          sideways" in the group's name. */}
+      {overflows ? (
+        <p className="vr-scroll-hint" aria-hidden="true">
+          Scroll sideways for the whole figure
+        </p>
+      ) : null}
       <figcaption id={descId} className="vr-sr-only">
         {description}
       </figcaption>
