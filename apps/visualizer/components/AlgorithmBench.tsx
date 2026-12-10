@@ -16,6 +16,7 @@ import {
   type StageState,
   type UserInput,
 } from "../lib/catalog";
+import { SHARE_LIMITS } from "../lib/share";
 import { Visualizer } from "./Visualizer";
 
 const items = (input: UserInput) => input.ops ?? input.values.map(String);
@@ -26,6 +27,8 @@ const targetOf = (input: UserInput) =>
   (input.target2 !== undefined ? `${input.target}, ${input.target2}` : String(input.target ?? ""));
 const keyOf = (input: UserInput) => `${items(input).join(",")}|${targetOf(input)}`;
 const sameInput = (a: UserInput, b: UserInput) => keyOf(a) === keyOf(b);
+/** The query keys a link may carry for the bench. */
+const LINK_KEYS = ["step", "values", "ops", "target"] as const;
 
 export function AlgorithmBench({
   topic,
@@ -44,22 +47,67 @@ export function AlgorithmBench({
   const [targetText, setTargetText] = useState(targetOf(defaults));
   const [error, setError] = useState<{ field: "values" | "target"; message: string } | undefined>();
   const [note, setNote] = useState<string | undefined>();
+  /** Why a link's input or step wasn't used, shown above the bench until the input changes. */
+  const [linkIssue, setLinkIssue] = useState<string | undefined>();
+  // Bumped when a link's input is turned down, so the bench remounts on step 1 of the default
+  // run (it may already have opened on the link's step before the link was checked). A step the
+  // run doesn't have needs no remount: the Visualizer never seeks to one.
+  const [restart, setRestart] = useState(0);
   const panelId = useId();
   const errorId = useId();
 
-  // A shared link carries its input: apply it once on load.
+  // A shared link carries its input: apply it once on load. A link that can't be used (over the
+  // 2 KB share limit, input that doesn't parse, a step the run doesn't have) says so and drops the
+  // bad keys from the address bar, so copying it again doesn't pass the problem on.
   useEffect(() => {
     if (!def) return;
-    const params = new URLSearchParams(window.location.search);
-    const text = params.get("values") ?? params.get("ops");
-    if (!text) return;
-    const parsed = parseInput(def.kind, text, params.get("target") ?? "");
-    if (parsed.ok) {
-      setInput(parsed.input);
-      setValuesText(show(parsed.input));
-      setTargetText(targetOf(parsed.input));
+    const url = new URL(window.location.href);
+    const drop = (keys: readonly string[]) => {
+      for (const k of keys) url.searchParams.delete(k);
+      window.history.replaceState(null, "", url);
+    };
+    // The input is turned down: start the default run again from step 1.
+    const restartDefault = () => {
+      drop(LINK_KEYS);
+      setRestart((n) => n + 1);
+    };
+    const raw = url.search.slice(1);
+    if (!raw) return;
+    if (new TextEncoder().encode(raw).length > SHARE_LIMITS.maxQueryBytes) {
+      restartDefault();
+      setLinkIssue(
+        "This link is longer than 2 KB, more than any run needs, so it was ignored. You're seeing the default run.",
+      );
+      return;
     }
-  }, [def]);
+    let next = def.defaults;
+    const text = url.searchParams.get("values") ?? url.searchParams.get("ops");
+    if (text) {
+      const parsed = parseInput(def.kind, text, url.searchParams.get("target") ?? "");
+      if (!parsed.ok) {
+        restartDefault();
+        setLinkIssue(
+          `This link's input couldn't be used, so you're seeing the default run. ${parsed.error}`,
+        );
+        return;
+      }
+      next = parsed.input;
+      setInput(next);
+      setValuesText(show(next));
+      setTargetText(targetOf(next));
+    }
+    const stepText = url.searchParams.get("step");
+    if (stepText !== null) {
+      const step = Number(stepText);
+      const steps = (sameInput(next, def.defaults) ? initialTrace : def.record(next)).steps.length;
+      if (!Number.isInteger(step) || step < 1 || step > steps) {
+        drop(["step"]);
+        setLinkIssue(
+          `This link points at step ${stepText.slice(0, 12)}, but this run has steps 1 to ${steps}, so it starts at step 1.`,
+        );
+      }
+    }
+  }, [def, initialTrace]);
 
   const custom = def ? !sameInput(input, def.defaults) : false;
   const trace = useMemo(
@@ -81,6 +129,7 @@ export function AlgorithmBench({
     setTargetText(targetOf(next));
     setError(undefined);
     setNote(message);
+    setLinkIssue(undefined);
     const url = new URL(window.location.href);
     for (const k of ["step", "values", "ops", "target"]) url.searchParams.delete(k);
     if (def && !sameInput(next, def.defaults)) {
@@ -127,6 +176,11 @@ export function AlgorithmBench({
             {open ? "Close" : "Try your own"}
           </button>
         </div>
+        {linkIssue ? (
+          <p className="vz-input-note vz-link-issue" role="status">
+            {linkIssue}
+          </p>
+        ) : null}
         {open ? (
           <form id={panelId} className="vz-input-form" onSubmit={onSubmit} noValidate>
             <label className="vz-field">
@@ -190,7 +244,12 @@ export function AlgorithmBench({
           </form>
         ) : null}
       </section>
-      <Visualizer key={keyOf(input)} trace={trace} bounds={bounds} tutor={{ topic, id, custom }} />
+      <Visualizer
+        key={`${keyOf(input)}#${restart}`}
+        trace={trace}
+        bounds={bounds}
+        tutor={{ topic, id, custom }}
+      />
     </>
   );
 }
