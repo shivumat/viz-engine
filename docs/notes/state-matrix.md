@@ -20,3 +20,40 @@ In the three link states the bad keys are removed from the address bar, so copyi
 doesn't pass the problem on. The note clears as soon as the person runs their own input. Link
 previews for the same bad links fall back to the algorithm's static image (`parseShare`,
 `docs/notes/share-previews.md`).
+
+## Topics 1–6 (design W6)
+
+Reviewed 11 Dec against a production build, at 390 px, light, reduced motion: every algorithm in
+complexity, arrays, sorting, searching, two pointers and sliding window (14 pages plus sorting
+compare) was driven through an empty, blank, malformed, one-value and out-of-range input, and its
+tutor through a slow, failed and missing explanations file. One algorithm per topic is pictured;
+the others behave the same, from the same components.
+
+| State   | What shows                                                                                                                                                                                                                                                                                       | Screen reader                                                           | Held by                                                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Empty   | Running with nothing (or only spaces) keeps the last good run on screen and says what the field takes, under the actions. The field gets a dashed error border, so the state doesn't rest on colour.                                                                                             | `role="alert"` message; the field is `aria-invalid` and described by it | "dynamic array: an empty or over-long run says what it takes…"                 |
+| Invalid | The same place names the bad token (`"x" is not a whole number…`) or the range (`Enter a window size from 1 to 3.`, `Use a number from 0 to 2000.`). A bad target or window marks that field, not the values.                                                                                    | As above, on the field at fault                                         | "stack runs your own operations and explains a bad one"                        |
+| Loading | Pages are static: the first step, its narration and the controls are in the HTML, so there is no spinner for the run. The tutor fetches only when asked and says "Loading explanations…". The Big-O surface shows its 2D table until the first frame, and stays on it without WebGL or a worker. | Tutor text is in the panel the button controls                          | "tutor states: a slow fetch shows a loading line…"; surface: `SurfaceView.tsx` |
+| Error   | A failed tutor fetch says "Couldn't load the explanations." with a Try again button; a missing file says the explanations haven't been written yet. An unknown algorithm URL gets "No algorithm here" with a link to all of them.                                                                | Button name; 404 page heading                                           | "tutor states: a failed fetch… / a missing file…"; `app/not-found.tsx`         |
+
+Runs that find nothing end on a plain last step, never a blank stage: "lo passed hi, so 4 is not in
+the array.", "l met r, so no two values add up to 100.", and the sorts say "The array is sorted: …"
+for sorted, all-equal and 40-value inputs.
+
+| Topic          | Empty                                                      | Invalid                                                      | Loading (tutor)                                                    | Error (tutor)                                                    |
+| -------------- | ---------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Complexity     | [big-o-growth](../media/states/complexity-empty.png)       | [big-o-growth](../media/states/complexity-invalid.png)       | [big-o-growth](../media/states/complexity-tutor-loading.png)       | [big-o-growth](../media/states/complexity-tutor-error.png)       |
+| Arrays         | [dynamic-array](../media/states/arrays-empty.png)          | [dynamic-array](../media/states/arrays-invalid.png)          | [dynamic-array](../media/states/arrays-tutor-loading.png)          | [dynamic-array](../media/states/arrays-tutor-error.png)          |
+| Sorting        | [bubble-sort](../media/states/sorting-empty.png)           | [bubble-sort](../media/states/sorting-invalid.png)           | [bubble-sort](../media/states/sorting-tutor-loading.png)           | [bubble-sort](../media/states/sorting-tutor-error.png)           |
+| Searching      | [binary-search](../media/states/searching-empty.png)       | [binary-search](../media/states/searching-invalid.png)       | [binary-search](../media/states/searching-tutor-loading.png)       | [binary-search](../media/states/searching-tutor-error.png)       |
+| Two pointers   | [two-sum-sorted](../media/states/two-pointers-empty.png)   | [two-sum-sorted](../media/states/two-pointers-invalid.png)   | [two-sum-sorted](../media/states/two-pointers-tutor-loading.png)   | [two-sum-sorted](../media/states/two-pointers-tutor-error.png)   |
+| Sliding window | [max-window-sum](../media/states/sliding-window-empty.png) | [max-window-sum](../media/states/sliding-window-invalid.png) | [max-window-sum](../media/states/sliding-window-tutor-loading.png) | [max-window-sum](../media/states/sliding-window-tutor-error.png) |
+
+Fixed in this review:
+
+- The dynamic array's empty message read "Enter some operations, like: 3, 8, pop, ." (it padded a
+  second operation word that doesn't exist). It now lists only real words: "like: 3, 8, pop."
+- The dynamic array's hint promised "Up to 20" while the parser took 24 (the stack, queue and heap
+  limit). Operation limits are now per kind (`MAX_OPS`), so 21 says "Use at most 20 operations".
+- Integer square root answered `-4` with "Enter one whole number, like 30.", though -4 is one. A
+  negative number now gets the range, like an over-large one does.
