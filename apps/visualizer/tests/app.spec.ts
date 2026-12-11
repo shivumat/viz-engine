@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { CATALOG } from "../lib/catalog";
 import { LAUNCHED } from "../lib/site";
 
@@ -294,7 +294,66 @@ test.describe("custom input", () => {
   });
 });
 
+test.describe("tutor states", () => {
+  async function openTutor(page: Page) {
+    await page.goto("/sorting/bubble-sort");
+    await page.locator(".vz-bench[data-ready]").waitFor();
+    const tab = page.getByRole("button", { name: "Tutor", exact: true });
+    if (await tab.isVisible()) await tab.click();
+    await page.getByRole("button", { name: "Explain this step" }).click();
+  }
+
+  test("a failed fetch says so and Try again recovers", async ({ page }) => {
+    let fail = true;
+    await page.route("**/tutor/**", (route) => (fail ? route.abort() : route.continue()));
+    await openTutor(page);
+    await expect(page.locator(".vz-tutor")).toContainText("Couldn’t load the explanations.");
+    fail = false;
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.locator(".vz-tutor-answer")).toContainText("Step 1");
+  });
+
+  test("a missing file says the explanations aren't written yet", async ({ page }) => {
+    await page.route("**/tutor/**", (route) => route.fulfill({ status: 404, body: "" }));
+    await openTutor(page);
+    await expect(page.locator(".vz-tutor")).toContainText(
+      "Explanations for this algorithm haven’t been written yet.",
+    );
+  });
+
+  test("a slow fetch shows a loading line, not an empty panel", async ({ page }) => {
+    let release: (() => void) | undefined;
+    const held = new Promise<void>((r) => (release = r));
+    await page.route("**/tutor/**", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await openTutor(page);
+    await expect(page.locator(".vz-tutor")).toContainText("Loading explanations…");
+    release?.();
+    await expect(page.locator(".vz-tutor-answer")).toContainText("Step 1");
+  });
+});
+
 test.describe("data structures", () => {
+  test("dynamic array: an empty or over-long run says what it takes, as its hint does", async ({
+    page,
+  }) => {
+    await page.goto("/arrays/dynamic-array");
+    await page.locator(".vz-bench[data-ready]").waitFor();
+    await page.getByRole("button", { name: "Try your own" }).click();
+    const ops = page.getByRole("textbox", { name: "Operations" });
+    const error = page.locator(".vz-input-error");
+    await ops.fill("");
+    await page.getByRole("button", { name: "Run it" }).click();
+    await expect(error).toHaveText("Enter some operations, like: 3, 8, pop.");
+    await expect(ops).toHaveAttribute("aria-invalid", "true");
+    await ops.fill(Array.from({ length: 21 }, (_, i) => i).join(", "));
+    await page.getByRole("button", { name: "Run it" }).click();
+    await expect(error).toHaveText("Use at most 20 operations (you entered 21).");
+    await expect(page.getByText("Up to 20, separated by commas.")).toBeVisible();
+  });
+
   test("stack runs your own operations and explains a bad one", async ({ page }) => {
     await page.goto("/stacks-and-queues/stack");
     await page.locator(".vz-bench[data-ready]").waitFor();

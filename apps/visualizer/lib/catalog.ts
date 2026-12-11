@@ -1080,6 +1080,9 @@ const OP_WORDS: Partial<Record<Kind, readonly string[]>> = {
   heap: ["pop", "peek"],
 };
 
+/** Most operations a run takes; the field hint states the same number. */
+const MAX_OPS: Partial<Record<Kind, number>> = { dynArray: 20 };
+
 const MAX_VALUES: Partial<Record<Kind, number>> = {
   list: 10,
   tree: 15,
@@ -1328,6 +1331,9 @@ export function opWords(kind: Kind): readonly string[] | undefined {
 
 function parseNumber(text: string): ParseResult {
   const t = text.trim();
+  // A negative whole number is a range problem, not a format one: say the range.
+  if (/^-\d+$/.test(t))
+    return { ok: false, field: "values", error: "Use a number from 0 to 2000." };
   if (!/^\d+$/.test(t))
     return { ok: false, field: "values", error: "Enter one whole number, like 30." };
   const x = Number(t);
@@ -1429,14 +1435,15 @@ export function parseInput(kind: Kind, valuesText: string, targetText: string): 
       return {
         ok: false,
         field: "values",
-        error: `Enter some operations, like: 3, 8, ${words[0] ?? ""}, ${words[1] ?? ""}.`,
+        error: `Enter some operations, like: ${["3", "8", ...words].join(", ")}.`,
       };
     }
-    if (ops.length > 24) {
+    const maxOps = MAX_OPS[kind] ?? 24;
+    if (ops.length > maxOps) {
       return {
         ok: false,
         field: "values",
-        error: `Use at most 24 operations (you entered ${ops.length}).`,
+        error: `Use at most ${maxOps} operations (you entered ${ops.length}).`,
       };
     }
     for (const op of ops) {
